@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script>
-(function(){try{var t=localStorage.getItem('natlab-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+(function(){try{var t=localStorage.getItem('lan121-theme')||localStorage.getItem('natlab-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </script>
 <style>
 :root{
@@ -255,10 +255,51 @@ pre.ios .c{color:var(--term-dim)}
   .flip .in,.toast{transition:none}
   .task.flash{animation:none}
 }
+/* Progress tracker and submission bar */
+.tracker{padding:0;margin:4px 0 18px}
+.tr-main{display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(5,minmax(0,1fr));gap:14px;align-items:center;padding:14px 18px}
+.tr-prog small,.stat small{display:block;color:var(--ink-2);font-size:13.5px}
+.tr-prog b{font-size:28px;line-height:1.1}
+.tr-bar{position:relative;height:10px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);margin:5px 0 3px}
+.tr-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--navy),var(--green));width:0;transition:width .3s}
+.stat{border-left:3px solid var(--line);padding-left:10px}
+.stat b{font-size:20px;display:block}
+.spill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-left:4px}
+.sp-new{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.sp-prog{background:var(--amber-soft);color:var(--amber)}
+.sp-done{background:var(--green-soft);color:var(--green)}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;border-top:1px solid var(--line);background:var(--surface-2);border-radius:0 0 10px 10px}
+.tr-actions label{font-size:15px;font-weight:600}
+.tr-actions input[type=text],.rep-actions input[type=text]{font:inherit;font-size:15px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);flex:0 1 240px;min-width:170px}
+.tr-actions .btn{padding:7px 13px;font-size:15px}
+input.err{border-color:var(--red)!important;background:var(--red-soft)!important}
+.save-status{font-size:13.5px;color:var(--ink-2);margin-left:auto}
+.save-status .sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+.rep-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+.rep-actions label{font-size:15px;font-weight:600}
+@media (max-width:1100px){.tr-main{grid-template-columns:repeat(3,minmax(0,1fr))}.tr-prog{grid-column:1/-1}}
+@media (max-width:560px){.tr-main{grid-template-columns:1fr 1fr}.save-status{margin-left:0}}
+
+/* Printable report */
+#printArea{color:#000;font-family:var(--sans)}
+#printArea h1{font-size:19pt;margin:0 0 2px;color:#000}
+#printArea h2{font-size:12.5pt;margin:14px 0 4px;border-bottom:2px solid #1F4E79;padding-bottom:2px}
+#printArea .meta{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;font-size:10pt;margin:8px 0}
+#printArea table{width:100%;border-collapse:collapse;font-size:9pt;margin-top:4px}
+#printArea th,#printArea td{border:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top;color:#000;background:#fff}
+#printArea th{background:#E6EEF7}
+#printArea .scorebox{display:inline-block;border:2px solid #000;padding:6px 14px;font-size:13pt;font-weight:700;margin:6px 0}
+#printArea pre{font-size:7.5pt;line-height:1.3;border:1px solid #bbb;padding:6px;white-space:pre-wrap;margin:4px 0 8px;background:#fff;color:#000}
+#printArea .sig{margin-top:26px;display:grid;grid-template-columns:2fr 1fr;gap:30px;font-size:10pt}
+#printArea .sig div{border-top:1px solid #000;padding-top:3px}
+#printArea .rnote{font-size:8.5pt;color:#333;margin-top:10px}
+#printArea section{break-inside:avoid}
+#printArea section.cfg{break-inside:auto}
 @media print{
+  @page{margin:14mm}
+  body{background:#fff}
   body>*:not(#printArea){display:none!important}
-  #printArea{display:block;color:#000;font-family:var(--sans)}
-  #printArea table{border:1px solid #999}
+  #printArea{display:block}
 }
 </style>
 </head>
@@ -272,6 +313,33 @@ pre.ios .c{color:var(--term-dim)}
     </div>
     <button class="ghost" id="themeBtn" type="button">Dark mode</button>
   </header>
+
+  <section class="card tracker" aria-label="Your progress and submission">
+    <div class="tr-main">
+      <div class="tr-prog">
+        <small>Overall progress <span class="spill sp-new" id="trState">Not started</span></small>
+        <b id="trPct">0%</b>
+        <div class="tr-bar" role="progressbar" aria-label="Lab items completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="trBarWrap"><i id="trBar"></i></div>
+        <small>Finish all 15 tasks across the three scenarios and answer the 10 knowledge-check questions.</small>
+      </div>
+      <div class="stat"><b id="stTasks">0/15</b><small>Lab tasks</small></div>
+      <div class="stat"><b id="stQuiz">0/10</b><small>Knowledge check</small></div>
+      <div class="stat"><b id="stScore">0/100</b><small>Overall score</small></div>
+      <div class="stat"><b id="stCmds">0</b><small>Commands, <span id="stErr">0</span> rejected</small></div>
+      <div class="stat"><b id="stTime">0s</b><small>Time on task</small></div>
+    </div>
+    <div class="tr-actions">
+      <label for="trName">Student name</label>
+      <input type="text" id="trName" autocomplete="name" placeholder="First and last name">
+      <button class="btn" id="dlBtn" type="button">Download results (PDF)</button>
+      <button class="btn alt" id="saveBtn" type="button">Save progress</button>
+      <button class="btn alt" id="printBtn2" type="button">Print results</button>
+      <button class="btn alt" id="exportBtn" type="button" title="Download a file you can load on another computer">Save backup file</button>
+      <button class="btn alt" id="importBtn" type="button">Load backup file</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <span class="save-status" id="saveStatus" aria-live="polite"></span>
+    </div>
+  </section>
 
   <div class="rewrite" aria-label="Example: PC1 at 192.168.10.10 port 1025 leaves router R1 as 203.0.113.2 port 1025">
     <span class="a">192.168.10.10:1025</span><span class="r">R1</span><span class="b">203.0.113.2:1025</span>
@@ -490,7 +558,14 @@ pre.ios .c{color:var(--term-dim)}
         </div>
 
         <div class="card report">
-          <div class="taskhead"><h3 style="margin:0">Your lab report</h3><button class="btn alt" type="button" id="printBtn">Print report</button></div>
+          <div class="taskhead"><h3 style="margin:0">Your lab report</h3></div>
+          <p class="pts" style="margin:4px 0 0">Covers all three scenarios and the knowledge check. Download the PDF and submit it to your instructor.</p>
+          <div class="rep-actions">
+            <label for="stuName">Student name</label><input type="text" id="stuName" autocomplete="name" placeholder="First and last name">
+            <button class="btn" type="button" id="dlBtn2">Download results (PDF)</button>
+            <button class="btn alt" type="button" id="saveBtn2">Save progress</button>
+            <button class="btn alt" type="button" id="printBtn">Print results</button>
+          </div>
           <div class="tablewrap"><table id="reportTable"></table></div>
         </div>
       </div>
@@ -527,7 +602,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 /* ---------- Theme ---------- */
 function curTheme(){const t=document.documentElement.getAttribute('data-theme');return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}
 function paintThemeBtn(){$('#themeBtn').textContent=curTheme()==='dark'?'Light mode':'Dark mode';}
-$('#themeBtn').addEventListener('click',()=>{const n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('natlab-theme',n);}catch(e){}paintThemeBtn();});
+$('#themeBtn').addEventListener('click',()=>{const n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('lan121-theme',n);}catch(e){}paintThemeBtn();});
 paintThemeBtn();
 
 /* ---------- Tabs ---------- */
@@ -679,23 +754,25 @@ function renderTasks(flashIdx){
   $('#score').textContent=`${scoreOf(s)} / ${list.length*10}`;
   renderReport();
 }
-$('#tasklist').addEventListener('click',e=>{const b=e.target.closest('[data-hint]');if(!b)return;const s=cur(),i=+b.dataset.hint;s.hints[i]=(s.hints[i]||0)+1;renderTasks();});
+$('#tasklist').addEventListener('click',e=>{const b=e.target.closest('[data-hint]');if(!b)return;const s=cur(),i=+b.dataset.hint;s.hints[i]=(s.hints[i]||0)+1;
+  TR.sc[SC].hints++;logEv(`${SCN[SC]}: hint ${s.hints[i]} opened for task ${i+1} (${TASKS[SC][i].t})`);renderTasks();persist();renderTracker();});
 function checkTasks(){
   const s=cur();let newly=-1;
-  TASKS[SC].forEach((t,i)=>{if(!s.done[i]&&t.c(s)){s.done[i]=true;newly=i;toast(`Task ${i+1} complete: ${t.t}`);}});
+  TASKS[SC].forEach((t,i)=>{if(!s.done[i]&&t.c(s)){s.done[i]=true;newly=i;toast(`Task ${i+1} complete: ${t.t}`);
+    if(!TR.sc[SC].done[i]){TR.sc[SC].done[i]=Date.now();logEv(`${SCN[SC]}: task ${i+1} complete (${t.t})`);}}});
   renderTasks(newly);
-  if(newly>=0&&TASKS[SC].every((_,i)=>s.done[i]))setTimeout(()=>toast(`Scenario complete. Score ${scoreOf(s)} / ${TASKS[SC].length*10}`),1800);
+  if(newly>=0&&TASKS[SC].every((_,i)=>s.done[i])){logEv(`${SCN[SC]} complete: ${scoreOf(s)} / ${TASKS[SC].length*10}`);setTimeout(()=>toast(`Scenario complete. Score ${scoreOf(s)} / ${TASKS[SC].length*10}`),1800);}
+  persist();renderTracker();
 }
+const SCN={guided:'Guided lab',c1:'Challenge 1: Trouble ticket',c2:'Challenge 2: Address pool'};
 function renderReport(){
-  const names={guided:'Guided lab',c1:'Challenge 1: Trouble ticket',c2:'Challenge 2: Address pool'};
-  let tot=0,max=0;
-  const rows=Object.keys(STATES).map(k=>{const s=STATES[k],n=TASKS[k].length,d=TASKS[k].filter((_,i)=>s.done[i]).length,h=Object.values(s.hints).reduce((a,b)=>a+b,0),sc=scoreOf(s);tot+=sc;max+=n*10;return `<tr><td>${names[k]}</td><td>${d} of ${n}</td><td>${h}</td><td>${sc} / ${n*10}</td></tr>`;}).join('');
-  $('#reportTable').innerHTML=`<thead><tr><th>Scenario</th><th>Tasks done</th><th>Hints used</th><th>Score</th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td><td></td><td></td><td><b>${tot} / ${max}</b></td></tr></tbody>`;
+  const rows=Object.keys(STATES).map(k=>{const s=STATES[k],n=TASKS[k].length,d=TASKS[k].filter((_,i)=>s.done[i]).length,h=Object.values(s.hints).reduce((a,b)=>a+b,0),sc=scoreOf(s),tr=TR.sc[k];
+    return `<tr><td>${SCN[k]}</td><td>${d} of ${n}</td><td>${h}</td><td>${tr.cmds} (${tr.errs} rejected)</td><td>${sc} / ${n*10}</td></tr>`;}).join('');
+  const a=scoreAll();
+  $('#reportTable').innerHTML=`<thead><tr><th>Section</th><th>Tasks done</th><th>Hints used</th><th>Commands</th><th>Score</th></tr></thead><tbody>${rows}
+    <tr><td>Knowledge check</td><td>${a.qa} of ${QUIZ.length} answered</td><td></td><td></td><td>${a.qc} / ${QUIZ.length}</td></tr>
+    <tr><td><b>Overall</b> (lab ${a.lab}/${a.labMax} counts 80%, knowledge check 20%)</td><td></td><td></td><td></td><td><b>${a.overall} / 100</b></td></tr></tbody>`;
 }
-$('#printBtn').addEventListener('click',()=>{
-  $('#printArea').innerHTML=`<h1>NAT &amp; PAT on a Cisco router: lab report</h1><p>LAN121 Network Essentials. Printed ${new Date().toLocaleString()}.</p><p>Student name: ______________________________</p><table>${$('#reportTable').innerHTML}</table><h2>Saved configuration (guided lab)</h2><pre>${esc(STATES.guided.saved||'Not saved yet.')}</pre>`;
-  try{window.print();}catch(e){toast('Printing is not available here. Use your browser\u2019s print command.');}
-});
 
 /* ---------- Terminal ---------- */
 const tout=$('#tout'),tin=$('#tinput');
@@ -919,6 +996,11 @@ function runLine(raw){
   if(bar>=0){pipe=line.slice(bar+1).trim();line=line.slice(0,bar);}
   const lead=line.length-line.trimStart().length;
   const res=exec(s,line.trim(),s.mode,promptOf(s).length+lead);
+  /* Tracking: every command entered, and every command IOS rejected */
+  const tr=TR.sc[SC];tr.cmds++;if(res.err)tr.errs++;
+  if(!res.err&&res.cmd){const c0=res.cmd[0];
+    if(c0==='copy'||c0==='write')logEv(`${SCN[SC]}: running-config saved to startup-config`);
+    else if(c0==='clear')logEv(`${SCN[SC]}: dynamic translations cleared`);}
   if(res.err){print(s,res.err,'err');if(res.tip)print(s,res.tip,'tip');}
   else{
     let out=res.out;
@@ -1170,6 +1252,7 @@ async function traffic(kind){
   const label=kind==='IN'?'Internet to server':`${kind} to web`;
   await animate(res);
   s.log.unshift({ok:res.ok,html:`<b>${label}:</b> ${esc(res.msg)}`});
+  TR.sc[SC][res.ok?'ok':'fail']++;logEv(`${SCN[SC]}: ${label} ${res.ok?'delivered':'dropped'}. ${res.msg}`);
   s.insp={label,res};
   if(s.debug&&res.ok)res.dbg.forEach(d=>print(s,`${ts()} ${d}`,'dim'));
   renderLog();renderInspector();updateRoles();checkTasks();
@@ -1191,9 +1274,14 @@ function renderInspector(){
 function loadScenario(k){
   SC=k;$$('.sc').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===k?'true':'false'));
   $('#scBrief').innerHTML=BRIEFS[k];redrawTerm();updateRoles();renderLog();renderInspector();renderTasks();
+  renderTracker();persist();
 }
 $$('.sc').forEach(b=>b.addEventListener('click',()=>loadScenario(b.dataset.sc)));
-$('#resetBtn').addEventListener('click',()=>{STATES[SC]=makeState(SC);loadScenario(SC);toast('Scenario reset. R1 is back to its starting configuration.');tin.focus();});
+/* Two-click confirmation for destructive buttons */
+function armBtn(btn,label,fn){let armed=false,t;btn.addEventListener('click',()=>{if(!armed){armed=true;btn.textContent='Click again to confirm';t=setTimeout(()=>{armed=false;btn.textContent=label;},4000);return;}clearTimeout(t);armed=false;btn.textContent=label;fn();});}
+armBtn($('#resetBtn'),'Reset scenario',()=>{
+  TR.sc[SC].resets++;TR.sc[SC].done={};logEv(`${SCN[SC]}: scenario reset to its starting configuration`);
+  STATES[SC]=makeState(SC);loadScenario(SC);toast('Scenario reset. R1 is back to its starting configuration.');tin.focus();});
 
 /* ---------- Toast ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600);}
@@ -1211,22 +1299,229 @@ const QUIZ=[
  {q:'The ACL referenced by ip nat inside source list should match which addresses?',o:['Inside local addresses','Inside global addresses','Outside global addresses','The ISP gateway address'],a:0,w:'The ACL is checked against the original source address of packets coming from the inside, which is the inside local address, for example 192.168.10.0/24.'},
  {q:'Which statement about NAT and security is accurate?',o:['NAT hides internal addressing, but it isn\u2019t a substitute for a firewall','NAT encrypts traffic leaving the network','A static NAT mapping blocks unsolicited inbound traffic','PAT prevents malware from reaching inside hosts'],a:0,w:'NAT changes addresses; it doesn\u2019t inspect or filter traffic. A static mapping actually exposes the server to the internet, so it needs an ACL or firewall policy in front of it.'}
 ];
-const ORDER=QUIZ.map(q=>{const idx=q.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}return idx;});
+let ORDER=QUIZ.map(q=>{const idx=q.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}return idx;});
 function renderQuiz(){
-  $('#quiz').innerHTML=QUIZ.map((q,n)=>`<fieldset class="q" id="q${n}" style="border:1px solid var(--line)"><legend class="visually-hidden" style="position:absolute;left:-9999px">Question ${n+1}</legend><h3><span class="qn">${n+1}.</span>${esc(q.q)}</h3>${q.pre?`<pre class="ios">${esc(q.pre)}</pre>`:''}${ORDER[n].map(i=>`<label class="opt" data-i="${i}"><input type="radio" name="q${n}" value="${i}"><span>${esc(q.o[i])}</span></label>`).join('')}<p class="why">${esc(q.w)}</p></fieldset>`).join('');
+  const A=TR.qz.ans;
+  $('#quiz').innerHTML=QUIZ.map((q,n)=>`<fieldset class="q" id="q${n}" style="border:1px solid var(--line)"><legend class="visually-hidden" style="position:absolute;left:-9999px">Question ${n+1}</legend><h3><span class="qn">${n+1}.</span>${esc(q.q)}</h3>${q.pre?`<pre class="ios">${esc(q.pre)}</pre>`:''}${ORDER[n].map(i=>`<label class="opt" data-i="${i}"><input type="radio" name="q${n}" value="${i}"${A[n]===i?' checked':''}><span>${esc(q.o[i])}</span></label>`).join('')}<p class="why">${esc(q.w)}</p></fieldset>`).join('');
   $('#qScore').textContent='';
+  if(TR.qz.checked)gradeQuiz(false);
 }
-$('#qCheck').addEventListener('click',()=>{
+$('#quiz').addEventListener('change',e=>{const r=e.target.closest('input[type=radio]');if(!r)return;TR.qz.ans[+r.name.slice(1)]=+r.value;persist();renderTracker();renderReport();});
+function gradeQuiz(record){
   let sc=0,answered=0;
   QUIZ.forEach((q,n)=>{const box=$('#q'+n),sel=box.querySelector('input:checked');box.classList.add('graded');
     box.querySelectorAll('.opt').forEach(l=>{l.classList.remove('right','wrong');const i=+l.dataset.i;if(i===q.a)l.classList.add('right');else if(sel&&+sel.value===i)l.classList.add('wrong');});
     if(sel){answered++;if(+sel.value===q.a)sc++;}});
   $('#qScore').textContent=`Score: ${sc} of ${QUIZ.length}${answered<QUIZ.length?` (${QUIZ.length-answered} unanswered)`:''}`;
-});
-$('#qReset').addEventListener('click',renderQuiz);
+  if(record){const z=TR.qz;z.checks++;z.checked=true;
+    if(z.first==null){z.first=sc;z.firstAnswered=answered;}
+    logEv(`Knowledge check graded: ${sc} of ${QUIZ.length} correct (${answered} answered)`);persist();renderTracker();renderReport();}
+}
+$('#qCheck').addEventListener('click',()=>gradeQuiz(true));
+armBtn($('#qReset'),'Start over',()=>{TR.qz.ans={};TR.qz.checked=false;TR.qz.resets++;logEv('Knowledge check restarted');renderQuiz();persist();renderTracker();renderReport();});
+
+/* ================= Progress tracking, saving, and submission ================= */
+const KEY='lan121-lab04-nat-v1',APP_ID='lan121-lab04-nat',PASS=0.77;
+function freshSc(){return {cmds:0,errs:0,ok:0,fail:0,resets:0,hints:0,done:{}};}
+function freshTR(){return {name:'',startedAt:Date.now(),time:0,savedAt:null,sc:{guided:freshSc(),c1:freshSc(),c2:freshSc()},qz:{ans:{},checked:false,checks:0,first:null,firstAnswered:0,resets:0},log:[]};}
+let TR=freshTR(),ready=false,storageOK=true;
+function normTR(){const f=freshTR();TR=Object.assign(f,TR||{});Object.keys(f.sc).forEach(k=>TR.sc[k]=Object.assign(freshSc(),TR.sc[k]||{}));TR.qz=Object.assign(freshTR().qz,TR.qz||{});TR.log=TR.log||[];}
+function logEv(m){TR.log.push({t:Date.now(),m});if(TR.log.length>150)TR.log.shift();}
+const fmtTime=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h?`${h}h ${m}m`:m?`${m}m ${String(x).padStart(2,'0')}s`:`${x}s`;};
+const fmtStamp=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const totCmds=()=>Object.values(TR.sc).reduce((a,x)=>a+x.cmds,0),totErrs=()=>Object.values(TR.sc).reduce((a,x)=>a+x.errs,0);
+
+/* Snapshot of all three routers, the quiz order and the tracking data */
+function snapshot(){
+  const st={};Object.keys(STATES).forEach(k=>{const s=STATES[k];st[k]=Object.assign({},s,{lines:s.lines.slice(-500),hist:s.hist.slice(-100),log:s.log.slice(0,40)});});
+  return {v:1,states:st,SC,entryId,order:ORDER,tr:TR};
+}
+function persist(){
+  if(!ready)return;TR.savedAt=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(snapshot()));storageOK=true;}catch(e){storageOK=false;}
+  renderSaveStatus();
+}
+function restore(o){
+  if(!o||!o.states)return false;
+  Object.keys(STATES).forEach(k=>{if(o.states[k])STATES[k]=Object.assign(makeState(k),o.states[k]);});
+  if(o.SC&&STATES[o.SC])SC=o.SC;
+  if(typeof o.entryId==='number')entryId=o.entryId;
+  if(Array.isArray(o.order)&&o.order.length===QUIZ.length)ORDER=o.order;
+  TR=o.tr;normTR();return true;
+}
+
+function scoreAll(){
+  const ks=Object.keys(STATES),lab=ks.reduce((a,k)=>a+scoreOf(STATES[k]),0),labMax=ks.reduce((a,k)=>a+TASKS[k].length*10,0);
+  const done=ks.reduce((a,k)=>a+TASKS[k].filter((_,i)=>STATES[k].done[i]).length,0),tasks=ks.reduce((a,k)=>a+TASKS[k].length,0);
+  const A=TR.qz.ans,qa=QUIZ.filter((q,n)=>A[n]!==undefined).length,qc=QUIZ.filter((q,n)=>A[n]===q.a).length;
+  const items=done+qa,total=tasks+QUIZ.length;
+  return {lab,labMax,done,tasks,qa,qc,items,total,progress:Math.round(items/total*100),overall:Math.round(lab/labMax*80+qc/QUIZ.length*20),complete:items===total&&TR.qz.checked};
+}
+function renderTracker(){
+  const a=scoreAll(),[cls,lbl]=a.complete?['sp-done','Complete']:(a.items||totCmds())?['sp-prog','In progress']:['sp-new','Not started'];
+  $('#trState').className='spill '+cls;$('#trState').textContent=lbl;
+  $('#trPct').textContent=a.progress+'%';$('#trBar').style.width=a.progress+'%';$('#trBarWrap').setAttribute('aria-valuenow',a.progress);
+  $('#stTasks').textContent=`${a.done}/${a.tasks}`;$('#stQuiz').textContent=`${a.qa}/${QUIZ.length}`;$('#stScore').textContent=`${a.overall}/100`;
+  $('#stCmds').textContent=totCmds();$('#stErr').textContent=totErrs();$('#stTime').textContent=fmtTime(TR.time);
+}
+function renderSaveStatus(){
+  $('#saveStatus').innerHTML=storageOK?`<span class="sdot"></span>Saved automatically${TR.savedAt?' at '+new Date(TR.savedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}`:'This browser is blocking storage. Use Save backup file to keep your work.';
+}
+
+/* ---------- Report data (print and PDF share it) ---------- */
+const RES=(a,ok)=>a===undefined?'Not answered':ok?'Correct':'Incorrect';
+function reportCode(){
+  const a=scoreAll(),src=[APP_ID,TR.name.trim().toLowerCase(),a.lab,a.qc,totCmds(),totErrs(),Math.round(TR.time),TR.startedAt,JSON.stringify(TR.qz.ans),JSON.stringify(Object.keys(STATES).map(k=>[STATES[k].done,STATES[k].hints])),Object.keys(STATES).map(k=>cfgBody(STATES[k])).join('')].join('|');
+  let h=5381,h2=52711;for(let i=0;i<src.length;i++){h=((h<<5)+h+src.charCodeAt(i))>>>0;h2=((h2<<5)+h2+src.charCodeAt(src.length-1-i))>>>0;}
+  return (h.toString(36)+h2.toString(36)).toUpperCase().slice(0,10).replace(/(.{5})/,'$1-');
+}
+function reportData(){
+  const a=scoreAll(),z=TR.qz,ks=Object.keys(STATES);
+  return {a,code:reportCode(),
+    breakdown:[...ks.map(k=>{const s=STATES[k],n=TASKS[k].length;return [SCN[k],`${TASKS[k].filter((_,i)=>s.done[i]).length} / ${n}`,String(Object.values(s.hints).reduce((x,y)=>x+y,0)),`${scoreOf(s)} / ${n*10}`];}),
+      ['Lab total (80% of overall)',`${a.done} / ${a.tasks}`,'',`${a.lab} / ${a.labMax}  =  ${Math.round(a.lab/a.labMax*80)} / 80`],
+      ['Knowledge check (20% of overall)',`${a.qa} / ${QUIZ.length} answered`,'',`${a.qc} / ${QUIZ.length}  =  ${Math.round(a.qc/QUIZ.length*20)} / 20`]],
+    tasks:ks.flatMap(k=>TASKS[k].map((t,i)=>{const s=STATES[k];return [`${SCN[k].split(':')[0]}: ${i+1}. ${t.t}`,s.done[i]?'Complete':'Not complete',`${taskPts(s,i)} / 10`,String(s.hints[i]||0),TR.sc[k].done[i]?fmtStamp(TR.sc[k].done[i]):''];})),
+    activity:ks.map(k=>{const t=TR.sc[k],s=STATES[k];return [SCN[k],String(t.cmds),String(t.errs),String(t.ok),String(t.fail),String(t.resets),s.saved&&s.saved===cfgBody(s)?'Yes':s.saved?'Outdated':'No'];}),
+    quiz:QUIZ.map((q,n)=>[String(n+1),q.q,z.ans[n]===undefined?'':q.o[z.ans[n]],RES(z.ans[n],z.ans[n]===q.a)]),
+    quizNote:z.checks?`Graded ${z.checks} time${z.checks===1?'':'s'}. First check: ${z.first} of ${QUIZ.length} correct with ${z.firstAnswered} answered. Answers are revealed after a check, so the first-check score shows what the student knew before feedback.`:'The knowledge check has not been graded yet.',
+    log:TR.log.slice(-30).map(e=>[new Date(e.t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),e.m]),
+    configs:ks.map(k=>{const s=STATES[k];return {name:SCN[k],saved:s.saved===cfgBody(s),text:cfgBody(s)};})};
+}
+const NOTE='Overall score: lab task points across the three scenarios count for 80% (each hint opened costs 3 points on its task, as shown in the lab) and the knowledge check for 20%. Commands counts every line typed at the R1 console; rejected counts lines IOS refused. Traffic counts the test buttons. Configurations are R1’s current running configuration in each scenario. The report code links this report to the recorded work; your instructor may ask you to reopen the lab to confirm it.';
+function tableHTML(head,rows){return `<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
+function buildReport(){
+  const d=reportData(),a=d.a;
+  $('#printArea').innerHTML=`<p style="margin:0;font-weight:700;color:#1F4E79">LAN121 Network Essentials &middot; Moraine Valley Community College</p>
+    <h1>Lab 04: NAT and PAT on a Cisco Router</h1>
+    <div class="meta"><span><b>Student:</b> ${esc(TR.name.trim())||'____________________________'}</span><span><b>Report generated:</b> ${fmtStamp(Date.now())}</span>
+      <span><b>Started:</b> ${fmtStamp(TR.startedAt)}</span><span><b>Report code:</b> ${d.code}</span>
+      <span><b>Time on task:</b> ${fmtTime(TR.time)}</span><span><b>Status:</b> ${a.complete?'Complete':'Incomplete'} (${a.items} of ${a.total} items)</span>
+      <span><b>Commands entered:</b> ${totCmds()} (${totErrs()} rejected)</span><span><b>Knowledge check restarts:</b> ${TR.qz.resets}</span></div>
+    <div class="scorebox">Overall score: ${a.overall} / 100</div>
+    <section><h2>Score breakdown</h2>${tableHTML(['Section','Completed','Hints','Points'],d.breakdown)}</section>
+    <section><h2>Lab tasks</h2>${tableHTML(['Task','Status','Points','Hints','First completed'],d.tasks)}</section>
+    <section><h2>Scenario activity</h2>${tableHTML(['Scenario','Commands','Rejected','Traffic delivered','Traffic dropped','Resets','Config saved'],d.activity)}</section>
+    <section><h2>Knowledge check</h2><p style="font-size:9.5pt;margin:2px 0">${esc(d.quizNote)}</p>${tableHTML(['#','Question','Answer given','Result'],d.quiz)}</section>
+    <section><h2>Activity log (most recent)</h2>${d.log.length?tableHTML(['Time','Event'],d.log):'<p>No activity recorded yet.</p>'}</section>
+    <section class="cfg"><h2>R1 running configurations</h2>${d.configs.map(c=>`<p style="margin:6px 0 0"><b>${esc(c.name)}</b>${c.saved?' (saved)':''}</p><pre>${esc(c.text)}</pre>`).join('')}</section>
+    <p class="rnote">${NOTE}</p>
+    <div class="sig"><div>Student signature: I completed this lab myself.</div><div>Date</div></div>`;
+}
+window.addEventListener('beforeprint',buildReport);
+const nameTop=$('#trName'),nameRep=$('#stuName');
+[nameTop,nameRep].forEach(f=>f.addEventListener('input',()=>{TR.name=f.value;(f===nameTop?nameRep:nameTop).value=f.value;if(TR.name.trim()){nameTop.classList.remove('err');nameRep.classList.remove('err');}persist();}));
+function needName(){
+  if(TR.name.trim())return false;
+  nameTop.classList.add('err');nameRep.classList.add('err');toast('Enter your name before downloading or printing.');
+  window.scrollTo(0,0);setTimeout(()=>nameTop.focus(),200);return true;
+}
+function printResults(){if(needName())return;persist();buildReport();try{window.print();}catch(e){toast('Printing is not available here. Use your browser’s print command.');}}
+
+let jsPDFLoading=null;
+function loadJsPDF(){
+  if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve(window.jspdf.jsPDF);
+  if(!jsPDFLoading)jsPDFLoading=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    s.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):fail();s.onerror=()=>{jsPDFLoading=null;fail();};document.head.appendChild(s);});
+  return jsPDFLoading;
+}
+/* The PDF's built-in fonts lack curly quotes and dashes, so plain them */
+const plain=t=>String(t).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—−]/g,'-').replace(/…/g,'...');
+async function downloadPDF(){
+  if(needName())return;
+  persist();
+  let jsPDF;try{jsPDF=await loadJsPDF();}catch(e){toast('The PDF tool could not load. Opening print; choose "Save as PDF".');buildReport();window.print();return;}
+  const d=reportData(),a=d.a,doc=new jsPDF({unit:'mm',format:'letter'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),L=16,R=W-16,TW=R-L;
+  let y=0;
+  const band=()=>{doc.setFillColor(31,78,121);doc.rect(0,0,W,24,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('LAN121 Network Essentials',L,11);
+    doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Lab 04: NAT and PAT on a Cisco Router  |  Results',L,18);doc.setTextColor(0,0,0);y=32;};
+  const need=h=>{if(y+h>H-16){doc.addPage();band();}};
+  const row=(cells,widths,o={})=>{
+    const font=()=>{doc.setFont('helvetica',o.bold?'bold':'normal');doc.setFontSize(9);};font();
+    const lines=cells.map((c,i)=>doc.splitTextToSize(plain(c),widths[i]-3)),h=Math.max(...lines.map(l=>l.length))*4.1+2.6;
+    need(h);font();let x=L;if(o.fill){doc.setFillColor(...o.fill);doc.rect(L,y,TW,h,'F');}
+    lines.forEach((l,i)=>{const c=o.color&&o.color(i,cells[i]);if(c)doc.setTextColor(...c);doc.text(l,x+1.5,y+4.4);doc.setTextColor(0,0,0);x+=widths[i];});
+    doc.setDrawColor(200,212,229);doc.line(L,y+h,R,y+h);y+=h;};
+  const head=t=>{y+=6;need(16);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(t,L,y);y+=3;};
+  const table=(hd,rows,w,color)=>{row(hd,w,{bold:true,fill:[230,238,247]});rows.forEach(r=>row(r,w,{color}));};
+  const para=(t,size)=>{doc.setFont('helvetica','normal');doc.setFontSize(size||9);doc.setTextColor(74,93,120);const l=doc.splitTextToSize(plain(t),TW);need(l.length*3.9+2);doc.text(l,L,y+3.5);y+=l.length*3.9+1.5;doc.setTextColor(0,0,0);};
+  const okc=v=>v==='Correct'||v==='Complete'||v==='Yes'?[0,122,78]:v==='Incorrect'||v==='Not complete'||v==='No'?[194,48,58]:v==='Outdated'?[184,110,0]:null;
+  band();
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Student:',L,y);doc.setFont('helvetica','normal');doc.text(plain(TR.name.trim()),L+18,y);
+  doc.setFont('helvetica','bold');doc.text('Report code:',W/2+8,y);doc.setFont('helvetica','normal');doc.text(d.code,W/2+34,y);y+=6;
+  doc.setFontSize(10);
+  [[`Generated: ${fmtStamp(Date.now())}`,`Started: ${fmtStamp(TR.startedAt)}`],[`Time on task: ${fmtTime(TR.time)}`,`Commands: ${totCmds()} (${totErrs()} rejected)`]].forEach(([p,q])=>{doc.text(p,L,y);doc.text(q,W/2+8,y);y+=5;});
+  y+=3;
+  const good=a.complete&&a.overall/100>=PASS;
+  doc.setFillColor(...(good?[0,168,107]:[194,48,58]));doc.roundedRect(L,y,TW,18,2,2,'F');doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(`${a.overall} / 100 overall`,L+6,y+8);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);
+  doc.text(a.complete?(good?`All three scenarios and the knowledge check complete. Lab ${a.lab}/${a.labMax}, knowledge check ${a.qc}/${QUIZ.length}.`:'All parts complete, below 77%. Review the feedback and try again.'):`Incomplete: ${a.items} of ${a.total} items (${a.done}/${a.tasks} tasks, ${a.qa}/${QUIZ.length} questions${TR.qz.checked?'':', not yet graded'}).`,L+6,y+14.5);
+  doc.setTextColor(0,0,0);y+=22;
+  head('Score breakdown');table(['Section','Completed','Hints','Points'],d.breakdown,[TW*.36,TW*.2,TW*.1,TW*.34]);
+  head('Lab tasks');table(['Task','Status','Points','Hints','First completed'],d.tasks,[TW*.44,TW*.16,TW*.1,TW*.08,TW*.22],(i,v)=>i===1?okc(v):null);
+  head('Scenario activity');table(['Scenario','Commands','Rejected','Delivered','Dropped','Resets','Saved'],d.activity,[TW*.3,TW*.12,TW*.11,TW*.12,TW*.11,TW*.1,TW*.14],(i,v)=>i===6?okc(v):null);
+  head('Knowledge check');para(d.quizNote);table(['#','Question','Answer given','Result'],d.quiz,[TW*.05,TW*.45,TW*.35,TW*.15],(i,v)=>i===3?okc(v):null);
+  head('Activity log (most recent)');if(d.log.length)table(['Time','Event'],d.log,[TW*.2,TW*.8]);else para('No activity recorded yet.',10);
+  head('R1 running configurations');
+  d.configs.forEach(c=>{
+    const cl=c.text.split('\n'),half=Math.ceil(cl.length/2),blockH=half*3.2+12;
+    y+=5;need(blockH<H-16-34?blockH:12);
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(plain(c.name)+(c.saved?'  (saved)':''),L,y);y+=2;
+    doc.setFont('courier','normal');doc.setFontSize(7.5);
+    let i=0;while(i<half){const take=Math.min(half-i,Math.floor((H-16-y-3)/3.2));if(take<=0){doc.addPage();band();doc.setFont('courier','normal');doc.setFontSize(7.5);continue;}
+      for(let k=0;k<take;k++){const yy=y+3.2*(k+1);doc.text(cl[i+k]||'',L,yy);if(cl[half+i+k]!==undefined)doc.text(cl[half+i+k],L+TW/2,yy);}
+      y+=3.2*take+1;i+=take;if(i<half){doc.addPage();band();doc.setFont('courier','normal');doc.setFontSize(7.5);}}
+  });
+  y+=8;need(36);para(NOTE,8.5);y+=14;
+  doc.line(L,y,L+110,y);doc.line(L+124,y,R,y);doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text('Student signature: I completed this lab myself.',L,y+4.5);doc.text('Date',L+124,y+4.5);
+  const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,120,120);doc.text(`Page ${i} of ${pages}`,R,H-8,{align:'right'});doc.text(`${plain(TR.name.trim())}  |  ${d.code}`,L,H-8);}
+  const safe=TR.name.trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'Student';
+  doc.save(`LAN121_Lab04_NAT_${safe}_Results.pdf`);
+  logEv(`Results PDF downloaded (${a.overall}/100)`);persist();
+  toast('Results PDF downloaded. Submit this file to your instructor.');
+}
+
+/* ---------- Save, backup file, restore ---------- */
+function manualSave(){persist();toast(storageOK?'Progress saved in this browser.':'Storage is blocked here. Use Save backup file.');}
+function exportBackup(){
+  persist();
+  const blob=new Blob([JSON.stringify({app:APP_ID,version:1,exported:new Date().toISOString(),data:snapshot()})],{type:'application/json'});
+  const el=document.createElement('a'),safe=TR.name.trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'Student';
+  el.href=URL.createObjectURL(blob);el.download=`LAN121_Lab04_NAT_${safe}_progress.json`;document.body.appendChild(el);el.click();
+  setTimeout(()=>{URL.revokeObjectURL(el.href);el.remove();},500);
+  toast('Backup file saved. Load it on any computer to continue.');
+}
+function importBackup(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{const o=JSON.parse(rd.result);if(!o||o.app!==APP_ID||!o.data||!o.data.states)throw 0;
+      restore(o.data);nameTop.value=nameRep.value=TR.name;logEv('Progress loaded from backup file');
+      renderQuiz();loadScenario(SC);persist();toast('Progress loaded from your backup file.');
+    }catch(e){toast('That file is not a backup from this lab.');}
+  };
+  rd.readAsText(file);
+}
+$('#dlBtn').addEventListener('click',downloadPDF);$('#dlBtn2').addEventListener('click',downloadPDF);
+$('#printBtn').addEventListener('click',printResults);$('#printBtn2').addEventListener('click',printResults);
+$('#saveBtn').addEventListener('click',manualSave);$('#saveBtn2').addEventListener('click',manualSave);
+$('#exportBtn').addEventListener('click',exportBackup);
+$('#importBtn').addEventListener('click',()=>$('#importFile').click());
+$('#importFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)importBackup(f);e.target.value='';});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();manualSave();}});
+
+/* Time on task: counts only while the page is visible and the student was active in the last 2 minutes */
+let lastActive=Date.now(),tick=0;
+['pointerdown','keydown','pointermove','scroll','input'].forEach(ev=>document.addEventListener(ev,()=>{lastActive=Date.now();},{passive:true}));
+setInterval(()=>{if(!ready||document.visibilityState!=='visible'||Date.now()-lastActive>120000)return;TR.time+=5;$('#stTime').textContent=fmtTime(TR.time);if(++tick%6===0)persist();},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persist();});
+window.addEventListener('pagehide',persist);
 
 /* ---------- Init ---------- */
-renderQuiz();loadScenario('guided');
+try{const raw=localStorage.getItem(KEY);if(raw)restore(JSON.parse(raw));}catch(e){storageOK=false;}
+normTR();nameTop.value=nameRep.value=TR.name;
+renderQuiz();loadScenario(SC);
+ready=true;persist();renderTracker();
 })();
 </script>
 </body>
