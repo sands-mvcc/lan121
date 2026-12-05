@@ -215,12 +215,61 @@ h1{font-family:var(--cond);font-weight:700;font-size:clamp(2rem,4.2vw,3rem);line
   .scenarios{grid-template-columns:1fr}
   .devs{grid-template-columns:1fr 1fr}
 }
+/* Toolbar, save status */
+.tools{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.save-status{font-size:.8rem;color:var(--ink-2)}
+.save-status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}
+
+/* Progress tracker */
+.progress{padding:14px 18px;margin-bottom:14px;display:grid;grid-template-columns:minmax(240px,1.4fr) repeat(4,minmax(0,1fr));gap:16px;align-items:center}
+.prog-main small,.stat small{color:var(--ink-2);font-size:.8rem;display:block}
+.prog-main .big{font-family:var(--cond);font-weight:700;font-size:2.1rem;line-height:1}
+.prog-bar{position:relative;height:12px;border-radius:6px;background:var(--line);overflow:visible;margin:6px 0 4px}
+.prog-bar span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--navy),var(--green));transition:width .4s}
+.prog-bar i{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.6}
+.stat{border-left:3px solid var(--line);padding-left:10px}
+.stat b{font-family:var(--cond);font-size:1.45rem;display:block;line-height:1.1}
+.pill{display:inline-block;font-size:.74rem;font-weight:600;padding:2px 8px;border-radius:999px;margin-top:3px}
+.st-new{background:var(--paper);color:var(--ink-2);border:1px solid var(--line)}
+.st-prog{background:var(--amber-soft);color:var(--amber)}
+.st-checked{background:var(--navy-soft);color:var(--navy)}
+.st-done{background:var(--green-soft);color:var(--green-ink)}
+@media (max-width:900px){.progress{grid-template-columns:1fr 1fr}.prog-main{grid-column:1/-1}}
+
+/* Results details */
+.submit-row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.results details{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--paper)}
+.results summary{cursor:pointer;font-weight:600;padding:4px 0}
+.results .r-best{color:var(--green-ink);font-weight:600}
+.results .r-ok{color:var(--amber);font-weight:600}
+.results .r-wrong,.results .r-empty{color:var(--red);font-weight:600}
+.msg{font-size:.9rem;color:var(--red);margin:0 0 8px}
+.msg:empty{display:none}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .25s,transform .25s;z-index:50;pointer-events:none;font-weight:500;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Print report */
 .print-only{display:none}
+.report{font-family:var(--sans);color:#000}
+.report h1{font-size:22pt;margin:0 0 2px}
+.report h2{font-family:var(--cond);font-size:14pt;margin:16px 0 4px;border-bottom:2px solid #1F4E79;padding-bottom:2px}
+.report .meta{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;font-size:10.5pt;margin:8px 0}
+.report table{width:100%;border-collapse:collapse;font-size:10pt;margin-top:4px}
+.report th,.report td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
+.report th{background:#E6EEF7}
+.report .scorebox{display:inline-block;border:2px solid #000;padding:6px 14px;font-size:13pt;font-weight:700;margin:6px 0}
+.report .sig{margin-top:28px;display:grid;grid-template-columns:2fr 1fr;gap:30px;font-size:10pt}
+.report .sig div{border-top:1px solid #000;padding-top:3px}
+.report .note{font-size:9pt;color:#333;margin-top:12px}
+.report section{break-inside:avoid}
 @media print{
+  @page{margin:14mm}
   body{background:#fff;color:#000}
-  .no-print{display:none!important}
+  .no-print,.toast{display:none!important}
   .print-only{display:block}
-  .results{box-shadow:none;border:0;margin:0}
+  .app{padding:0;max-width:none}
 }
 </style>
 </head>
@@ -250,7 +299,10 @@ h1{font-family:var(--cond);font-weight:700;font-size:clamp(2rem,4.2vw,3rem);line
     <symbol id="i-laptop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 19h19l-2-4h-15z"/></symbol>
     <symbol id="i-tablet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M11 18h2"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h12l3-2v8l-3-2H4z"/><path d="M8 12v4H5"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-sun"viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
   </defs>
 </svg>
@@ -262,8 +314,18 @@ h1{font-family:var(--cond);font-weight:700;font-size:clamp(2rem,4.2vw,3rem);line
       <h1>Right device, right place</h1>
       <p class="lede">You are the network designer. Read each location's requirement on the floor plan, then equip it with the device that fits best: switches, access points, controllers, and the appliances that support them.</p>
     </div>
-    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch color theme"></button>
+    <div class="tools">
+      <div class="toolbar">
+        <button class="btn small" id="saveBtn" type="button"><svg aria-hidden="true"><use href="#i-save"/></svg>Save</button>
+        <button class="btn small" id="printTop" type="button"><svg aria-hidden="true"><use href="#i-print"/></svg>Print</button>
+        <button class="btn small primary" id="dlTop" type="button"><svg aria-hidden="true"><use href="#i-download"/></svg>Download results</button>
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch color theme"></button>
+      </div>
+      <span class="save-status" id="saveStatus" aria-live="polite"></span>
+    </div>
   </header>
+
+  <section class="panel progress no-print" id="progress" aria-label="Your progress"></section>
 
   <nav class="scenarios no-print" id="scenarios" aria-label="Scenarios"></nav>
 
@@ -303,17 +365,27 @@ h1{font-family:var(--cond);font-weight:700;font-size:clamp(2rem,4.2vw,3rem);line
     </aside>
   </div>
 
-  <section class="panel results" id="results">
-    <h2>Your results</h2>
-    <div class="name-row no-print">
+  <section class="panel results no-print" id="results">
+    <h2>Your results and submission</h2>
+    <p class="muted" style="margin:0 0 8px">Enter your name, then download your results as a PDF and submit that file to your instructor. Your work saves automatically in this browser; use <b>Save backup file</b> to continue on another computer.</p>
+    <div class="name-row">
       <label for="stuName">Student name</label>
       <input id="stuName" type="text" autocomplete="name" placeholder="First and last name">
-      <button class="btn small" id="printBtn" type="button">Print results</button>
-      <button class="btn small" id="resetAll" type="button">Start over</button>
     </div>
-    <p class="print-only" id="printName"></p>
+    <p class="msg" id="submitMsg" role="alert"></p>
+    <div class="submit-row">
+      <button class="btn primary" id="dlBtn" type="button"><svg aria-hidden="true"><use href="#i-download"/></svg>Download results (PDF)</button>
+      <button class="btn" id="saveBtn2" type="button"><svg aria-hidden="true"><use href="#i-save"/></svg>Save</button>
+      <button class="btn" id="printBtn" type="button"><svg aria-hidden="true"><use href="#i-print"/></svg>Print results</button>
+      <button class="btn" id="exportBtn" type="button">Save backup file</button>
+      <button class="btn" id="importBtn" type="button">Load backup file</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <button class="btn" id="resetAll" type="button">Start over</button>
+    </div>
     <div id="resultsBody"></div>
   </section>
+  <div class="print-only report" id="report"></div>
+  <div class="toast" id="toast" role="status"></div>
   <p class="sr" id="live" aria-live="assertive"></p>
 </div>
 
@@ -490,12 +562,23 @@ const SCN = {
  }
 };
 const ORDER=['hq','wh','cl'];
-const KEY='lan121-activity03-v1';
+const KEY='lan121-activity01-v2', OLD_KEY='lan121-activity03-v1', THEME_KEY='lan121-theme';
+const APP_ID='lan121-activity01', PASS=0.8;
 
-let store={placements:{hq:{},wh:{},cl:{}},results:{},hints:{hq:[],wh:[],cl:[]},name:'',theme:null};
-try{const raw=localStorage.getItem(KEY); if(raw){const s=JSON.parse(raw); store=Object.assign(store,s);}}catch(e){}
-ORDER.forEach(k=>{store.placements[k]=store.placements[k]||{}; store.hints[k]=store.hints[k]||[];});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+function freshStore(){return {placements:{hq:{},wh:{},cl:{}},results:{},hints:{hq:[],wh:[],cl:[]},history:{hq:[],wh:[],cl:[]},time:{hq:0,wh:0,cl:0},name:'',startedAt:Date.now(),savedAt:null};}
+function normalize(s){
+  const b=freshStore(); s=Object.assign(b,s||{});
+  ['placements','hints','history','time'].forEach(f=>{s[f]=s[f]||{};});
+  ORDER.forEach(k=>{s.placements[k]=s.placements[k]||{}; s.hints[k]=s.hints[k]||[]; s.history[k]=s.history[k]||[]; s.time[k]=s.time[k]||0;});
+  delete s.theme; return s;
+}
+let store=freshStore(), storageOK=true;
+try{
+  const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD_KEY);
+  if(raw){const s=JSON.parse(raw); if(s.theme&&!localStorage.getItem(THEME_KEY)) localStorage.setItem(THEME_KEY,s.theme); store=normalize(s);}
+}catch(e){storageOK=false;}
+function save(){store.savedAt=Date.now(); try{localStorage.setItem(KEY,JSON.stringify(store)); storageOK=true;}catch(e){storageOK=false;} renderSaveStatus();}
+let theme=null; try{theme=localStorage.getItem(THEME_KEY);}catch(e){}
 
 const state={scn:'hq',sel:null,focus:null,preview:null,checked:{},hintShown:{},clearArm:false};
 
@@ -503,33 +586,73 @@ const $=s=>document.querySelector(s);
 const icon=(id,cls='')=>`<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const pct=(v,max)=>(v/max*100).toFixed(3)+'%';
 function say(t){const l=$('#live'); l.textContent=''; setTimeout(()=>l.textContent=t,30);}
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let toastTimer; function toast(t){const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2600); say(t);}
+const fmtTime=sec=>{sec=Math.round(sec||0); const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60; return h?`${h}h ${m}m`: m?`${m}m ${String(s).padStart(2,'0')}s`:`${s}s`;};
+const fmtStamp=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
 
-/* Theme */
+/* Theme (shared site key) */
+function isDark(){return theme ? theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;}
 function applyTheme(){
   const root=document.documentElement;
-  if(store.theme) root.setAttribute('data-theme',store.theme); else root.removeAttribute('data-theme');
-  const dark = store.theme ? store.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  $('#themeBtn').innerHTML = dark ? `${icon('sun')}Light mode` : `${icon('moon')}Dark mode`;
+  if(theme) root.setAttribute('data-theme',theme); else root.removeAttribute('data-theme');
+  $('#themeBtn').innerHTML = isDark() ? `${icon('sun')}Light mode` : `${icon('moon')}Dark mode`;
 }
-$('#themeBtn').onclick=()=>{
-  const dark = store.theme ? store.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  store.theme = dark?'light':'dark'; save(); applyTheme();
-};
+$('#themeBtn').onclick=()=>{theme=isDark()?'light':'dark'; try{localStorage.setItem(THEME_KEY,theme);}catch(e){} applyTheme();};
 
 /* Grading */
-function grade(k){
-  const s=SCN[k], p=store.placements[k]; const res={};
+function grade(k,placements){
+  const s=SCN[k], p=placements||store.placements[k]; const res={};
   s.slots.forEach(sl=>{const d=p[sl.id]; res[sl.id]= !d?'empty': d===sl.best?'best': (sl.ok&&sl.ok[d])?'ok':'wrong';});
   return res;
 }
 function scoreOf(res){let sc=0; Object.values(res).forEach(r=>{sc+= r==='best'?2: r==='ok'?1:0;}); return sc;}
 
 /* Renderers */
+/* Progress tracking */
+function scnStatus(k){
+  const r=store.results[k], n=SCN[k].slots.length, filled=SCN[k].slots.filter(sl=>store.placements[k][sl.id]).length;
+  if(r&&r.best===r.max) return ['done','Mastered',`${r.best}/${r.max}`];
+  if(r) return ['checked',`Checked, best ${r.best}/${r.max}`,`${r.best}/${r.max}`];
+  if(filled) return ['prog',`In progress, ${filled}/${n} placed`,''];
+  return ['new','Not started',''];
+}
+function totals(){
+  const slots=ORDER.reduce((a,k)=>a+SCN[k].slots.length,0), max=slots*2;
+  const filled=ORDER.reduce((a,k)=>a+SCN[k].slots.filter(sl=>store.placements[k][sl.id]).length,0);
+  const checked=ORDER.filter(k=>store.results[k]).length;
+  const best=ORDER.reduce((a,k)=>a+(store.results[k]?store.results[k].best:0),0);
+  const time=ORDER.reduce((a,k)=>a+(store.time[k]||0),0);
+  const hints=ORDER.reduce((a,k)=>a+store.hints[k].length,0);
+  const checks=ORDER.reduce((a,k)=>a+(store.results[k]?store.results[k].attempts:0),0);
+  const pct=Math.round(best/max*100), complete=checked===ORDER.length && best/max>=PASS;
+  return {slots,max,filled,checked,best,time,hints,checks,pct,complete};
+}
+function renderProgress(){
+  const t=totals(), [cls,label]=t.complete?['done','Complete']:t.checked||t.filled?['prog','In progress']:['new','Not started'];
+  $('#progress').innerHTML=`
+    <div class="prog-main">
+      <small>Overall progress <span class="pill st-${cls}">${label}</span></small>
+      <span class="big">${t.pct}%</span>
+      <div class="prog-bar" role="progressbar" aria-label="Best-fit points earned" aria-valuemin="0" aria-valuemax="${t.max}" aria-valuenow="${t.best}"><span style="width:${t.pct}%"></span><i style="left:${PASS*100}%" title="80% needed to complete"></i></div>
+      <small>${t.best} of ${t.max} best-fit points. Check all three scenarios and reach 80% to complete.</small>
+    </div>
+    <div class="stat"><b>${t.filled}/${t.slots}</b><small>Locations equipped</small></div>
+    <div class="stat"><b>${t.checked}/${ORDER.length}</b><small>Scenarios checked</small></div>
+    <div class="stat"><b>${t.checks}</b><small>Design checks, ${t.hints} hint${t.hints===1?'':'s'}</small></div>
+    <div class="stat"><b>${fmtTime(t.time)}</b><small>Time on task</small></div>`;
+}
+function renderSaveStatus(){
+  const el=$('#saveStatus'); if(!el) return;
+  el.innerHTML = storageOK
+    ? `<span class="dot"></span>Saved automatically${store.savedAt?` at ${new Date(store.savedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`:''}`
+    : 'This browser is blocking storage. Use Save backup file to keep your work.';
+}
+
 function renderScenarios(){
   $('#scenarios').innerHTML=ORDER.map((k,i)=>{
-    const s=SCN[k], r=store.results[k];
-    const status = r ? `<span class="done">Best score ${r.best}/${r.max}</span>` : s.tag;
-    return `<button class="scn" type="button" data-scn="${k}" aria-pressed="${k===state.scn}"><span class="n">${i+1}</span><span><strong>${s.title}</strong><small>${status}</small></span></button>`;
+    const s=SCN[k], [cls,label]=scnStatus(k);
+    return `<button class="scn" type="button" data-scn="${k}" aria-pressed="${k===state.scn}"><span class="n">${i+1}</span><span><strong>${s.title}</strong><small>${s.tag}</small><br><span class="pill st-${cls}">${label}</span></span></button>`;
   }).join('');
 }
 function renderBrief(){
@@ -627,23 +750,163 @@ function renderVerdict(){
   const parts=[`${c.best} best fit`]; if(c.ok) parts.push(`${c.ok} acceptable`); if(c.wrong+c.empty) parts.push(`${c.wrong+c.empty} to fix`);
   v.innerHTML=`<b>${sc} / ${max} points.</b> ${parts.join(', ')}. ${sc===max?'Every link is live.':'Select a location to read its feedback.'}`;
 }
-function renderResults(){
-  let tot=0,max=0,done=0;
-  const rows=ORDER.map(k=>{
-    const r=store.results[k], m=SCN[k].slots.length*2;
-    if(r){tot+=r.best;max+=m;done++;}
-    return `<tr><td>${SCN[k].title}</td><td>${r?`${r.best} / ${r.max}`:'Not checked'}</td><td>${r?`<div class="bar"><span style="width:${r.best/r.max*100}%"></span></div>`:''}</td><td>${r?r.attempts:0}</td><td>${store.hints[k].length}</td></tr>`;
-  }).join('');
-  let h=`<div class="tbl"><table><thead><tr><th>Scenario</th><th>Best score</th><th>Progress</th><th>Checks</th><th>Hints used</th></tr></thead><tbody>${rows}`;
-  if(done) h+=`<tr class="total"><td>Total</td><td>${tot} / ${max}</td><td>${Math.round(tot/max*100)}%</td><td></td><td></td></tr>`;
-  h+='</tbody></table></div>';
-  const allMax=ORDER.reduce((a,k)=>a+SCN[k].slots.length*2,0);
-  if(done===3 && tot/allMax>=.8) h+=`<p class="complete">All three networks designed with ${Math.round(tot/allMax*100)}% accuracy. Activity complete.</p>`;
-  $('#resultsBody').innerHTML=h;
-  $('#stuName').value=store.name||'';
-  $('#printName').textContent=`Student: ${store.name||'________________'}   |   LAN121 Activity 03: Right device, right place   |   ${new Date().toLocaleDateString()}`;
+/* The graded design is the snapshot saved at the student's best check, so score and details always agree. */
+const RES_LABEL={best:'Best fit',ok:'Acceptable',wrong:'Not a fit',empty:'Empty'};
+function scenarioReport(k){
+  const r=store.results[k]; if(!r) return null;
+  const snap=r.snapshot||store.placements[k], res=grade(k,snap), score=scoreOf(res);
+  const hist=store.history[k];
+  return {r,snap,res,score,max:SCN[k].slots.length*2,first:hist.length?hist[0].score:null,
+    rows:SCN[k].slots.map(sl=>({id:sl.id,loc:sl.loc,dev:snap[sl.id]?DEVICES[snap[sl.id]].name:'(none)',result:res[sl.id],hint:store.hints[k].includes(sl.id)}))};
 }
-function renderAll(){renderScenarios();renderBrief();renderPlan();renderOrders();renderTray();renderAbout();renderInspector();renderVerdict();renderResults();
+function reportCode(){
+  const t=totals(), src=[APP_ID,store.name.trim().toLowerCase(),t.best,t.max,t.checks,t.hints,Math.round(t.time),store.startedAt,...ORDER.map(k=>JSON.stringify((store.results[k]||{}).snapshot||{}))].join('|');
+  let h=5381; for(let i=0;i<src.length;i++) h=((h<<5)+h+src.charCodeAt(i))>>>0;
+  let h2=52711; for(let i=src.length-1;i>=0;i--) h2=((h2<<5)+h2+src.charCodeAt(i))>>>0;
+  return (h.toString(36)+h2.toString(36)).toUpperCase().slice(0,10).replace(/(.{5})/,'$1-');
+}
+function renderResults(){
+  const t=totals();
+  const rows=ORDER.map(k=>{
+    const r=store.results[k], hist=store.history[k], [cls,label]=scnStatus(k);
+    return `<tr><td>${SCN[k].title}<br><span class="pill st-${cls}">${label}</span></td><td>${r?`${r.best} / ${r.max}`:'Not checked'}</td><td>${r?`<div class="bar"><span style="width:${r.best/r.max*100}%"></span></div>`:''}</td><td>${hist.length?`${hist[0].score} / ${hist[0].max}`:'&ndash;'}</td><td>${r?r.attempts:0}</td><td>${store.hints[k].length}</td><td>${fmtTime(store.time[k])}</td></tr>`;
+  }).join('');
+  let h=`<div class="tbl"><table><thead><tr><th>Scenario</th><th>Best score</th><th>Progress</th><th>First check</th><th>Checks</th><th>Hints used</th><th>Time</th></tr></thead><tbody>${rows}`;
+  if(t.checked) h+=`<tr class="total"><td>Total</td><td>${t.best} / ${t.max}</td><td>${t.pct}%</td><td></td><td>${t.checks}</td><td>${t.hints}</td><td>${fmtTime(t.time)}</td></tr>`;
+  h+='</tbody></table></div>';
+  ORDER.forEach(k=>{
+    const rep=scenarioReport(k); if(!rep) return;
+    h+=`<details><summary>${SCN[k].title}: design submitted (${rep.score} / ${rep.max})</summary><div class="tbl"><table><thead><tr><th>Loc.</th><th>Location</th><th>Device placed</th><th>Result</th></tr></thead><tbody>${
+      rep.rows.map(x=>`<tr><td>${x.id}</td><td>${x.loc}</td><td>${x.dev}</td><td class="r-${x.result}">${RES_LABEL[x.result]}</td></tr>`).join('')}</tbody></table></div>
+      <p class="muted">Check history: ${store.history[k].map(e=>`${e.score}/${e.max}`).join(' &rarr; ')}</p></details>`;
+  });
+  if(t.complete) h+=`<p class="complete">All three networks designed with ${t.pct}% accuracy. Activity complete. Download your results to submit.</p>`;
+  else if(t.checked===ORDER.length) h+=`<p class="muted" style="margin-top:12px">You need 80% to complete the activity. Revisit the locations marked in red or amber and check again; only your best score counts.</p>`;
+  $('#resultsBody').innerHTML=h;
+  if(document.activeElement!==$('#stuName')) $('#stuName').value=store.name||'';
+}
+
+/* Printable report (same content as the PDF) */
+function buildReport(){
+  const t=totals(), now=new Date();
+  let h=`<p style="margin:0;font-weight:600;color:#1F4E79">LAN121 Network Essentials &middot; Moraine Valley Community College</p>
+    <h1>Lab Activity 01: Right Device, Right Place</h1>
+    <div class="meta"><span><b>Student:</b> ${esc(store.name.trim())||'____________________________'}</span><span><b>Report generated:</b> ${esc(fmtStamp(now))}</span>
+    <span><b>Started:</b> ${esc(fmtStamp(store.startedAt))}</span><span><b>Report code:</b> ${reportCode()}</span>
+    <span><b>Time on task:</b> ${fmtTime(t.time)}</span><span><b>Status:</b> ${t.complete?'Complete':'Incomplete'} (${t.checked} of ${ORDER.length} scenarios checked)</span></div>
+    <div class="scorebox">Score: ${t.best} / ${t.max} points (${t.pct}%)</div>
+    <h2>Summary</h2><table><thead><tr><th>Scenario</th><th>Best score</th><th>First check</th><th>Checks</th><th>Hints</th><th>Time</th></tr></thead><tbody>${
+    ORDER.map(k=>{const r=store.results[k], hs=store.history[k]; return `<tr><td>${SCN[k].title}</td><td>${r?`${r.best} / ${r.max}`:'Not checked'}</td><td>${hs.length?`${hs[0].score} / ${hs[0].max}`:'&ndash;'}</td><td>${r?r.attempts:0}</td><td>${store.hints[k].length}</td><td>${fmtTime(store.time[k])}</td></tr>`;}).join('')}
+    </tbody></table>`;
+  ORDER.forEach(k=>{
+    const rep=scenarioReport(k);
+    h+=`<section><h2>${SCN[k].title}</h2>`;
+    if(!rep){h+=`<p>Not checked.</p></section>`; return;}
+    h+=`<table><thead><tr><th>Loc.</th><th>Location</th><th>Device placed</th><th>Result</th><th>Hint</th></tr></thead><tbody>${
+      rep.rows.map(x=>`<tr><td>${x.id}</td><td>${x.loc}</td><td>${x.dev}</td><td>${RES_LABEL[x.result]}</td><td>${x.hint?'Yes':''}</td></tr>`).join('')}</tbody></table>
+      <p style="font-size:9.5pt;margin:4px 0 0">Score ${rep.score} / ${rep.max}. Check history: ${store.history[k].map(e=>`${e.score}/${e.max}`).join(' &rarr; ')}</p></section>`;
+  });
+  h+=`<p class="note">Scoring: best fit 2 points, acceptable 1 point, otherwise 0. The design shown for each scenario is the one that earned the best score. The report code links this report to the recorded work; your instructor may ask you to reopen the activity to confirm it.</p>
+    <div class="sig"><div>Student signature: I completed this activity myself.</div><div>Date</div></div>`;
+  $('#report').innerHTML=h;
+}
+function printResults(){buildReport(); window.print();}
+window.addEventListener('beforeprint',buildReport);
+
+/* PDF download (jsPDF lazy-loaded, print fallback) */
+let jsPDFLoading=null;
+function loadJsPDF(){
+  if(window.jspdf&&window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  if(!jsPDFLoading) jsPDFLoading=new Promise((ok,fail)=>{
+    const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    s.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):fail(); s.onerror=()=>{jsPDFLoading=null; fail();}; document.head.appendChild(s);
+  });
+  return jsPDFLoading;
+}
+function needName(){
+  if(store.name.trim()) {$('#submitMsg').textContent=''; return false;}
+  $('#submitMsg').textContent='Enter your first and last name before downloading or printing your results.';
+  $('#results').scrollIntoView({behavior:'smooth',block:'start'}); setTimeout(()=>$('#stuName').focus(),300); return true;
+}
+async function downloadPDF(){
+  if(needName()) return;
+  save();
+  let jsPDF;
+  try{jsPDF=await loadJsPDF();}catch(e){toast('PDF tool unavailable offline. Opening print; choose "Save as PDF".'); printResults(); return;}
+  const t=totals(), doc=new jsPDF({unit:'mm',format:'letter'}), W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), L=16, R=W-16;
+  let y=0;
+  const band=()=>{doc.setFillColor(31,78,121); doc.rect(0,0,W,24,'F'); doc.setTextColor(255,255,255);
+    doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text('LAN121 Network Essentials',L,11);
+    doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.text('Lab Activity 01: Right Device, Right Place  |  Results',L,18);
+    doc.setTextColor(0,0,0); y=32;};
+  const need=h=>{if(y+h>H-16){doc.addPage(); band();}};
+  const row=(cells,widths,opt={})=>{
+    doc.setFont('helvetica',opt.bold?'bold':'normal'); doc.setFontSize(9.5);
+    const lines=cells.map((c,i)=>doc.splitTextToSize(String(c),widths[i]-3)); const h=Math.max(...lines.map(l=>l.length))*4.4+2.4;
+    need(h); let x=L;
+    if(opt.fill){doc.setFillColor(...opt.fill); doc.rect(L,y,widths.reduce((a,b)=>a+b,0),h,'F');}
+    lines.forEach((l,i)=>{if(opt.colors&&opt.colors[i]) doc.setTextColor(...opt.colors[i]); doc.text(l,x+1.5,y+4.6); doc.setTextColor(0,0,0); x+=widths[i];});
+    doc.setDrawColor(200,212,229); doc.line(L,y+h,R,y+h); y+=h;};
+  band();
+  doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.text('Student:',L,y); doc.setFont('helvetica','normal'); doc.text(store.name.trim(),L+18,y);
+  doc.setFont('helvetica','bold'); doc.text('Report code:',W/2+8,y); doc.setFont('helvetica','normal'); doc.text(reportCode(),W/2+34,y); y+=6;
+  doc.setFontSize(10);
+  doc.text(`Generated: ${fmtStamp(new Date())}`,L,y); doc.text(`Started: ${fmtStamp(store.startedAt)}`,W/2+8,y); y+=5;
+  doc.text(`Time on task: ${fmtTime(t.time)}`,L,y); doc.text(`Design checks: ${t.checks}   Hints used: ${t.hints}`,W/2+8,y); y+=8;
+  const good=t.complete; doc.setFillColor(...(good?[0,168,107]:[194,48,58])); doc.roundedRect(L,y,R-L,18,2,2,'F');
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.text(`${t.best} / ${t.max} points  (${t.pct}%)`,L+6,y+8);
+  doc.setFontSize(10); doc.setFont('helvetica','normal');
+  doc.text(good?'Activity complete: all three scenarios checked at 80% or better.':`Incomplete: ${t.checked} of ${ORDER.length} scenarios checked; 80% overall needed.`,L+6,y+14.5);
+  doc.setTextColor(0,0,0); y+=26;
+  doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text('Summary',L,y); y+=3;
+  const sw=[56,28,28,20,18,R-L-150];
+  row(['Scenario','Best score','First check','Checks','Hints','Time'],sw,{bold:true,fill:[230,238,247]});
+  ORDER.forEach(k=>{const r=store.results[k], hs=store.history[k];
+    row([SCN[k].title,r?`${r.best} / ${r.max}`:'Not checked',hs.length?`${hs[0].score} / ${hs[0].max}`:'-',r?r.attempts:0,store.hints[k].length,fmtTime(store.time[k])],sw);});
+  const color={best:[0,122,78],ok:[184,110,0],wrong:[194,48,58],empty:[194,48,58]};
+  const dw=[14,46,R-L-104,28,16];
+  ORDER.forEach(k=>{
+    const rep=scenarioReport(k); y+=7; need(20);
+    doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text(SCN[k].title+(rep?`  (${rep.score} / ${rep.max})`:''),L,y); y+=3;
+    if(!rep){doc.setFont('helvetica','normal'); doc.setFontSize(10); y+=4; doc.text('Not checked.',L,y); return;}
+    row(['Loc.','Location','Device placed','Result','Hint'],dw,{bold:true,fill:[230,238,247]});
+    rep.rows.forEach(x=>row([x.id,x.loc,x.dev,RES_LABEL[x.result],x.hint?'Yes':''],dw,{colors:{3:color[x.result]}}));
+    y+=4; doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(74,93,120);
+    need(5); doc.text('Check history: '+store.history[k].map(e=>`${e.score}/${e.max}`).join(' > '),L,y); doc.setTextColor(0,0,0);
+  });
+  y+=10; need(34);
+  doc.setFontSize(8.5); doc.setTextColor(74,93,120);
+  doc.text(doc.splitTextToSize('Scoring: best fit 2 points, acceptable 1 point, otherwise 0. Each scenario shows the design that earned the best score. The report code links this report to the recorded work; your instructor may ask you to reopen the activity to confirm it.',R-L),L,y);
+  doc.setTextColor(0,0,0); y+=20;
+  doc.line(L,y,L+110,y); doc.line(L+124,y,R,y); doc.setFontSize(9);
+  doc.text('Student signature: I completed this activity myself.',L,y+4.5); doc.text('Date',L+124,y+4.5);
+  const pages=doc.getNumberOfPages(); for(let i=1;i<=pages;i++){doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120,120,120); doc.text(`Page ${i} of ${pages}`,R,H-8,{align:'right'}); doc.text(store.name.trim(),L,H-8);}
+  const safe=store.name.trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'Student';
+  doc.save(`LAN121_Activity01_${safe}_Results.pdf`);
+  toast('Results PDF downloaded. Submit this file to your instructor.');
+}
+
+/* Save, backup file, restore */
+function manualSave(){save(); toast(storageOK?'Progress saved in this browser.':'Storage is blocked here. Use Save backup file instead.');}
+function exportBackup(){
+  save();
+  const blob=new Blob([JSON.stringify({app:APP_ID,version:2,exported:new Date().toISOString(),data:store},null,1)],{type:'application/json'});
+  const a=document.createElement('a'), safe=store.name.trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'Student';
+  a.href=URL.createObjectURL(blob); a.download=`LAN121_Activity01_${safe}_progress.json`; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
+  toast('Backup file saved. Load it on any computer to continue.');
+}
+function importBackup(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{const o=JSON.parse(rd.result); if(!o||o.app!==APP_ID||!o.data) throw 0;
+      store=normalize(o.data); state.checked={}; state.focus=null; state.sel=null; state.hintShown={}; save(); renderAll(); toast('Progress loaded from backup file.');}
+    catch(e){toast('That file is not a backup from this activity.');}
+  };
+  rd.readAsText(file);
+}
+
+function renderAll(){renderProgress();renderScenarios();renderBrief();renderPlan();renderOrders();renderTray();renderAbout();renderInspector();renderVerdict();renderResults();renderSaveStatus();
   $('#clearBtn').textContent=state.clearArm?'Click again to clear':'Clear plan';}
 
 /* Actions */
@@ -695,7 +958,10 @@ $('#checkBtn').onclick=()=>{
   const k=state.scn;
   if(!Object.keys(store.placements[k]).length){$('#verdict').innerHTML='Place at least one device before checking your design.'; return;}
   const res=grade(k), sc=scoreOf(res), max=SCN[k].slots.length*2, prev=store.results[k]||{best:0,attempts:0};
-  store.results[k]={score:sc,max,best:Math.max(prev.best,sc),attempts:prev.attempts+1}; save();
+  const improved=!prev.snapshot||sc>=prev.best;
+  store.results[k]={score:sc,max,best:Math.max(prev.best,sc),attempts:prev.attempts+1,
+    snapshot:improved?Object.assign({},store.placements[k]):prev.snapshot, bestAt:improved?Date.now():prev.bestAt};
+  store.history[k].push({t:Date.now(),score:sc,max}); save();
   state.checked[k]=res; state.clearArm=false;
   if(!state.focus){const first=SCN[k].slots.find(sl=>res[sl.id]!=='best'); if(first) state.focus=first.id;}
   renderAll(); say(`Design checked. ${sc} of ${max} points.`);
@@ -705,14 +971,32 @@ $('#clearBtn').onclick=()=>{
   store.placements[state.scn]={}; delete state.checked[state.scn]; state.focus=null; state.clearArm=false; save(); say('Plan cleared.'); renderAll();
 };
 $('#nextBtn').onclick=()=>{const i=ORDER.indexOf(state.scn); state.scn=ORDER[i+1]; state.focus=null; state.sel=null; renderAll(); window.scrollTo({top:0,behavior:'smooth'});};
-$('#stuName').addEventListener('input',e=>{store.name=e.target.value; save(); $('#printName').textContent=`Student: ${store.name}`;});
-$('#printBtn').onclick=()=>{renderResults(); window.print();};
+$('#stuName').addEventListener('input',e=>{store.name=e.target.value; if(store.name.trim()) $('#submitMsg').textContent=''; save();});
+$('#printBtn').onclick=$('#printTop').onclick=()=>{if(!needName()) {save(); printResults();}};
+$('#dlBtn').onclick=$('#dlTop').onclick=downloadPDF;
+$('#saveBtn').onclick=$('#saveBtn2').onclick=manualSave;
+$('#exportBtn').onclick=exportBackup;
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=e=>{const f=e.target.files[0]; if(f) importBackup(f); e.target.value='';};
 let resetArm=false;
 $('#resetAll').onclick=e=>{
   if(!resetArm){resetArm=true; e.target.textContent='Click again to erase all work'; setTimeout(()=>{resetArm=false; e.target.textContent='Start over';},4000); return;}
-  store.placements={hq:{},wh:{},cl:{}}; store.results={}; store.hints={hq:[],wh:[],cl:[]}; state.checked={}; state.focus=null; state.hintShown={}; resetArm=false; e.target.textContent='Start over'; save(); renderAll();
+  const name=store.name; store=freshStore(); store.name=name; state.checked={}; state.focus=null; state.sel=null; state.hintShown={}; resetArm=false; e.target.textContent='Start over'; save(); renderAll(); toast('All work erased. Starting over.');
 };
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!store.theme)applyTheme();});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault(); manualSave();}});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!theme)applyTheme();});
+
+/* Time on task: counts only while the page is visible and the student was active in the last 2 minutes */
+let lastActive=Date.now(), tick=0;
+['pointerdown','keydown','pointermove','scroll','dragstart'].forEach(ev=>document.addEventListener(ev,()=>{lastActive=Date.now();},{passive:true}));
+setInterval(()=>{
+  if(document.visibilityState!=='visible'||Date.now()-lastActive>120000) return;
+  store.time[state.scn]=(store.time[state.scn]||0)+5;
+  if(++tick%6===0) save();
+  renderProgress();
+},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden') save();});
+window.addEventListener('pagehide',save);
 
 applyTheme(); renderAll();
 </script>
