@@ -249,11 +249,50 @@ tr.stream{animation:rowin .35s ease both}
   .meter .bar{width:70px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Progress tracker and submission bar */
+.tracker{padding:0;margin:20px 0 0}
+.tr-main{display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(5,minmax(0,1fr));gap:14px;align-items:center;padding:14px 18px}
+.tr-prog small,.stat small{display:block;color:var(--muted);font-size:.8rem}
+.tr-prog b{font-size:1.7rem;line-height:1.1;font-family:var(--sans)}
+.tr-bar{position:relative;height:10px;border-radius:6px;background:var(--surface2);border:1px solid var(--line);margin:5px 0 3px}
+.tr-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--navy),var(--green));width:0;transition:width .3s}
+.stat{border-left:3px solid var(--line);padding-left:10px}
+.stat b{font-size:1.2rem;display:block;font-variant-numeric:tabular-nums}
+.spill{display:inline-block;font-size:.74rem;font-weight:700;padding:1px 8px;border-radius:999px;margin-left:4px}
+.sp-new{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.sp-prog{background:var(--amber-soft);color:var(--amber)}
+.sp-done{background:var(--green-soft);color:var(--green)}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;border-top:1px solid var(--line);background:var(--surface2);border-radius:0 0 12px 12px}
+.tr-actions label{font-size:.88rem;font-weight:700}
+.tr-actions input[type=text]{font:inherit;font-size:.92rem;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);flex:0 1 240px;min-width:170px}
+.tr-actions .btn{padding:7px 13px;font-size:.9rem}
+input.err{border-color:var(--red)!important;background:var(--red-soft)!important}
+.save-status{font-size:.82rem;color:var(--muted);margin-left:auto}
+.save-status .sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+@media (max-width:1100px){.tr-main{grid-template-columns:repeat(3,minmax(0,1fr))}.tr-prog{grid-column:1/-1}}
+@media (max-width:560px){.tr-main{grid-template-columns:1fr 1fr}.save-status{margin-left:0}}
+
+/* Printable report */
+#printArea{display:none;color:#000;font-family:var(--sans)}
+#printArea h1{font-family:var(--sans);font-size:19pt;margin:0 0 2px}
+#printArea h2{font-family:var(--sans);font-size:12.5pt;margin:14px 0 4px;border-bottom:2px solid #1F4E79;padding-bottom:2px}
+#printArea h3{font-family:var(--sans);font-size:11pt;margin:10px 0 3px}
+#printArea .meta{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;font-size:10pt;margin:8px 0}
+#printArea table{width:100%;border-collapse:collapse;font-size:9pt;margin-top:4px}
+#printArea th,#printArea td{border:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top;color:#000;background:#fff}
+#printArea th{background:#E6EEF7}
+#printArea .scorebox{display:inline-block;border:2px solid #000;padding:6px 14px;font-size:13pt;font-weight:700;margin:6px 0}
+#printArea .narr{border:1px solid #999;padding:6px 8px;font-size:9.5pt;white-space:pre-wrap;margin:3px 0}
+#printArea .sig{margin-top:26px;display:grid;grid-template-columns:2fr 1fr;gap:30px;font-size:10pt}
+#printArea .sig div{border-top:1px solid #000;padding-top:3px}
+#printArea .rnote{font-size:8.5pt;color:#333;margin-top:10px}
+#printArea section{break-inside:avoid}
 @media print{
-  .top,.panel:not(#p-report),.actions,.foot,.toast{display:none!important}
-  #p-report{display:block!important}
+  @page{margin:14mm}
   body{background:#fff;color:#000}
-  .finding{break-inside:avoid;border-color:#999}
+  body > *:not(main),main > *:not(#printArea){display:none!important}
+  main{padding:0;max-width:none}
+  #printArea{display:block}
 }
 </style>
 </head>
@@ -275,6 +314,32 @@ tr.stream{animation:rowin .35s ease both}
 </header>
 
 <main class="wrap">
+<section class="card tracker" aria-label="Your progress and submission">
+  <div class="tr-main">
+    <div class="tr-prog">
+      <small>Overall progress <span class="spill sp-new" id="trState">Not started</span></small>
+      <b id="trPct">0%</b>
+      <div class="tr-bar" role="progressbar" aria-label="Lab items completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="trBarWrap"><i id="trBar"></i></div>
+      <small>Answer every question, flag evidence for each signature, and complete the written report.</small>
+    </div>
+    <div class="stat"><b id="stQ">0/28</b><small>Questions resolved</small></div>
+    <div class="stat"><b id="stEv">0/6</b><small>Evidence proven</small></div>
+    <div class="stat"><b id="stRep">0/11</b><small>Report items written</small></div>
+    <div class="stat"><b id="stScore">0/34</b><small>Auto-graded points</small></div>
+    <div class="stat"><b id="stTime">0s</b><small>Time on task</small></div>
+  </div>
+  <div class="tr-actions">
+    <label for="trName">Analyst name</label>
+    <input type="text" id="trName" autocomplete="name" placeholder="First and last name">
+    <button class="btn" id="dlBtn" type="button">Download results (PDF)</button>
+    <button class="btn sec" id="saveBtn" type="button">Save progress</button>
+    <button class="btn sec" id="printBtn2" type="button">Print results</button>
+    <button class="btn sec" id="exportBtn" type="button" title="Download a file you can load on another computer">Save backup file</button>
+    <button class="btn sec" id="importBtn" type="button">Load backup file</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <span class="save-status" id="saveStatus" aria-live="polite"></span>
+  </div>
+</section>
 
 <!-- ============ BRIEFING ============ -->
 <section class="panel on" id="p-brief">
@@ -480,12 +545,16 @@ tr.stream{animation:rowin .35s ease both}
       <textarea id="esum" style="min-height:120px"></textarea>
     </div>
     <div class="actions">
-      <button class="btn" id="bprint">Print or save as PDF</button>
+      <button class="btn" id="dlBtn2">Download results (PDF)</button>
+      <button class="btn sec" id="saveBtn2">Save progress</button>
+      <button class="btn sec" id="bprint">Print results</button>
       <button class="btn sec" id="bcopy">Copy report as text</button>
       <button class="btn sec" id="breset">Reset lab</button>
     </div>
+    <p class="note" style="margin:0">Submit the downloaded PDF to your instructor. It includes your answers, evidence, written findings, executive summary, and activity record.</p>
   </div>
 </section>
+<div id="printArea"></div>
 </main>
 <div class="wrap foot">Built for LAN121 alongside the Protocol Analysis reference page. All addresses use private and documentation ranges; the capture is simulated for training.</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -495,18 +564,22 @@ tr.stream{animation:rowin .35s ease both}
 'use strict';
 /* ---------------- storage ---------------- */
 const KEY='lan121-capture-lab-v1';
-let S={ans:{},ev:{},rep:{},stu:{name:'',sec:''},sum:''};
-try{const raw=localStorage.getItem(KEY); if(raw){S=Object.assign(S,JSON.parse(raw));}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function freshTrk(){return {startedAt:Date.now(),time:0,filters:0,ferrs:0,used:[],frames:{},hints:{},flags:0,badFlags:0,resets:0,log:[]};}
+let S={ans:{},ev:{},rep:{},stu:{name:'',sec:''},sum:'',trk:freshTrk(),savedAt:null},storageOK=true;
+try{const raw=localStorage.getItem(KEY); if(raw){S=Object.assign(S,JSON.parse(raw));}}catch(e){storageOK=false;}
+function normTrk(){S.trk=Object.assign(freshTrk(),S.trk||{});['used','log'].forEach(k=>S.trk[k]=S.trk[k]||[]);['frames','hints'].forEach(k=>S.trk[k]=S.trk[k]||{});S.stu=S.stu||{name:'',sec:''};}
+normTrk();
+function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true;}catch(e){storageOK=false;}if(typeof renderTracker==='function'){renderTracker();renderSaveStatus();}}
+function logEv(m){S.trk.log.push({t:Date.now(),m});if(S.trk.log.length>150)S.trk.log.shift();}
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2200);}
 
 /* ---------------- theme ---------------- */
 function applyTheme(th){ if(th) document.documentElement.setAttribute('data-theme',th); const dark=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches; $('#theme').textContent=dark?'Light mode':'Dark mode'; }
-let theme=null; try{theme=localStorage.getItem(KEY+'-theme');}catch(e){}
+let theme=null; try{theme=localStorage.getItem('lan121-theme')||localStorage.getItem(KEY+'-theme');}catch(e){}
 applyTheme(theme);
-$('#theme').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const nx=cur==='dark'?'light':'dark';applyTheme(nx);try{localStorage.setItem(KEY+'-theme',nx);}catch(e){}};
+$('#theme').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const nx=cur==='dark'?'light':'dark';applyTheme(nx);try{localStorage.setItem('lan121-theme',nx);}catch(e){}};
 
 /* ================= CAPTURE GENERATION ================= */
 const M={gw:'00:1a:2b:3c:4d:01',dns:'00:50:56:a1:00:05',nms:'00:50:56:a1:00:06',ws:'3c:52:82:11:22:50',att:'00:0c:29:ab:cd:77',srv:'00:50:56:a1:00:20',bc:'ff:ff:ff:ff:ff:ff',zero:'00:00:00:00:00:00'};
@@ -830,8 +903,9 @@ function renderList(){
 function applyFilter(txt){
   const fi=$('#filter'),er=$('#ferr');txt=txt!=null?txt:fi.value;fi.value=txt;
   if(!txt.trim()){view=P.slice();fi.className='fin';er.style.display='none';renderList();return true;}
-  try{const fn=compile(txt);view=P.filter(fn);fi.className='fin ok';er.style.display='none';er.textContent='';renderList();return true;}
-  catch(e){fi.className='fin bad';er.textContent=e;er.style.display='block';return false;}
+  try{const fn=compile(txt);view=P.filter(fn);fi.className='fin ok';er.style.display='none';er.textContent='';renderList();
+    const t=S.trk,k=txt.trim();t.filters++;if(!t.used.includes(k)&&t.used.length<60)t.used.push(k);save();return true;}
+  catch(e){fi.className='fin bad';er.textContent=e;er.style.display='block';S.trk.ferrs++;save();return false;}
 }
 $('#filter').addEventListener('input',e=>{const v=e.target.value;if(!v.trim()){e.target.className='fin';$('#ferr').style.display='none';return;}try{compile(v);e.target.className='fin ok';$('#ferr').style.display='none';}catch(err){e.target.className='fin bad';}});
 $('#filter').addEventListener('keydown',e=>{if(e.key==='Enter')applyFilter();});
@@ -849,6 +923,7 @@ function treeHTML(node,open){
 }
 function select(n,scroll){
   sel=n;const p=P[n-1];
+  if(!S.trk.frames[n]){S.trk.frames[n]=1;save();}
   $$('#ptb tr.sel').forEach(r=>r.classList.remove('sel'));
   const tr=$(`#ptb tr[data-n="${n}"]`);if(tr){tr.classList.add('sel');if(scroll)tr.scrollIntoView({block:'nearest'});}
   $('#scount').textContent=`Displayed ${view.length} of ${P.length} packets, selected frame ${n}`;
@@ -862,6 +937,9 @@ function renderFlag(){
   const c=CASES.find(x=>x.id===curCase);const list=S.ev[c.id]||[];const on=list.includes(sel);
   d.innerHTML=`<button class="flagbtn${on?' on':''}" id="flagb">${on?`Remove frame ${sel} from ${esc(c.short)} evidence`:`Flag frame ${sel} as ${esc(c.short)} evidence`}</button>`;
   $('#flagb').onclick=()=>{const L=S.ev[c.id]||(S.ev[c.id]=[]);const ix=L.indexOf(sel);if(ix>=0)L.splice(ix,1);else{L.push(sel);L.sort((a,b)=>a-b);}
+    const good=P[sel-1].tag===c.tag;
+    if(ix>=0)logEv(`${c.short}: frame ${sel} removed from evidence`);
+    else{S.trk.flags++;if(!good)S.trk.badFlags++;logEv(`${c.short}: frame ${sel} flagged as evidence (${good?'supports the finding':'does not show this signature'})`);}
     save();renderFlag();renderCase();updMeter();const tr=$(`#ptb tr[data-n="${sel}"]`);if(tr)tr.classList.toggle('flag',ix<0);
     toast(ix>=0?`Frame ${sel} removed`:(P[sel-1].tag===c.tag?`Frame ${sel} flagged as evidence`:`Frame ${sel} flagged. Check that it belongs to this signature.`));};
 }
@@ -893,7 +971,8 @@ function renderCase(){
    <div class="ev"><b>Evidence</b><p class="note" style="margin:4px 0 0">${esc(c.evText)} Select a packet, then use the flag button above the packet details.</p>
    <div class="evchips">${ev.length?ev.map(n=>`<button class="evchip ${P[n-1].tag===c.tag?'good':'miss'}" data-j="${n}" title="${P[n-1].tag===c.tag?'Supports this finding':'Does not show this signature'}">#${n} ${P[n-1].tag===c.tag?'✓':'✗'}</button>`).join(''):'<span class="note">No frames flagged yet.</span>'}</div></div>
    ${allDone&&evOK(c)?`<div class="debrief"><b>Debrief.</b> ${esc(c.debrief)}</div>`:''}`;
-  $('#hintb').onclick=()=>{const h=$('#hint');h.hidden=!h.hidden;$('#hintb').textContent=h.hidden?'Show a hint':'Hide hint';};
+  $('#hintb').onclick=()=>{const h=$('#hint');h.hidden=!h.hidden;$('#hintb').textContent=h.hidden?'Show a hint':'Hide hint';
+    if(!h.hidden&&!S.trk.hints[c.id]){S.trk.hints[c.id]=Date.now();logEv(`${c.short}: hint opened`);save();}};
 }
 $('#cbody').addEventListener('click',e=>{
   const t=e.target.closest('[data-f]');if(t){applyFilter(t.dataset.f);return;}
@@ -903,6 +982,9 @@ $('#cbody').addEventListener('click',e=>{
   let v;if(q.type==='choice'){const r=document.querySelector(`input[name="r-${q.id}"]:checked`);v=r?r.value:'';}else v=$(`#in-${q.id}`).value;
   if(String(v).trim()===''){toast('Enter an answer first.');return;}
   a.val=v;a.tries=(a.tries||0)+1;if(grade(q,v))a.ok=true;else if(a.tries>=3)a.rev=true;
+  if(a.ok||a.rev)a.at=Date.now();
+  const cs=CASES.find(c=>c.qs.includes(q));
+  logEv(`${cs.short} Q${cs.qs.indexOf(q)+1}, attempt ${a.tries}: ${a.ok?'correct':a.rev?'incorrect, answer revealed':'incorrect'}`);
   save();renderCase();updMeter();
   const nb=document.querySelector(`[data-q="${q.id}"]`);if(nb)nb.closest('.q').scrollIntoView({block:'nearest'});
 });
@@ -993,7 +1075,8 @@ function renderReport(){
 }
 $('#p-report').addEventListener('input',e=>{const t=e.target;
   if(t.dataset.rep){(S.rep[t.dataset.rep]||(S.rep[t.dataset.rep]={}))[t.dataset.k]=t.value;}
-  else if(t.id==='sname')S.stu.name=t.value;else if(t.id==='ssec')S.stu.sec=t.value;else if(t.id==='esum')S.sum=t.value;save();});
+  else if(t.id==='sname'){S.stu.name=t.value;$('#trName').value=t.value;if(t.value.trim()){t.classList.remove('err');$('#trName').classList.remove('err');}}
+  else if(t.id==='ssec')S.stu.sec=t.value;else if(t.id==='esum')S.sum=t.value;save();});
 $('#p-report').addEventListener('change',e=>{const t=e.target;if(t.dataset.rep){(S.rep[t.dataset.rep]||(S.rep[t.dataset.rep]={}))[t.dataset.k]=t.value;save();}});
 function reportText(){
   let o=`INCIDENT ANALYSIS REPORT\nAnalyst: ${S.stu.name||'(not set)'}   Section: ${S.stu.sec||'(not set)'}\nCapture: mvcc-core-span.pcapng (${P.length} frames)\nScore: ${score()} / ${TOTAL}\n\n`;
@@ -1003,13 +1086,14 @@ function reportText(){
     o+=`Severity: ${r.sev||'not set'}\nRecommended control: ${r.act||'not written'}\n\n`;});
   return o+`EXECUTIVE SUMMARY\n${S.sum||'not written'}\n`;
 }
-$('#bprint').onclick=()=>{try{window.print();}catch(e){toast('Printing is blocked here. Use Copy report as text instead.');}};
+$('#bprint').onclick=()=>printResults();
 $('#bcopy').onclick=()=>{const t=reportText();const done=()=>toast('Report copied to the clipboard');
   const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();toast(ok?'Report copied to the clipboard':'Copy is blocked here. Print or save as PDF instead.');};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();};
 let armed=false;
 $('#breset').onclick=()=>{const b=$('#breset');if(!armed){armed=true;b.textContent='Select again to erase all answers';setTimeout(()=>{armed=false;b.textContent='Reset lab';},4000);return;}
-  S={ans:{},ev:{},rep:{},stu:{name:'',sec:''},sum:''};save();armed=false;b.textContent='Reset lab';sel=null;renderReport();renderCase();updMeter();applyFilter('');$('#detail').innerHTML='<div class="empty">Select a packet to inspect its layers.</div>';$('#dact').innerHTML='';toast('Lab reset');};
+  const keepName=S.stu,trk=S.trk;trk.resets++;
+  S={ans:{},ev:{},rep:{},stu:keepName,sum:'',trk,savedAt:null};logEv('Lab reset: answers, evidence and report cleared');save();armed=false;b.textContent='Reset lab';sel=null;renderReport();renderCase();updMeter();applyFilter('');$('#detail').innerHTML='<div class="empty">Select a packet to inspect its layers.</div>';$('#dact').innerHTML='';toast('Lab reset');};
 
 /* ================= TABS & INIT ================= */
 function show(id){
@@ -1031,7 +1115,190 @@ $('#rubric').innerHTML=CASES.map(c=>`<tr><td>${esc(c.name.split(':')[0])}${c.id=
   let i=0;const tick=()=>{w.innerHTML=esc(line.slice(0,i))+'<span class="cur">&nbsp;</span>';if(i++<line.length)setTimeout(tick,28);};setTimeout(tick,500);})();
 
 $('#capmeta').textContent=`Capture file: mvcc-core-span.pcapng, ${P.length} frames, ${P[P.length-1].t.toFixed(1)} seconds`;
-renderHdr();renderStats();renderCase();updMeter();
+
+/* ================= PROGRESS TRACKING, SAVING AND SUBMISSION ================= */
+const APP_ID='lan121-lab05-capture',PASS=0.77,FINDS=CASES.filter(c=>c.id!=='w');
+const fmtTime=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h?`${h}h ${m}m`:m?`${m}m ${String(x).padStart(2,'0')}s`:`${x}s`;};
+const fmtStamp=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const qRes=q=>S.ans[q.id]||{};
+/* The narrative items count toward progress (they are instructor-graded, not auto-scored) */
+function scoreAll(){
+  const pts=score(),qDone=ALLQ.filter(q=>qRes(q).ok||qRes(q).rev).length,qOk=ALLQ.filter(q=>qRes(q).ok).length;
+  const first=ALLQ.filter(q=>qRes(q).ok&&qRes(q).tries===1).length,rev=ALLQ.filter(q=>qRes(q).rev).length,evN=CASES.filter(evOK).length;
+  const sev=FINDS.filter(c=>(S.rep[c.id]||{}).sev).length,act=FINDS.filter(c=>((S.rep[c.id]||{}).act||'').trim().length>=10).length,sum=(S.sum||'').trim().length>=40?1:0;
+  const rep=sev+act+sum,repMax=FINDS.length*2+1,items=qDone+evN+rep,total=ALLQ.length+CASES.length+repMax;
+  return {pts,max:TOTAL,pct:Math.round(pts/TOTAL*100),qDone,qOk,first,rev,evN,sev,act,sum,rep,repMax,items,total,progress:Math.round(items/total*100),complete:items===total};
+}
+function renderTracker(){
+  const a=scoreAll(),[cls,lbl]=a.complete?['sp-done','Complete']:(a.items||S.trk.filters)?['sp-prog','In progress']:['sp-new','Not started'];
+  $('#trState').className='spill '+cls;$('#trState').textContent=lbl;
+  $('#trPct').textContent=a.progress+'%';$('#trBar').style.width=a.progress+'%';$('#trBarWrap').setAttribute('aria-valuenow',a.progress);
+  $('#stQ').textContent=`${a.qDone}/${ALLQ.length}`;$('#stEv').textContent=`${a.evN}/${CASES.length}`;$('#stRep').textContent=`${a.rep}/${a.repMax}`;
+  $('#stScore').textContent=`${a.pts}/${TOTAL}`;$('#stTime').textContent=fmtTime(S.trk.time);
+}
+function renderSaveStatus(){
+  $('#saveStatus').innerHTML=storageOK?`<span class="sdot"></span>Saved automatically${S.savedAt?' at '+new Date(S.savedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}`:'This browser is blocking storage. Use Save backup file to keep your work.';
+}
+
+/* ---------- Report data (shared by print and PDF) ---------- */
+function ansText(q){const a=qRes(q);if(a.val==null||a.val==='')return '';return q.type==='choice'?(q.opts[+a.val]||''):String(a.val);}
+function resText(q){const a=qRes(q);return a.ok?'Correct':a.rev?'Revealed':a.tries?`Not yet (${a.tries} tr${a.tries===1?'y':'ies'})`:'Not answered';}
+function reportCode(){
+  const a=scoreAll(),src=[APP_ID,(S.stu.name||'').trim().toLowerCase(),a.pts,a.first,S.trk.filters,Math.round(S.trk.time),S.trk.startedAt,JSON.stringify(S.ans),JSON.stringify(S.ev),JSON.stringify(S.rep),S.sum||''].join('|');
+  let h=5381,h2=52711;for(let i=0;i<src.length;i++){h=((h<<5)+h+src.charCodeAt(i))>>>0;h2=((h2<<5)+h2+src.charCodeAt(src.length-1-i))>>>0;}
+  return (h.toString(36)+h2.toString(36)).toUpperCase().slice(0,10).replace(/(.{5})/,'$1-');
+}
+function caseRows(c){return c.qs.map((q,i)=>[String(i+1),q.p,ansText(q),resText(q),String(qRes(q).tries||0)]);}
+function caseEv(c){const L=S.ev[c.id]||[];return {good:L.filter(n=>P[n-1].tag===c.tag),bad:L.filter(n=>P[n-1].tag!==c.tag)};}
+function reportData(){
+  const a=scoreAll();
+  return {a,code:reportCode(),
+    breakdown:CASES.map(c=>{const ok=c.qs.filter(q=>qRes(q).ok).length,f=c.qs.filter(q=>qRes(q).ok&&qRes(q).tries===1).length,r=c.qs.filter(q=>qRes(q).rev).length,e=evOK(c);
+      return [c.id==='w'?'Warm-up':c.name.split(':')[1].trim(),`${ok} / ${c.qs.length} (${f} first try)`,String(r),e?'Proven':'Missing',`${ok+(e?1:0)} / ${c.qs.length+1}`];}),
+    log:S.trk.log.slice(-30).map(e=>[new Date(e.t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),e.m])};
+}
+const NOTE='Auto-graded points: one per question answered correctly within three attempts, plus one per signature with supporting evidence flagged. A revealed answer earns zero. Severity ratings, recommended controls and the executive summary are graded by your instructor. Filters counts every display filter applied; frames inspected counts distinct packets opened. The report code links this report to the recorded work; your instructor may ask you to reopen the lab to confirm it.';
+function tableHTML(head,rows){return `<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
+function buildReport(){
+  const d=reportData(),a=d.a,t=S.trk;
+  const caseHTML=c=>{const e=caseEv(c),r=S.rep[c.id]||{};
+    return `<section><h3>${esc(c.id==='w'?c.name:c.name.replace('Signature ','Finding '))}</h3>${tableHTML(['#','Question','Answer given','Result','Attempts'],caseRows(c))}
+      <p style="font-size:9.5pt;margin:4px 0"><b>Evidence frames:</b> ${e.good.length?e.good.join(', '):'none flagged'}${e.bad.length?` &nbsp; <b>Off-target flags:</b> ${e.bad.join(', ')}`:''}</p>
+      ${c.id==='w'?'':`<p style="font-size:9.5pt;margin:4px 0"><b>Severity:</b> ${esc(r.sev||'not rated')}</p><p style="font-size:9.5pt;margin:4px 0 0"><b>Recommended control:</b></p><div class="narr">${esc(r.act||'Not written.')}</div>`}</section>`;};
+  $('#printArea').innerHTML=`<p style="margin:0;font-weight:700;color:#1F4E79">LAN121 Network Essentials &middot; Moraine Valley Community College</p>
+    <h1>Lab 05: Packet Capture, Reading the Wire</h1>
+    <div class="meta"><span><b>Analyst:</b> ${esc((S.stu.name||'').trim())||'____________________________'}</span><span><b>Section:</b> ${esc(S.stu.sec||'')}</span>
+      <span><b>Report generated:</b> ${fmtStamp(Date.now())}</span><span><b>Report code:</b> ${d.code}</span>
+      <span><b>Started:</b> ${fmtStamp(t.startedAt)}</span><span><b>Time on task:</b> ${fmtTime(t.time)}</span>
+      <span><b>Display filters:</b> ${t.filters} applied, ${t.ferrs} invalid, ${t.used.length} distinct</span><span><b>Frames inspected:</b> ${Object.keys(t.frames).length} of ${P.length}</span>
+      <span><b>Hints opened:</b> ${Object.keys(t.hints).length} of ${CASES.length}</span><span><b>Status:</b> ${a.complete?'Complete':'Incomplete'} (${a.items} of ${a.total} items)</span></div>
+    <div class="scorebox">Auto-graded: ${a.pts} / ${a.max} points (${a.pct}%)</div>
+    <section><h2>Score breakdown</h2>${tableHTML(['Investigation','Questions correct','Revealed','Evidence','Points'],d.breakdown)}</section>
+    <h2>Findings</h2>${CASES.map(caseHTML).join('')}
+    <section><h2>Executive summary</h2><div class="narr">${esc(S.sum||'Not written.')}</div></section>
+    <section><h2>Display filters used</h2><p style="font-size:9pt;font-family:monospace">${t.used.length?t.used.map(esc).join(' &nbsp;|&nbsp; '):'None yet.'}</p></section>
+    <section><h2>Activity log (most recent)</h2>${d.log.length?tableHTML(['Time','Event'],d.log):'<p>No activity recorded yet.</p>'}</section>
+    <p class="rnote">${NOTE}</p>
+    <div class="sig"><div>Analyst signature: I completed this lab myself.</div><div>Date</div></div>`;
+}
+window.addEventListener('beforeprint',buildReport);
+const trName=$('#trName');
+trName.addEventListener('input',()=>{S.stu.name=trName.value;$('#sname').value=trName.value;if(trName.value.trim()){trName.classList.remove('err');$('#sname').classList.remove('err');}save();});
+function needName(){
+  if((S.stu.name||'').trim())return false;
+  trName.classList.add('err');$('#sname').classList.add('err');toast('Enter your name before downloading or printing.');
+  window.scrollTo(0,0);setTimeout(()=>trName.focus(),200);return true;
+}
+function printResults(){if(needName())return;save();buildReport();try{window.print();}catch(e){toast('Printing is blocked here. Use Download results instead.');}}
+
+let jsPDFLoading=null;
+function loadJsPDF(){
+  if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve(window.jspdf.jsPDF);
+  if(!jsPDFLoading)jsPDFLoading=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    s.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):fail();s.onerror=()=>{jsPDFLoading=null;fail();};document.head.appendChild(s);});
+  return jsPDFLoading;
+}
+/* Built-in PDF fonts lack curly quotes, dashes, arrows and check marks */
+const plain=t=>String(t==null?'':t).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—−]/g,'-').replace(/…/g,'...').replace(/→/g,'->').replace(/[^\x00-\xFF]/g,'');
+async function downloadPDF(){
+  if(needName())return;
+  save();
+  let jsPDF;try{jsPDF=await loadJsPDF();}catch(e){toast('The PDF tool could not load. Opening print; choose "Save as PDF".');buildReport();window.print();return;}
+  const d=reportData(),a=d.a,t=S.trk,doc=new jsPDF({unit:'mm',format:'letter'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),L=16,R=W-16,TW=R-L;
+  let y=0;
+  const band=()=>{doc.setFillColor(31,78,121);doc.rect(0,0,W,24,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('LAN121 Network Essentials',L,11);
+    doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Lab 05: Packet Capture, Reading the Wire  |  Results',L,18);doc.setTextColor(0,0,0);y=32;};
+  const need=h=>{if(y+h>H-16){doc.addPage();band();}};
+  const row=(cells,widths,o={})=>{
+    const font=()=>{doc.setFont('helvetica',o.bold?'bold':'normal');doc.setFontSize(9);};font();
+    const lines=cells.map((c,i)=>doc.splitTextToSize(plain(c),widths[i]-3)),h=Math.max(...lines.map(l=>l.length))*4.1+2.6;
+    need(h);font();let x=L;if(o.fill){doc.setFillColor(...o.fill);doc.rect(L,y,TW,h,'F');}
+    lines.forEach((l,i)=>{const c=o.color&&o.color(i,cells[i]);if(c)doc.setTextColor(...c);doc.text(l,x+1.5,y+4.4);doc.setTextColor(0,0,0);x+=widths[i];});
+    doc.setDrawColor(200,212,229);doc.line(L,y+h,R,y+h);y+=h;};
+  const head=(tx,size)=>{y+=size?5:6;need(16);doc.setFont('helvetica','bold');doc.setFontSize(size||12);doc.text(plain(tx),L,y);y+=3;};
+  const table=(hd,rows,w,color)=>{row(hd,w,{bold:true,fill:[230,238,247]});rows.forEach(r=>row(r,w,{color}));};
+  const para=(tx,o={})=>{doc.setFont('helvetica',o.bold?'bold':'normal');doc.setFontSize(o.size||9.5);if(o.muted)doc.setTextColor(74,93,120);
+    const l=doc.splitTextToSize(plain(tx),TW-(o.box?4:0));
+    for(let i=0;i<l.length;){const fit=Math.max(1,Math.floor((H-16-y-2)/4.2));const chunk=l.slice(i,i+fit);if(y+chunk.length*4.2+2>H-16&&i===0&&l.length*4.2<H-60){doc.addPage();band();doc.setFont('helvetica',o.bold?'bold':'normal');doc.setFontSize(o.size||9.5);continue;}
+      if(o.box){doc.setDrawColor(170,170,170);doc.rect(L,y+0.5,TW,chunk.length*4.2+2.5);}
+      doc.text(chunk,L+(o.box?2:0),y+4.2);y+=chunk.length*4.2+(o.box?3.5:1.5);i+=chunk.length;
+      if(i<l.length){doc.addPage();band();doc.setFont('helvetica',o.bold?'bold':'normal');doc.setFontSize(o.size||9.5);}}
+    doc.setTextColor(0,0,0);};
+  const resC=(i,v)=>i===3?(v==='Correct'?[0,122,78]:v==='Revealed'?[184,110,0]:/^Not/.test(v)?[194,48,58]:null):null;
+  band();
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Analyst:',L,y);doc.setFont('helvetica','normal');doc.text(plain((S.stu.name||'').trim()),L+18,y);
+  doc.setFont('helvetica','bold');doc.text('Report code:',W/2+8,y);doc.setFont('helvetica','normal');doc.text(d.code,W/2+34,y);y+=6;
+  doc.setFontSize(10);
+  [[`Section: ${S.stu.sec||'-'}`,`Generated: ${fmtStamp(Date.now())}`],[`Started: ${fmtStamp(t.startedAt)}`,`Time on task: ${fmtTime(t.time)}`],
+   [`Filters: ${t.filters} applied, ${t.ferrs} invalid`,`Frames inspected: ${Object.keys(t.frames).length} of ${P.length}`],
+   [`Hints opened: ${Object.keys(t.hints).length} of ${CASES.length}`,`Evidence flags: ${t.flags} (${t.badFlags} off-target)   Resets: ${t.resets}`]].forEach(([p,q])=>{doc.text(plain(p),L,y);doc.text(plain(q),W/2+8,y);y+=5;});
+  y+=3;
+  const good=a.complete&&a.pct/100>=PASS;
+  doc.setFillColor(...(good?[0,168,107]:[194,48,58]));doc.roundedRect(L,y,TW,18,2,2,'F');doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(`${a.pts} / ${a.max} auto-graded points (${a.pct}%)`,L+6,y+8);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);
+  doc.text(a.complete?(good?`All questions, evidence and report items complete. ${a.first} of ${ALLQ.length} questions correct on the first try.`:'All items complete, below 77% auto-graded. Narrative graded by your instructor.'):`Incomplete: ${a.items} of ${a.total} items (${a.qDone}/${ALLQ.length} questions, ${a.evN}/${CASES.length} evidence, ${a.rep}/${a.repMax} report items).`,L+6,y+14.5);
+  doc.setTextColor(0,0,0);y+=22;
+  head('Score breakdown');table(['Investigation','Questions correct','Revealed','Evidence','Points'],d.breakdown,[TW*.3,TW*.24,TW*.13,TW*.15,TW*.18],(i,v)=>i===3?(v==='Proven'?[0,122,78]:[194,48,58]):null);
+  head('Findings');
+  CASES.forEach(c=>{
+    const e=caseEv(c),r=S.rep[c.id]||{};
+    head(c.id==='w'?c.name:c.name.replace('Signature ','Finding '),10.5);
+    table(['#','Question','Answer given','Result','Tries'],caseRows(c),[TW*.05,TW*.47,TW*.24,TW*.15,TW*.09],resC);
+    y+=1.5;para(`Evidence frames: ${e.good.length?e.good.join(', '):'none flagged'}${e.bad.length?`    Off-target flags: ${e.bad.join(', ')}`:''}`);
+    if(c.id!=='w'){para(`Severity: ${r.sev||'not rated'}`);para('Recommended control:',{bold:true});para(r.act||'Not written.',{box:true});}
+  });
+  head('Executive summary');para(S.sum||'Not written.',{box:true});
+  head('Display filters used');para(t.used.length?t.used.join('   |   '):'None yet.',{size:8.5});
+  head('Activity log (most recent)');if(d.log.length)table(['Time','Event'],d.log,[TW*.2,TW*.8]);else para('No activity recorded yet.');
+  y+=6;need(36);para(NOTE,{size:8.5,muted:true});y+=14;need(10);
+  doc.line(L,y,L+110,y);doc.line(L+124,y,R,y);doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text('Analyst signature: I completed this lab myself.',L,y+4.5);doc.text('Date',L+124,y+4.5);
+  const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,120,120);doc.text(`Page ${i} of ${pages}`,R,H-8,{align:'right'});doc.text(`${plain((S.stu.name||'').trim())}  |  ${d.code}`,L,H-8);}
+  const safe=(S.stu.name||'').trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'Student';
+  doc.save(`LAN121_Lab05_Capture_${safe}_Results.pdf`);
+  logEv(`Results PDF downloaded (${a.pts}/${a.max})`);save();
+  toast('Results PDF downloaded. Submit this file to your instructor.');
+}
+
+/* ---------- Save, backup file, restore ---------- */
+function manualSave(){save();toast(storageOK?'Progress saved in this browser.':'Storage is blocked here. Use Save backup file.');}
+function exportBackup(){
+  save();
+  const blob=new Blob([JSON.stringify({app:APP_ID,version:1,exported:new Date().toISOString(),data:S})],{type:'application/json'});
+  const el=document.createElement('a'),safe=(S.stu.name||'').trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'Student';
+  el.href=URL.createObjectURL(blob);el.download=`LAN121_Lab05_Capture_${safe}_progress.json`;document.body.appendChild(el);el.click();
+  setTimeout(()=>{URL.revokeObjectURL(el.href);el.remove();},500);
+  toast('Backup file saved. Load it on any computer to continue.');
+}
+function importBackup(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{const o=JSON.parse(rd.result);if(!o||o.app!==APP_ID||!o.data||!o.data.ans)throw 0;
+      S=Object.assign({ans:{},ev:{},rep:{},stu:{name:'',sec:''},sum:''},o.data);normTrk();
+      sel=null;trName.value=S.stu.name||'';logEv('Progress loaded from backup file');
+      renderReport();renderCase();updMeter();if(show.lab)applyFilter('');$('#detail').innerHTML='<div class="empty">Select a packet to inspect its layers.</div>';$('#dact').innerHTML='';
+      save();toast('Progress loaded from your backup file.');
+    }catch(e){toast('That file is not a backup from this lab.');}
+  };
+  rd.readAsText(file);
+}
+$('#dlBtn').onclick=$('#dlBtn2').onclick=downloadPDF;
+$('#printBtn2').onclick=printResults;
+$('#saveBtn').onclick=$('#saveBtn2').onclick=manualSave;
+$('#exportBtn').onclick=exportBackup;
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=e=>{const f=e.target.files[0];if(f)importBackup(f);e.target.value='';};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();manualSave();}});
+
+/* Time on task: counts only while the page is visible and the student was active in the last 2 minutes */
+let lastActive=Date.now(),tick=0;
+['pointerdown','keydown','pointermove','scroll','input'].forEach(ev=>document.addEventListener(ev,()=>{lastActive=Date.now();},{passive:true}));
+setInterval(()=>{if(document.visibilityState!=='visible'||Date.now()-lastActive>120000)return;S.trk.time+=5;$('#stTime').textContent=fmtTime(S.trk.time);if(++tick%6===0)save();},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save();});
+window.addEventListener('pagehide',save);
+
+trName.value=S.stu.name||'';
+renderHdr();renderStats();renderCase();updMeter();renderTracker();renderSaveStatus();
 })();
 </script>
 </body>
