@@ -351,13 +351,50 @@ pre.term.tall{min-height:220px;max-height:340px}
 .devnode{cursor:pointer}
 .devnode:focus{outline:none}
 .devnode:focus-visible .sel-ring,.devnode.sel .sel-ring{stroke:var(--navy);stroke-width:2.5;stroke-dasharray:5 4;fill:var(--navy-soft);opacity:1}
+/* Progress tracker and submission bar */
+.tracker{margin-bottom:14px}
+.tr-main{display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(5,minmax(0,1fr));gap:14px;align-items:center;padding:12px 16px}
+.tr-prog small,.stat small{display:block;color:var(--muted);font-size:.78rem}
+.tr-prog b{font-family:var(--mono);font-size:1.6rem;line-height:1.1}
+.tr-bar{position:relative;height:10px;border-radius:5px;background:var(--sunk);border:1px solid var(--line);margin:5px 0 3px}
+.tr-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--navy),var(--green));width:0;transition:width .3s}
+.stat{border-left:3px solid var(--line);padding-left:10px}
+.stat b{font-family:var(--mono);font-size:1.15rem;display:block}
+.spill{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:999px;margin-left:4px}
+.sp-new{background:var(--sunk);color:var(--muted);border:1px solid var(--line)}
+.sp-prog{background:var(--amber-soft);color:var(--amber)}
+.sp-done{background:var(--green-soft);color:var(--green)}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);background:var(--sunk);border-radius:0 0 12px 12px}
+.tr-actions label{font-size:.85rem;font-weight:600}
+.tr-actions input[type=text]{border:1px solid var(--line);border-radius:7px;padding:6px 9px;background:var(--surface);flex:0 1 240px;min-width:170px}
+.tr-actions input.err{border-color:var(--red);background:var(--red-soft)}
+.save-status{font-size:.8rem;color:var(--muted);margin-left:auto}
+.save-status .sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+.ck-meta{display:block;font-size:.76rem;color:var(--muted);font-weight:400;margin-top:1px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,16px);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .25s,transform .25s;z-index:50;pointer-events:none;font-weight:500;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:1100px){.tr-main{grid-template-columns:repeat(3,minmax(0,1fr))}.tr-prog{grid-column:1/-1}}
+@media (max-width:560px){.tr-main{grid-template-columns:1fr 1fr}.save-status{margin-left:0}}
+
+/* Printable report */
+#report{display:none;font-family:var(--sans);color:#000}
+#report h1{font-size:20pt;margin:0 0 2px}
+#report h2{font-size:13pt;margin:16px 0 4px;border-bottom:2px solid #1F4E79;padding-bottom:2px}
+#report .meta{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;font-size:10pt;margin:8px 0}
+#report table{width:100%;border-collapse:collapse;font-size:9.5pt;margin-top:4px}
+#report th,#report td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
+#report th{background:#E6EEF7}
+#report .scorebox{display:inline-block;border:2px solid #000;padding:6px 14px;font-size:13pt;font-weight:700;margin:6px 0}
+#report .sig{margin-top:28px;display:grid;grid-template-columns:2fr 1fr;gap:30px;font-size:10pt}
+#report .sig div{border-top:1px solid #000;padding-top:3px}
+#report .rnote{font-size:9pt;color:#333;margin-top:12px}
+#report section{break-inside:avoid}
 @media print{
-  header.top,footer,.no-print{display:none!important}
-  body{background:#fff}
-  section.view{display:none!important}
-  #view-ex{display:block!important}
-  #view-ex > :not(#doneCard){display:none!important}
-  #printBtn{display:none}
+  @page{margin:14mm}
+  body{background:#fff;color:#000}
+  header.top,footer,.toast,main > :not(#report){display:none!important}
+  main{padding:0;max-width:none}
+  #report{display:block}
 }
 </style>
 </head>
@@ -386,6 +423,33 @@ pre.term.tall{min-height:220px;max-height:340px}
 </header>
 
 <main>
+<section class="panel tracker" aria-label="Your progress and submission">
+  <div class="tr-main">
+    <div class="tr-prog">
+      <small>Overall progress <span class="spill sp-new" id="trState">Not started</span></small>
+      <b id="trPct">0%</b>
+      <div class="tr-bar" role="progressbar" aria-label="Lab items completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="trBarWrap"><i id="trBar"></i></div>
+      <small>Finish the 4 tasks, the 3 exercise questions, and the 10-question quiz.</small>
+    </div>
+    <div class="stat"><b id="stTasks">0/4</b><small>Configuration tasks</small></div>
+    <div class="stat"><b id="stDq">0/3</b><small>Exercise questions</small></div>
+    <div class="stat"><b id="stQuiz">0/10</b><small>Quiz answered</small></div>
+    <div class="stat"><b id="stScore">0/100</b><small>Points earned</small></div>
+    <div class="stat"><b id="stTime">0s</b><small>Time on task</small></div>
+  </div>
+  <div class="tr-actions">
+    <label for="stuName">Student name</label>
+    <input id="stuName" type="text" autocomplete="name" placeholder="First and last name">
+    <button class="btn primary" id="dlBtn" type="button">Download results (PDF)</button>
+    <button class="btn" id="saveBtn" type="button">Save</button>
+    <button class="btn" id="printBtn" type="button">Print results</button>
+    <button class="btn" id="exportBtn" type="button" title="Download a file you can load on another computer">Save backup file</button>
+    <button class="btn" id="importBtn" type="button">Load backup file</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <span class="save-status" id="saveStatus" aria-live="polite"></span>
+  </div>
+</section>
+
 <section class="view on" id="view-ex" aria-label="Hands-on exercise">
   <p class="lede">In this exercise you will set up DHCP for a small network. The workstation and the DHCP server are on <strong>different networks</strong>, so the router has to pass DHCP messages between them. Complete the three configuration tasks, then test that the workstation receives an address.</p>
 
@@ -511,11 +575,10 @@ pre.term.tall{min-height:220px;max-height:340px}
   <div class="panel done-card" id="doneCard" hidden>
     <h2>Exercise complete</h2>
     <div class="pbody">
-      <p>WS-01 received <b class="mono" id="doneIP"></b> from the DHCP server, through the R1 relay agent. Answer the three questions below, then print or save this page as your record.</p>
-      <div class="field" style="max-width:340px"><label for="stuName">Your name</label><input id="stuName" autocomplete="name" style="font-family:var(--sans)"></div>
+      <p>WS-01 received <b class="mono" id="doneIP"></b> from the DHCP server, through the R1 relay agent. Answer the three questions below, take the quiz on the <b>Quiz</b> tab, then download your results and submit the PDF to your instructor.</p>
       <div class="twrap"><table class="ctable" id="doneSummary"></table></div>
       <div id="doneQs"></div>
-      <div style="margin-top:14px"><button class="btn primary" type="button" id="printBtn">Print or save as PDF</button></div>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="dlBtn2">Download results (PDF)</button><button class="btn" type="button" id="goQuiz">Go to the quiz</button></div>
     </div>
   </div>
 </section>
@@ -545,7 +608,9 @@ pre.term.tall{min-height:220px;max-height:340px}
     <div id="quizBody"></div>
   </div>
 </section>
+<div id="report"></div>
 </main>
+<div class="toast" id="toast" role="status"></div>
 <footer>Built for LAN121 Network Essentials. DHCP behavior follows RFC 2131 and Windows Server and Cisco IOS conventions.</footer>
 <script>
 (function(){
@@ -556,8 +621,8 @@ const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ---------- Theme ---------- */
-function setTheme(t){document.documentElement.setAttribute("data-theme",t);$("#themeBtn").textContent=t==="dark"?"Light mode":"Dark mode";try{localStorage.setItem("dhcpSimTheme",t)}catch(e){}}
-let savedTheme=null;try{savedTheme=localStorage.getItem("dhcpSimTheme")}catch(e){}
+function setTheme(t){document.documentElement.setAttribute("data-theme",t);$("#themeBtn").textContent=t==="dark"?"Light mode":"Dark mode";try{localStorage.setItem("lan121-theme",t)}catch(e){}}
+let savedTheme=null;try{savedTheme=localStorage.getItem("lan121-theme")||localStorage.getItem("dhcpSimTheme")}catch(e){}
 setTheme(savedTheme||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
 $("#themeBtn").onclick=()=>setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");
 
@@ -572,15 +637,16 @@ const n2ip=n=>[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join(".");
 
 /* ---------- Multiple-choice helpers (shared with quiz) ---------- */
 function mcqHTML(q,id){return `<div class="mcq" data-mcq="${id}"><p class="q">${esc(q.text)}</p><div class="opts">${q.opts.map((o,k)=>`<button type="button" class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div><div class="fb" role="status"></div></div>`}
-function wireMcq(root,q,onAnswer){
+function wireMcq(root,q,onAnswer,prev){
   const box=root.querySelector(".mcq");
-  box.querySelectorAll(".opt").forEach(btn=>btn.onclick=()=>{
-    const k=+btn.dataset.k,right=k===q.a;
-    box.querySelectorAll(".opt").forEach(o=>{o.disabled=true;if(+o.dataset.k===q.a)o.classList.add("right")});
-    if(!right)btn.classList.add("wrong");
+  const show=k=>{
+    const right=k===q.a;
+    box.querySelectorAll(".opt").forEach(o=>{o.disabled=true;if(+o.dataset.k===q.a)o.classList.add("right");if(+o.dataset.k===k&&!right)o.classList.add("wrong")});
     const fb=box.querySelector(".fb");fb.className="fb on "+(right?"good":"bad");fb.innerHTML=`<b>${right?"Correct.":"Not quite."}</b> ${esc(q.why)}`;
-    if(onAnswer)onAnswer(right);
-  });
+    return right;
+  };
+  box.querySelectorAll(".opt").forEach(btn=>btn.onclick=()=>{const k=+btn.dataset.k;const right=show(k);if(onAnswer)onAnswer(right,k)});
+  if(prev!=null&&prev>=0&&prev<q.opts.length)show(prev);   /* restore a saved answer without re-recording it */
 }
 
 /* ---------- Exercise state ---------- */
@@ -677,7 +743,7 @@ $$(".devtabs button").forEach(b=>b.onclick=()=>selectDev(b.dataset.dev));
 
 /* ---------- Task 1: DHCP server ---------- */
 function fieldErr(id,on){$(id).closest(".field").classList.toggle("err",on)}
-$("#svcRun").onchange=e=>{EX.server.running=e.target.checked;
+$("#svcRun").onchange=e=>{EX.server.running=e.target.checked;logEv(e.target.checked?"DHCP Server service started":"DHCP Server service stopped");
   const m=$("#scopeMsg");
   if(EX.server.running&&!EX.server.active){m.className="status";m.textContent="Service started. Now create and activate the scope."}
   else if(!EX.server.running){m.className="status bad";m.textContent="The DHCP Server service is stopped, so it will not answer any requests."}
@@ -705,7 +771,8 @@ $("#scopeSave").onclick=()=>{
   if(!(v.lease>=1&&v.lease<=30)){errs.push("Lease duration should be between 1 and 30 days.");bad.add("#s-lease")}
   bad.forEach(i=>fieldErr(i,true));
   const m=$("#scopeMsg");
-  if(errs.length){m.className="status bad";m.innerHTML="The scope was not activated. Fix these items:<ul>"+errs.map(e=>"<li>"+esc(e)+"</li>").join("")+"</ul>";return}
+  if(errs.length){m.className="status bad";m.innerHTML="The scope was not activated. Fix these items:<ul>"+errs.map(e=>"<li>"+esc(e)+"</li>").join("")+"</ul>";attempt(0,false,`Scope rejected (${errs.length} issue${errs.length>1?"s":""})`);return}
+  attempt(0,true,`Scope "${v.name}" activated: ${v.start} to ${v.end}, gateway ${v.gw}, DNS ${v.dns}, ${v.lease}-day lease`);
   EX.server.scope=v;EX.server.active=true;
   m.className="status "+(EX.server.running?"ok":"bad");
   m.innerHTML=EX.server.running?`Scope <b>${esc(v.name)}</b> is active and the service is running. Task 1 is complete.`:`Scope <b>${esc(v.name)}</b> is saved and active, but the DHCP Server service is still stopped. Turn it on above.`;
@@ -732,7 +799,8 @@ $("#relaySave").onclick=()=>{
   else if(i==="g0/1"){errs.push("G0/1 faces the server. The helper goes where the workstation's broadcasts arrive: G0/0, on the workstation network.");fieldErr("#r-if",true)}
   if(!IPRE.test(h)){errs.push("Enter the helper address as an IPv4 address.");fieldErr("#r-helper",true)}
   else if(h!==SRV_IP){fieldErr("#r-helper",true);errs.push(h===R_G1||h===R_G0?"That is one of R1's own addresses. The helper address is where R1 should send the request: the DHCP server.":"The helper address must be the DHCP server's IP address. Check the addressing plan.")}
-  if(errs.length){m.className="status bad";m.innerHTML="Not applied:<ul>"+errs.map(e=>"<li>"+esc(e)+"</li>").join("")+"</ul>";EX.router.ok=false;render();return}
+  if(errs.length){m.className="status bad";m.innerHTML="Not applied:<ul>"+errs.map(e=>"<li>"+esc(e)+"</li>").join("")+"</ul>";EX.router.ok=false;attempt(1,false,`R1 relay rejected: interface ${i||"none"}, helper ${h||"blank"}`);render();return}
+  attempt(1,true,`R1 relay applied: ${i.toUpperCase()} ip helper-address ${h}`);
   EX.router={ok:true,iface:i,helper:h};
   m.className="status ok";m.textContent="Applied. R1 will now relay DHCP broadcasts from the workstation network to 10.1.1.10. Task 2 is complete.";
   render();
@@ -748,8 +816,9 @@ $("#wsOk").onclick=()=>{
   const ip=document.querySelector('input[name="ipmode"]:checked').value,dn=document.querySelector('input[name="dnsmode"]:checked').value,m=$("#wsMsg");
   if(ip==="static"){
     EX.ws=Object.assign(EX.ws,{auto:false,dnsAuto:false,ip:$("#w-ip").value.trim(),mask:$("#w-mask").value.trim(),gw:$("#w-gw").value.trim(),dns:[$("#w-dns").value.trim()],leased:false,apipa:false});
-    m.className="status bad";m.textContent="WS-01 is still using a static address. Select Obtain an IP address automatically.";render();return}
-  if(dn==="static"){m.className="status bad";m.textContent="Also select Obtain DNS server address automatically, so WS-01 uses the DNS server from the scope.";return}
+    m.className="status bad";m.textContent="WS-01 is still using a static address. Select Obtain an IP address automatically.";attempt(2,false,"WS-01 saved with a static IP address");render();return}
+  if(dn==="static"){m.className="status bad";m.textContent="Also select Obtain DNS server address automatically, so WS-01 uses the DNS server from the scope.";attempt(2,false,"WS-01 saved with a static DNS server");return}
+  attempt(2,true,"WS-01 set to obtain IP and DNS automatically");
   const was=EX.ws.auto;
   EX.ws.auto=true;EX.ws.dnsAuto=true;
   if(!was){EX.ws.ip=null;EX.ws.leased=false;EX.ws.apipa=false}
@@ -766,6 +835,7 @@ async function renew(){
   term(" ipconfig /renew\n");
   try{
     if(!EX.ws.auto){
+      attempt(3,false,"ipconfig /renew failed: WS-01 still uses a static address");
       term("\nWindows IP Configuration\n\nThe operation failed as no adapter is in the state permissible for this operation.\n"+PROMPT);
       narr(`WS-01 has a static IP address, so it never sends a DHCP request.<span class="fix">Fix: complete task 3 and set the workstation to obtain an address automatically.</span>`,"bad");return}
     const s=EX.server.scope;
@@ -773,12 +843,14 @@ async function renew(){
     narr("<b>Discover.</b> WS-01 has no address yet, so it broadcasts a DHCP Discover to everyone on its network, hoping a DHCP server is listening.");
     await anim(["pc","r1"],"DISCOVER","discover",{drop:!EX.router.ok});if(gen!==EX.gen)return;
     if(!EX.router.ok){
+      attempt(3,false,"ipconfig /renew failed: Discover dropped at R1 (no helper address), APIPA assigned");
       stepState("d","fail");apipa();render();await sleep(500);
       narr(`R1 received the broadcast but has no helper address, so it drops it. Routers do not forward broadcasts. WS-01 gives up and assigns itself <span class="mono">${EX.ws.ip}</span> (APIPA), which only works on the local link.<span class="fix">Fix: complete task 2 and add the helper address on R1.</span>`,"bad");
       failOut();return}
     narr("<b>Relay.</b> R1's helper address forwards the Discover directly to the server at 10.1.1.10. It also tags the message with its G0/0 address, 192.168.10.1, so the server knows which network the request came from.");
     await anim(["r1","srv"],"DISCOVER","discover",{drop:!(EX.server.running&&EX.server.active)});if(gen!==EX.gen)return;
     if(!(EX.server.running&&EX.server.active)){
+      attempt(3,false,`ipconfig /renew failed: ${!EX.server.running?"DHCP service stopped":"no active scope"}, APIPA assigned`);
       stepState("d","fail");apipa();render();await sleep(500);
       narr(`The request reached 10.1.1.10, but ${!EX.server.running?"the DHCP Server service is not running":"the server has no active scope for 192.168.10.0/24"}, so nobody answers. WS-01 falls back to <span class="mono">${EX.ws.ip}</span> (APIPA).<span class="fix">Fix: complete task 1 on the DHCP server.</span>`,"bad");
       failOut();return}
@@ -797,6 +869,7 @@ async function renew(){
     EX.lease={ip,expires:exp};
     Object.assign(EX.ws,{ip,mask:s.mask,gw:s.gw,dns:[s.dns],leased:true,apipa:false,obtained:now});
     EX.tested=true;
+    attempt(3,true,`ipconfig /renew succeeded: WS-01 leased ${ip}`);
     term(`\nWindows IP Configuration\n\nEthernet adapter Ethernet0:\n\n   Connection-specific DNS Suffix  . :\n   IPv4 Address. . . . . . . . . . . : ${ip}\n   Subnet Mask . . . . . . . . . . . : ${s.mask}\n   Default Gateway . . . . . . . . . : ${s.gw}\n`+PROMPT);
     narr(`Success. WS-01 leased <span class="mono">${ip}</span> from the DHCP server on another network, with R1 relaying every message. Run <span class="mono">ipconfig /all</span> to see the full lease details.`,"good");
     render();
@@ -843,26 +916,34 @@ const DONE_QS=[
 ];
 function renderChecklist(){
   const done=TASKS.map(t=>t[2]());
-  $("#checklist").innerHTML=TASKS.map((t,k)=>`<li class="${done[k]?"done":""}"><button type="button" data-go="${t[1]}">${esc(t[0])}</button></li>`).join("");
+  /* Record each task the first time it is satisfied, and the full configuration when all four are satisfied together. */
+  done.forEach((d,k)=>{const tk=ST.track.tasks[k];if(d&&!tk.done){tk.done=Date.now();logEv(`Task ${k+1} complete: ${TASKS[k][0]}`)}});
+  if(done.every(Boolean)&&!ST.track.summary){ST.track.summary={scope:Object.assign({},EX.server.scope),iface:EX.router.iface,helper:EX.router.helper,ip:EX.ws.ip,at:Date.now()};logEv("Exercise configuration complete")}
+  $("#checklist").innerHTML=TASKS.map((t,k)=>{const tk=ST.track.tasks[k];
+    const meta=tk.done?`Completed ${new Date(tk.done).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}, ${tk.attempts} attempt${tk.attempts===1?"":"s"}`:tk.attempts?`${tk.attempts} attempt${tk.attempts===1?"":"s"} so far`:"";
+    return `<li class="${done[k]?"done":""}"><span><button type="button" data-go="${t[1]}">${esc(t[0])}</button>${meta?`<span class="ck-meta">${meta}</span>`:""}</span></li>`}).join("");
   $("#progBar").style.width=done.filter(Boolean).length/TASKS.length*100+"%";
   const tabOk={server:done[0],router:done[1],ws:done[2]};
   $$(".devtabs button").forEach(b=>b.classList.toggle("ok",!!tabOk[b.dataset.dev]));
-  const all=done.every(Boolean),card=$("#doneCard");
-  if(all&&card.hidden){
-    card.hidden=false;$("#doneIP").textContent=EX.ws.ip;
-    const s=EX.server.scope;
-    $("#doneSummary").innerHTML=`<tr><th>Device</th><th>What you configured</th></tr>
-      <tr><td>DHCP server</td><td>Scope ${esc(s.name)}: <span class="mono">${esc(s.start)}</span> to <span class="mono">${esc(s.end)}</span>, mask <span class="mono">${esc(s.mask)}</span>, gateway <span class="mono">${esc(s.gw)}</span>, DNS <span class="mono">${esc(s.dns)}</span>, lease ${s.lease} days</td></tr>
-      <tr><td>R1</td><td class="m">interface GigabitEthernet0/0<br>&nbsp;ip helper-address ${EX.router.helper}</td></tr>
-      <tr><td>WS-01</td><td>Obtain IP and DNS automatically. Leased <span class="mono">${esc(EX.ws.ip)}</span> on ${new Date().toLocaleString()}</td></tr>`;
-    $("#doneQs").innerHTML=DONE_QS.map((q,k)=>`<div id="dq${k}">${mcqHTML(q,"dq"+k)}</div>`).join("");
-    DONE_QS.forEach((q,k)=>wireMcq($("#dq"+k),q));
-    setTimeout(()=>card.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"}),400);
-  }
+  renderDoneCard(!restoring);
+}
+function ifName(i){return i?i.toUpperCase().replace("G","GigabitEthernet"):""}
+function renderDoneCard(scroll){
+  const card=$("#doneCard"),S=ST.track.summary;
+  if(!S){card.hidden=true;return}
+  if(!card.hidden)return;
+  card.hidden=false;$("#doneIP").textContent=S.ip;
+  const s=S.scope;
+  $("#doneSummary").innerHTML=`<tr><th>Device</th><th>What you configured</th></tr>
+    <tr><td>DHCP server</td><td>Scope ${esc(s.name)}: <span class="mono">${esc(s.start)}</span> to <span class="mono">${esc(s.end)}</span>, mask <span class="mono">${esc(s.mask)}</span>, gateway <span class="mono">${esc(s.gw)}</span>, DNS <span class="mono">${esc(s.dns)}</span>, lease ${s.lease} days</td></tr>
+    <tr><td>R1</td><td class="m">interface ${ifName(S.iface)}<br>&nbsp;ip helper-address ${esc(S.helper)}</td></tr>
+    <tr><td>WS-01</td><td>Obtain IP and DNS automatically. Leased <span class="mono">${esc(S.ip)}</span> on ${new Date(S.at).toLocaleString()}</td></tr>`;
+  $("#doneQs").innerHTML=DONE_QS.map((q,k)=>`<div id="dq${k}">${mcqHTML(q,"dq"+k)}</div>`).join("");
+  DONE_QS.forEach((q,k)=>wireMcq($("#dq"+k),q,(ok,ch)=>{ST.track.doneQs[k]=ch;logEv(`Exercise question ${k+1} answered: ${ok?"correct":"incorrect"}`);save();renderTracker()},ST.track.doneQs[k]));
+  if(scroll)setTimeout(()=>card.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"}),400);
 }
 $("#checklist").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;if(b.dataset.go==="test")$("#cmdRenew").focus();else selectDev(b.dataset.go)});
-$("#printBtn").onclick=()=>window.print();
-function render(){renderTopo();renderLeases();renderChecklist()}
+function render(){renderTopo();renderLeases();renderChecklist();save();renderTracker()}
 
 function resetExercise(){
   const g=EX.gen+1;EX=freshState();EX.gen=g;if(layer)layer.innerHTML="";
@@ -876,7 +957,15 @@ function resetExercise(){
   narr("Run <span class=\"mono\">ipconfig /renew</span> to watch the workstation request an address. Each step is explained here as it happens.");
   $("#doneCard").hidden=true;setCmdBusy(false);renderCmd();selectDev("server");render();
 }
-$("#exReset").onclick=resetExercise;
+let resetArm=false;
+$("#exReset").onclick=e=>{
+  const b=e.currentTarget;
+  if(!resetArm){resetArm=true;b.textContent="Click again to confirm";setTimeout(()=>{resetArm=false;b.textContent="Start over"},4000);return}
+  resetArm=false;b.textContent="Start over";
+  const resets=ST.track.resets+1,qr=ST.track.quizResets||0,log=ST.track.log;
+  ST.track=freshTrack();ST.track.resets=resets;ST.track.quizResets=qr;ST.track.log=log;logEv("Exercise restarted (configuration cleared)");
+  resetExercise();toast("Exercise restarted. Your quiz answers were kept.");
+};
 
 /* ---------- Concepts (KSA) ---------- */
 const KSA=[
@@ -987,16 +1076,241 @@ const QUIZ=[
 ];
 let qScore=0,qAns=0;
 function renderQuiz(){
-  qScore=0;qAns=0;updScore();
-  $("#quizBody").innerHTML=QUIZ.map((q,k)=>`<div class="qcard" id="qc${k}"><span class="qn">Question ${k+1}</span>${mcqHTML(q,"q"+k).replace("Check: ","")}</div>`).join("");
-  QUIZ.forEach((q,k)=>wireMcq($("#qc"+k),q,ok=>{qAns++;if(ok)qScore++;updScore()}));
+  $("#quizBody").innerHTML=QUIZ.map((q,k)=>`<div class="qcard" id="qc${k}"><span class="qn">Question ${k+1}</span>${mcqHTML(q,"q"+k)}</div>`).join("");
+  QUIZ.forEach((q,k)=>wireMcq($("#qc"+k),q,(ok,ch)=>{
+    ST.quiz[k]=ch;quizCount();
+    if(qAns===QUIZ.length)logEv(`Quiz finished: ${qScore} of ${QUIZ.length} correct`);
+    save();renderTracker();
+  },ST.quiz[k]));
+  quizCount();
 }
-function updScore(){$("#qScore").textContent=qScore+" / "+QUIZ.length;$("#qDone").textContent=qAns===QUIZ.length?(qScore>=8?"Strong result. You are ready for the guided labs' failure scenarios.":"Review the Concepts tab, then try again."):qAns+" answered"}
-$("#qReset").onclick=renderQuiz;
+function quizCount(){qAns=0;qScore=0;QUIZ.forEach((q,k)=>{if(ST.quiz[k]!=null){qAns++;if(ST.quiz[k]===q.a)qScore++}});updScore()}
+function updScore(){$("#qScore").textContent=qScore+" / "+QUIZ.length;$("#qDone").textContent=qAns===QUIZ.length?(qScore>=8?"Strong result. Download your results to submit the lab.":"Review the Concepts tab, then try again. Your latest attempt is what gets reported."):qAns+" answered"}
+let qResetArm=false;
+$("#qReset").onclick=e=>{
+  const b=e.currentTarget;
+  if(!qResetArm){qResetArm=true;b.textContent="Click again to clear answers";setTimeout(()=>{qResetArm=false;b.textContent="Start over"},4000);return}
+  qResetArm=false;b.textContent="Start over";
+  ST.track.quizResets=(ST.track.quizResets||0)+1;logEv("Quiz restarted");ST.quiz={};renderQuiz();save();renderTracker();
+};
 
+
+/* ================= Progress tracking, saving, and submission ================= */
+const KEY="lan121-lab02-dhcp-v1",APP_ID="lan121-lab02-dhcp",PASS=0.77;
+const FORM_IDS=["s-name","s-start","s-end","s-mask","s-lease","s-gw","s-dns","r-if","r-helper","w-ip","w-mask","w-gw","w-dns"];
+function freshTrack(){return {tasks:TASKS.map(()=>({attempts:0,errors:0,done:null})),doneQs:{},summary:null,resets:0,quizResets:0,log:[]}}
+let ST={name:"",startedAt:Date.now(),savedAt:null,time:0,track:freshTrack(),quiz:{},ex:null,form:null,msgs:null,term:null};
+let storageOK=true,ready=false,restoring=true;
+try{const raw=localStorage.getItem(KEY);if(raw)ST=Object.assign(ST,JSON.parse(raw))}catch(e){storageOK=false}
+function normalize(){ST.track=Object.assign(freshTrack(),ST.track||{});ST.quiz=ST.quiz||{};ST.time=ST.time||0;ST.name=ST.name||"";ST.startedAt=ST.startedAt||Date.now()}
+normalize();
+
+const fmtTime=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h}h ${m}m`:m?`${m}m ${String(s).padStart(2,"0")}s`:`${s}s`};
+const fmtStamp=t=>t?new Date(t).toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}):"";
+let toastT;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("show"),2800)}
+function logEv(m){ST.track.log.push({t:Date.now(),m});if(ST.track.log.length>120)ST.track.log.shift()}
+function attempt(k,ok,msg){const t=ST.track.tasks[k];t.attempts++;if(!ok&&!t.done)t.errors++;logEv(msg);save();renderTracker()}
+
+function snapshotEx(){
+  ST.ex={server:EX.server,router:EX.router,ws:Object.assign({},EX.ws,{obtained:EX.ws.obtained?EX.ws.obtained.getTime():null}),
+    lease:EX.lease?{ip:EX.lease.ip,expires:EX.lease.expires.getTime()}:null,tested:EX.tested,dev:EX.dev};
+  ST.form={};FORM_IDS.forEach(id=>ST.form[id]=$("#"+id).value);
+  ST.form.svcRun=$("#svcRun").checked;
+  ST.form.ipmode=(document.querySelector('input[name="ipmode"]:checked')||{}).value;
+  ST.form.dnsmode=(document.querySelector('input[name="dnsmode"]:checked')||{}).value;
+  ST.msgs={};["scopeMsg","relayMsg","wsMsg"].forEach(id=>ST.msgs[id]={c:$("#"+id).className,h:$("#"+id).innerHTML});
+  ST.term=$("#exTerm").textContent.slice(-6000);
+}
+function save(){
+  if(!ready)return;
+  snapshotEx();ST.savedAt=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(ST));storageOK=true}catch(e){storageOK=false}
+  renderSaveStatus();
+}
+function restoreEx(){
+  if(!ST.ex||!ST.form)return;
+  const f=ST.form;
+  FORM_IDS.forEach(id=>{if(f[id]!=null)$("#"+id).value=f[id]});
+  $("#svcRun").checked=!!f.svcRun;
+  ["ipmode","dnsmode"].forEach(n=>{const r=document.querySelector(`input[name="${n}"][value="${f[n]}"]`);if(r)r.checked=true});
+  syncWin();renderCmd();
+  EX.server=ST.ex.server;EX.router=ST.ex.router;EX.tested=!!ST.ex.tested;
+  EX.ws=Object.assign(EX.ws,ST.ex.ws,{obtained:ST.ex.ws.obtained?new Date(ST.ex.ws.obtained):null});
+  EX.lease=ST.ex.lease?{ip:ST.ex.lease.ip,expires:new Date(ST.ex.lease.expires)}:null;
+  if(ST.msgs)Object.keys(ST.msgs).forEach(id=>{$("#"+id).className=ST.msgs[id].c;$("#"+id).innerHTML=ST.msgs[id].h});
+  if(ST.term)$("#exTerm").textContent=ST.term;
+  if(EX.ws.leased)narr("Welcome back. Your saved work has been restored. WS-01 still holds its lease.","good");
+  selectDev(ST.ex.dev||"server");
+}
+
+function scores(){
+  const t=ST.track,tasks=t.tasks.filter(x=>x.done).length;
+  let dqA=0,dqR=0;DONE_QS.forEach((q,k)=>{const a=t.doneQs[k];if(a!=null){dqA++;if(a===q.a)dqR++}});
+  let qA=0,qR=0;QUIZ.forEach((q,k)=>{const a=ST.quiz[k];if(a!=null){qA++;if(a===q.a)qR++}});
+  const total=TASKS.length+DONE_QS.length+QUIZ.length,items=tasks+dqA+qA;
+  return {tasks,dqA,dqR,qA,qR,items,total,pts:tasks*10+dqR*10+qR*3,max:100,progress:Math.round(items/total*100),complete:items===total};
+}
+function renderTracker(){
+  const s=scores(),[cls,lbl]=s.complete?["sp-done","Complete"]:s.items?["sp-prog","In progress"]:["sp-new","Not started"];
+  $("#trState").className="spill "+cls;$("#trState").textContent=lbl;
+  $("#trPct").textContent=s.progress+"%";$("#trBar").style.width=s.progress+"%";$("#trBarWrap").setAttribute("aria-valuenow",s.progress);
+  $("#stTasks").textContent=`${s.tasks}/${TASKS.length}`;$("#stDq").textContent=`${s.dqA}/${DONE_QS.length}`;
+  $("#stQuiz").textContent=`${s.qA}/${QUIZ.length}`;$("#stScore").textContent=`${s.pts}/${s.max}`;$("#stTime").textContent=fmtTime(ST.time);
+}
+function renderSaveStatus(){
+  $("#saveStatus").innerHTML=storageOK?`<span class="sdot"></span>Saved automatically${ST.savedAt?" at "+new Date(ST.savedAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):""}`
+    :"This browser is blocking storage. Use Save backup file to keep your work.";
+}
+
+/* ---------- Report data (shared by print and PDF so they always match) ---------- */
+const RES=(a,ok)=>a==null?"Not answered":ok?"Correct":"Incorrect";
+function reportCode(){
+  const s=scores(),src=[APP_ID,ST.name.trim().toLowerCase(),s.pts,s.items,Math.round(ST.time),ST.startedAt,JSON.stringify(ST.track.tasks),JSON.stringify(ST.track.doneQs),JSON.stringify(ST.quiz),JSON.stringify(ST.track.summary)].join("|");
+  let h=5381,h2=52711;for(let i=0;i<src.length;i++){h=((h<<5)+h+src.charCodeAt(i))>>>0;h2=((h2<<5)+h2+src.charCodeAt(src.length-1-i))>>>0}
+  return (h.toString(36)+h2.toString(36)).toUpperCase().slice(0,10).replace(/(.{5})/,"$1-");
+}
+function reportData(){
+  const s=scores(),t=ST.track,S=t.summary;
+  return {s,code:reportCode(),
+    breakdown:[["Configuration tasks",`${s.tasks} / ${TASKS.length}`,"",`${s.tasks*10} / 40`],
+               ["Exercise questions",`${s.dqA} / ${DONE_QS.length}`,`${s.dqR} / ${DONE_QS.length}`,`${s.dqR*10} / 30`],
+               ["Quiz",`${s.qA} / ${QUIZ.length}`,`${s.qR} / ${QUIZ.length}`,`${s.qR*3} / 30`]],
+    tasks:TASKS.map((x,k)=>{const tk=t.tasks[k];return [`${k+1}. ${x[0]}`,tk.done?"Complete":"Not complete",String(tk.attempts),String(tk.errors),tk.done?fmtStamp(tk.done):""]}),
+    config:S?[["DHCP scope",`${S.scope.name}: ${S.scope.start} to ${S.scope.end}, mask ${S.scope.mask}`],["Scope options",`Gateway ${S.scope.gw}, DNS ${S.scope.dns}, lease ${S.scope.lease} days`],
+              ["R1 relay agent",`interface ${ifName(S.iface)}, ip helper-address ${S.helper}`],["WS-01 lease",`${S.ip}, obtained ${fmtStamp(S.at)}`]]:null,
+    dq:DONE_QS.map((q,k)=>{const a=t.doneQs[k];return [String(k+1),q.text,a==null?"":q.opts[a],RES(a,a===q.a)]}),
+    quiz:QUIZ.map((q,k)=>{const a=ST.quiz[k];return [String(k+1),q.text,a==null?"":q.opts[a],RES(a,a===q.a)]}),
+    log:t.log.slice(-30).map(e=>[new Date(e.t).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}),e.m])};
+}
+const NOTE="Scoring: each configuration task 10 points (40), each exercise question 10 points (30), each quiz question 3 points (30). Attempts count every time the student applied a setting or ran ipconfig /renew; errors count rejected attempts before the task was completed. The report code links this report to the recorded work; your instructor may ask you to reopen the lab to confirm it.";
+function tableHTML(head,rows){return `<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
+function buildReport(){
+  const d=reportData(),s=d.s;
+  $("#report").innerHTML=`<p style="margin:0;font-weight:600;color:#1F4E79">LAN121 Network Essentials &middot; Moraine Valley Community College</p>
+    <h1>Lab 02: DHCP Hands-on Exercise</h1>
+    <div class="meta"><span><b>Student:</b> ${esc(ST.name.trim())||"____________________________"}</span><span><b>Report generated:</b> ${fmtStamp(Date.now())}</span>
+      <span><b>Started:</b> ${fmtStamp(ST.startedAt)}</span><span><b>Report code:</b> ${d.code}</span>
+      <span><b>Time on task:</b> ${fmtTime(ST.time)}</span><span><b>Status:</b> ${s.complete?"Complete":"Incomplete"} (${s.items} of ${s.total} items)</span></div>
+    <div class="scorebox">Score: ${s.pts} / ${s.max} points</div>
+    <section><h2>Score breakdown</h2>${tableHTML(["Section","Completed","Correct","Points"],d.breakdown)}</section>
+    <section><h2>Configuration tasks</h2>${tableHTML(["Task","Status","Attempts","Errors","Completed"],d.tasks)}</section>
+    <section><h2>Configuration submitted</h2>${d.config?tableHTML(["Item","Value"],d.config):"<p>The exercise configuration has not been completed.</p>"}</section>
+    <section><h2>Exercise questions</h2>${tableHTML(["#","Question","Answer given","Result"],d.dq)}</section>
+    <section><h2>Quiz</h2>${tableHTML(["#","Question","Answer given","Result"],d.quiz)}</section>
+    <section><h2>Activity log (most recent)</h2>${d.log.length?tableHTML(["Time","Event"],d.log):"<p>No activity recorded yet.</p>"}</section>
+    <p class="rnote">${NOTE}</p>
+    <div class="sig"><div>Student signature: I completed this lab myself.</div><div>Date</div></div>`;
+}
+window.addEventListener("beforeprint",buildReport);
+function needName(){
+  const n=$("#stuName");
+  if(ST.name.trim()){n.classList.remove("err");return false}
+  n.classList.add("err");toast("Enter your first and last name before downloading or printing your results.");
+  window.scrollTo({top:0,behavior:reduceMotion?"auto":"smooth"});setTimeout(()=>n.focus(),300);return true;
+}
+function printResults(){if(needName())return;save();buildReport();window.print()}
+
+let jsPDFLoading=null;
+function loadJsPDF(){
+  if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve(window.jspdf.jsPDF);
+  if(!jsPDFLoading)jsPDFLoading=new Promise((ok,fail)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    s.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):fail();s.onerror=()=>{jsPDFLoading=null;fail()};document.head.appendChild(s)});
+  return jsPDFLoading;
+}
+async function downloadPDF(){
+  if(needName())return;
+  save();
+  let jsPDF;try{jsPDF=await loadJsPDF()}catch(e){toast('The PDF tool could not load. Opening print instead; choose "Save as PDF".');buildReport();window.print();return}
+  const d=reportData(),s=d.s,doc=new jsPDF({unit:"mm",format:"letter"}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),L=16,R=W-16;
+  let y=0;
+  const band=()=>{doc.setFillColor(31,78,121);doc.rect(0,0,W,24,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("LAN121 Network Essentials",L,11);
+    doc.setFont("helvetica","normal");doc.setFontSize(11);doc.text("Lab 02: DHCP Hands-on Exercise  |  Results",L,18);doc.setTextColor(0,0,0);y=32};
+  const need=h=>{if(y+h>H-16){doc.addPage();band()}};
+  const row=(cells,widths,o={})=>{
+    doc.setFont("helvetica",o.bold?"bold":"normal");doc.setFontSize(9);
+    const lines=cells.map((c,i)=>doc.splitTextToSize(String(c),widths[i]-3)),h=Math.max(...lines.map(l=>l.length))*4.1+2.6;
+    need(h);let x=L;
+    if(o.fill){doc.setFillColor(...o.fill);doc.rect(L,y,R-L,h,"F")}
+    lines.forEach((l,i)=>{const c=o.color&&o.color(i,cells[i]);if(c)doc.setTextColor(...c);doc.text(l,x+1.5,y+4.4);doc.setTextColor(0,0,0);x+=widths[i]});
+    doc.setDrawColor(200,212,229);doc.line(L,y+h,R,y+h);y+=h};
+  const head=(t)=>{y+=6;need(16);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text(t,L,y);y+=3};
+  const table=(hd,rows,w,color)=>{row(hd,w,{bold:true,fill:[230,238,247]});rows.forEach(r=>row(r,w,{color}))};
+  const resColor=(i,v)=>i===3?(v==="Correct"?[0,122,78]:v==="Incorrect"?[194,48,58]:[120,120,120]):null;
+  const TW=R-L;
+  band();
+  doc.setFontSize(11);doc.setFont("helvetica","bold");doc.text("Student:",L,y);doc.setFont("helvetica","normal");doc.text(ST.name.trim(),L+18,y);
+  doc.setFont("helvetica","bold");doc.text("Report code:",W/2+8,y);doc.setFont("helvetica","normal");doc.text(d.code,W/2+34,y);y+=6;
+  doc.setFontSize(10);doc.text(`Generated: ${fmtStamp(Date.now())}`,L,y);doc.text(`Started: ${fmtStamp(ST.startedAt)}`,W/2+8,y);y+=5;
+  doc.text(`Time on task: ${fmtTime(ST.time)}`,L,y);doc.text(`Exercise restarts: ${ST.track.resets}   Quiz restarts: ${ST.track.quizResets||0}`,W/2+8,y);y+=8;
+  const good=s.complete&&s.pts/s.max>=PASS;
+  doc.setFillColor(...(good?[0,168,107]:[194,48,58]));doc.roundedRect(L,y,TW,18,2,2,"F");doc.setTextColor(255,255,255);
+  doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text(`${s.pts} / ${s.max} points`,L+6,y+8);
+  doc.setFont("helvetica","normal");doc.setFontSize(10);
+  doc.text(s.complete?(good?"All parts complete.":"All parts complete, below 77%. Review the Concepts tab and retake the quiz."):`Incomplete: ${s.items} of ${s.total} items finished (tasks, exercise questions, quiz).`,L+6,y+14.5);
+  doc.setTextColor(0,0,0);y+=22;
+  head("Score breakdown");table(["Section","Completed","Correct","Points"],d.breakdown,[TW*.4,TW*.2,TW*.2,TW*.2]);
+  head("Configuration tasks");table(["Task","Status","Attempts","Errors","Completed"],d.tasks,[TW*.42,TW*.16,TW*.11,TW*.1,TW*.21],(i,v)=>i===1?(v==="Complete"?[0,122,78]:[194,48,58]):null);
+  head("Configuration submitted");if(d.config)table(["Item","Value"],d.config,[TW*.25,TW*.75]);else{doc.setFont("helvetica","normal");doc.setFontSize(10);y+=4;doc.text("The exercise configuration has not been completed.",L,y)}
+  const qw=[TW*.05,TW*.47,TW*.33,TW*.15];
+  head("Exercise questions");table(["#","Question","Answer given","Result"],d.dq,qw,resColor);
+  head("Quiz");table(["#","Question","Answer given","Result"],d.quiz,qw,resColor);
+  head("Activity log (most recent)");if(d.log.length)table(["Time","Event"],d.log,[TW*.2,TW*.8]);else{doc.setFont("helvetica","normal");doc.setFontSize(10);y+=4;doc.text("No activity recorded yet.",L,y)}
+  y+=8;need(36);doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(74,93,120);
+  const nl=doc.splitTextToSize(NOTE,TW);doc.text(nl,L,y);doc.setTextColor(0,0,0);y+=nl.length*3.8+14;
+  doc.line(L,y,L+110,y);doc.line(L+124,y,R,y);doc.setFontSize(9);doc.text("Student signature: I completed this lab myself.",L,y+4.5);doc.text("Date",L+124,y+4.5);
+  const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120,120,120);doc.text(`Page ${i} of ${pages}`,R,H-8,{align:"right"});doc.text(`${ST.name.trim()}  |  ${d.code}`,L,H-8)}
+  const safe=ST.name.trim().replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"")||"Student";
+  doc.save(`LAN121_Lab02_DHCP_${safe}_Results.pdf`);
+  logEv(`Results PDF downloaded (${s.pts}/${s.max})`);save();
+  toast("Results PDF downloaded. Submit this file to your instructor.");
+}
+
+/* ---------- Save, backup file, restore ---------- */
+function manualSave(){save();toast(storageOK?"Progress saved in this browser.":"This browser is blocking storage. Use Save backup file instead.")}
+function exportBackup(){
+  save();
+  const blob=new Blob([JSON.stringify({app:APP_ID,version:1,exported:new Date().toISOString(),data:ST})],{type:"application/json"});
+  const a=document.createElement("a"),safe=ST.name.trim().replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"")||"Student";
+  a.href=URL.createObjectURL(blob);a.download=`LAN121_Lab02_DHCP_${safe}_progress.json`;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  toast("Backup file saved. Load it on any computer to continue where you left off.");
+}
+function importBackup(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{const o=JSON.parse(rd.result);if(!o||o.app!==APP_ID||!o.data)throw 0;
+      ready=false;restoring=true;ST=o.data;normalize();
+      resetExercise();restoreEx();renderQuiz();$("#stuName").value=ST.name;
+      ready=true;render();restoring=false;logEv("Progress loaded from backup file");save();toast("Progress loaded from your backup file.");
+    }catch(e){ready=true;restoring=false;toast("That file is not a backup from this lab.")}
+  };
+  rd.readAsText(file);
+}
+
+$("#stuName").addEventListener("input",e=>{ST.name=e.target.value;if(ST.name.trim())e.target.classList.remove("err");save()});
+$("#dlBtn").onclick=$("#dlBtn2").onclick=downloadPDF;
+$("#printBtn").onclick=printResults;
+$("#saveBtn").onclick=manualSave;
+$("#exportBtn").onclick=exportBackup;
+$("#importBtn").onclick=()=>$("#importFile").click();
+$("#importFile").onchange=e=>{const f=e.target.files[0];if(f)importBackup(f);e.target.value=""};
+$("#goQuiz").onclick=()=>{showView("quiz");window.scrollTo({top:0,behavior:reduceMotion?"auto":"smooth"})};
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();manualSave()}});
+
+/* Time on task: counts only while the page is visible and the student was active in the last 2 minutes */
+let lastActive=Date.now(),tick=0;
+["pointerdown","keydown","pointermove","scroll","input"].forEach(ev=>document.addEventListener(ev,()=>{lastActive=Date.now()},{passive:true}));
+setInterval(()=>{
+  if(!ready||document.visibilityState!=="visible"||Date.now()-lastActive>120000)return;
+  ST.time+=5;$("#stTime").textContent=fmtTime(ST.time);if(++tick%6===0)save();
+},5000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save()});
+window.addEventListener("pagehide",save);
 
 /* ---------- Init ---------- */
-buildTopo();renderKSA();renderGloss();renderQuiz();resetExercise();
+buildTopo();renderKSA();renderGloss();renderQuiz();resetExercise();restoreEx();
+$("#stuName").value=ST.name;
+ready=true;render();restoring=false;
 })();
 </script>
 </body>
