@@ -167,10 +167,51 @@ ul.prog .no{color:var(--muted)}
 textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px solid var(--line)}
+/* Progress tracker and submission bar */
+.tracker{padding:0;margin:0 0 22px}
+.tr-main{display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(5,minmax(0,1fr));gap:14px;align-items:center;padding:14px 18px}
+.tr-prog small,.stat small{display:block;color:var(--muted);font-size:.8rem}
+.tr-prog b{font-size:1.7rem;line-height:1.1}
+.tr-bar{position:relative;height:10px;border-radius:6px;background:var(--sunk);border:1px solid var(--line);margin:5px 0 3px}
+.tr-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--navy),var(--green));width:0;transition:width .3s}
+.stat{border-left:3px solid var(--line);padding-left:10px}
+.stat b{font-size:1.2rem;display:block;font-variant-numeric:tabular-nums}
+.spill{display:inline-block;font-size:.74rem;font-weight:700;padding:1px 8px;border-radius:999px;margin-left:4px}
+.sp-new{background:var(--sunk);color:var(--muted);border:1px solid var(--line)}
+.sp-prog{background:var(--bad-bg);color:var(--warn)}
+.sp-done{background:var(--good-bg);color:var(--good)}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;border-top:1px solid var(--line);background:var(--sunk);border-radius:0 0 10px 10px}
+.tr-actions label{font-size:.88rem;font-weight:700}
+.tr-actions input[type=text]{font:inherit;font-size:.92rem;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);flex:0 1 240px;min-width:170px}
+.tr-actions .btn{margin-top:0;padding:7px 13px;font-size:.88rem}
+input.err{border-color:var(--bad)!important;background:var(--bad-bg)!important}
+.save-status{font-size:.82rem;color:var(--muted);margin-left:auto}
+.save-status .sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .25s,transform .25s;z-index:50;pointer-events:none;font-weight:500;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:1100px){.tr-main{grid-template-columns:repeat(3,minmax(0,1fr))}.tr-prog{grid-column:1/-1}}
+@media (max-width:560px){.tr-main{grid-template-columns:1fr 1fr}.save-status{margin-left:0}}
+
+/* Printable report */
+#printArea{display:none;color:#000;font-family:var(--sans)}
+#printArea h1{font-size:19pt;margin:0 0 2px}
+#printArea h2{font-size:12.5pt;margin:14px 0 4px;border-bottom:2px solid #1F4E79;padding-bottom:2px}
+#printArea .meta{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;font-size:10pt;margin:8px 0}
+#printArea table{width:100%;border-collapse:collapse;font-size:9pt;margin-top:4px}
+#printArea th,#printArea td{border:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top;color:#000;background:#fff}
+#printArea th{background:#E6EEF7}
+#printArea .scorebox{display:inline-block;border:2px solid #000;padding:6px 14px;font-size:13pt;font-weight:700;margin:6px 0}
+#printArea .narr{border:1px solid #999;padding:6px 8px;font-size:9.5pt;white-space:pre-wrap;margin:3px 0}
+#printArea .sig{margin-top:26px;display:grid;grid-template-columns:2fr 1fr;gap:30px;font-size:10pt}
+#printArea .sig div{border-top:1px solid #000;padding-top:3px}
+#printArea .rnote{font-size:8.5pt;color:#333;margin-top:10px}
+#printArea section{break-inside:avoid}
 @media print{
-  header.top .iconbtn,nav.tabs,.noprint,footer{display:none!important}
+  @page{margin:14mm}
   body{background:#fff;color:#000}
-  .card,.dev{border-color:#999}
+  body > *:not(main),main > *:not(#printArea){display:none!important}
+  main{padding:0}
+  #printArea{display:block}
 }
 </style>
 </head>
@@ -195,6 +236,32 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
 </nav>
 
 <main class="wrap">
+<section class="card tracker" aria-label="Your progress and submission">
+  <div class="tr-main">
+    <div class="tr-prog">
+      <small>Overall progress <span class="spill sp-new" id="trState">Not started</span></small>
+      <b id="trPct">0%</b>
+      <div class="tr-bar" role="progressbar" aria-label="Lab items completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="trBarWrap"><i id="trBar"></i></div>
+      <small>Finish both labs (10 steps), the 10-question knowledge check, and the 2 reflections.</small>
+    </div>
+    <div class="stat"><b id="stP1">0/5</b><small>Part 1 steps</small></div>
+    <div class="stat"><b id="stP2">0/5</b><small>Part 2 steps</small></div>
+    <div class="stat"><b id="stQuiz">0/10</b><small>Knowledge check</small></div>
+    <div class="stat"><b id="stScore">0/18</b><small>Auto-scored points</small></div>
+    <div class="stat"><b id="stTime">0s</b><small>Time on task</small></div>
+  </div>
+  <div class="tr-actions">
+    <label for="trName">Student name</label>
+    <input type="text" id="trName" autocomplete="name" placeholder="First and last name">
+    <button class="btn" id="dlBtn" type="button">Download results (PDF)</button>
+    <button class="btn ghost" id="saveBtn" type="button">Save progress</button>
+    <button class="btn ghost" id="printBtn2" type="button">Print results</button>
+    <button class="btn ghost" id="exportBtn" type="button" title="Download a file you can load on another computer">Save backup file</button>
+    <button class="btn ghost" id="importBtn" type="button">Load backup file</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <span class="save-status" id="saveStatus" aria-live="polite"></span>
+  </div>
+</section>
 
 <!-- ============ COMPETENCIES ============ -->
 <section class="tab" id="tab-comp" role="tabpanel">
@@ -371,9 +438,12 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
       <label class="fld" style="margin-bottom:12px"><span>1. When would you recommend WPA2-Personal over WPA2-Enterprise to a client? Why?</span><textarea id="ra"></textarea></label>
       <label class="fld"><span>2. Which failure in Part 2 would be hardest to diagnose without the EAP/RADIUS log, and why?</span><textarea id="rb"></textarea></label>
       <div class="row noprint">
-        <button class="btn" type="button" id="printBtn">Print or save as PDF</button>
+        <button class="btn" type="button" id="dlBtn2">Download results (PDF)</button>
+        <button class="btn ghost" type="button" id="saveBtn2">Save progress</button>
+        <button class="btn ghost" type="button" id="printBtn">Print results</button>
         <button class="btn ghost" type="button" id="resetBtn">Reset all labs</button>
       </div>
+      <p class="note" style="color:var(--muted);font-size:.88rem;margin:10px 0 0">Submit the downloaded PDF to your instructor. Passwords, passphrases and shared secrets are never shown in the report.</p>
     </div>
   </div>
 
@@ -398,8 +468,8 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
     <div class="tablewrap"><table class="map">
       <thead><tr><th>Criterion</th><th>Points</th><th>Evidence</th></tr></thead>
       <tbody>
-        <tr><td>Lab 6 configuration and verification</td><td>6</td><td>All five Parts of lab 6 steps complete, including the ping test</td></tr>
-        <tr><td>Lab 6 configuration and verification</td><td>8</td><td>All five parts of lab 6 part 2 steps complete, including the accounting log review</td></tr>
+        <tr><td>Part 1 (WPA2-Personal) configuration and verification</td><td>6</td><td>All five Part 1 steps complete, including the ping test</td></tr>
+        <tr><td>Part 2 (WPA2-Enterprise) configuration and verification</td><td>8</td><td>All five Part 2 steps complete, including the accounting log review</td></tr>
         <tr><td>Knowledge check</td><td>4</td><td>Proportional to score (10 questions)</td></tr>
         <tr><td>Reflection</td><td>2</td><td>Answers justify choices with specific technical reasons</td></tr>
       </tbody>
@@ -413,7 +483,9 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
     <li>Hands-on transfer: rebuild Part 2 in Packet Tracer, or with a physical AP plus Windows NPS or FreeRADIUS.</li>
   </ul></div></details>
 </section>
+<div id="printArea"></div>
 </main>
+<div class="toast" id="toast" role="status"></div>
 
 <footer><div class="wrap">Simulated environment for instruction. Device names, addresses and credentials are fictional.</div></footer>
 
@@ -422,9 +494,15 @@ footer{color:var(--muted);font-size:.85rem;padding:20px 0 40px;border-top:1px so
 "use strict";
 var KEY="wlan-labs-v1";
 function DEF(){return {f:{},done:{router:false,wifi:false,lt1:false,lt2:false,ping:false,rad:false,ap:false,lt3:false,lt4:false,acct:false},ip:{},quiz:{},name:"",ra:"",rb:"",sel1:"router",sel2:"rad",tab:"comp",theme:"light"};}
-var S=DEF();
-try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);var d=DEF();S=Object.assign(d,o);S.done=Object.assign(DEF().done,o.done||{});S.f=o.f||{};S.ip=o.ip||{};S.quiz=o.quiz||{};}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var S=DEF(),storageOK=true,ready=false;
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);var d=DEF();S=Object.assign(d,o);S.done=Object.assign(DEF().done,o.done||{});S.f=o.f||{};S.ip=o.ip||{};S.quiz=o.quiz||{};}}catch(e){storageOK=false;}
+/* Tracking data lives in S.trk so it saves with the lab */
+function freshTrk(){return {startedAt:Date.now(),time:0,att:{},rej:{},doneAt:{},pings:0,cmds:0,auth:[],qFirst:{},qChanges:0,resets:0,log:[]};}
+function normTrk(){var f=freshTrk();S.trk=Object.assign(f,S.trk||{});["att","rej","doneAt","qFirst"].forEach(function(k){S.trk[k]=S.trk[k]||{};});S.trk.auth=S.trk.auth||[];S.trk.log=S.trk.log||[];}
+normTrk();
+try{var sharedTheme=localStorage.getItem("lan121-theme");if(sharedTheme)S.theme=sharedTheme;}catch(e){}
+function logEv(m){S.trk.log.push({t:Date.now(),m:m});if(S.trk.log.length>150)S.trk.log.shift();}
+function save(){if(ready)markDone();S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true;}catch(e){storageOK=false;}if(ready){renderTracker();renderSaveStatus();}}
 var TERM=[]; var LOG={}; var REJ=[];
 
 function $(s){return document.querySelector(s);}
@@ -670,29 +748,34 @@ function panel2(){var d=S.sel2;$("#panel2").innerHTML=d==="rad"?pRad():d==="ap"?
 /* ---------- actions ---------- */
 var ACT={
   pick:function(b){var lab=+b.getAttribute("data-lab"),dev=b.getAttribute("data-dev");if(lab===1){S.sel1=dev;save();panel1();}else{S.sel2=dev;save();panel2();}var pnl=$("#panel"+lab);if(window.innerWidth<900)pnl.scrollIntoView({behavior:"smooth",block:"start"});},
-  router:function(){collect($("#panel1"));var e=vRouter();S.done.router=!e.length;save();panel1();fb("fb-router",e,"Saved. The router is now managed at "+esc(S.f.r_lanip)+" and will lease "+esc(S.f.r_start)+" to "+esc(S.f.r_end)+".");},
-  wifi:function(){var oldK=S.f.w_key,oldS=S.f.w_ssid;collect($("#panel1"));var e=vWifi();S.done.wifi=!e.length;
+  router:function(){collect($("#panel1"));var e=vRouter();S.done.router=!e.length;track("router",e,"SOHO-RTR administration and LAN");save();panel1();fb("fb-router",e,"Saved. The router is now managed at "+esc(S.f.r_lanip)+" and will lease "+esc(S.f.r_start)+" to "+esc(S.f.r_end)+".");},
+  wifi:function(){var oldK=S.f.w_key,oldS=S.f.w_ssid;collect($("#panel1"));var e=vWifi();S.done.wifi=!e.length;track("wifi",e,"SOHO-RTR wireless settings");
     if(S.done.wifi&&(oldK!==S.f.w_key||oldS!==S.f.w_ssid)&&(S.done.lt1||S.done.lt2)){S.done.lt1=S.done.lt2=S.done.ping=false;TERM=[];}
     if(!S.done.wifi){S.done.lt1=S.done.lt2=S.done.ping=false;}
     save();panel1();fb("fb-wifi",e,"Saved. PHB-Office is broadcasting on channel 6 with WPA2-Personal (AES). Now join the laptops.");},
-  conn1:function(b){var id=b.getAttribute("data-dev");collect($("#panel1"));var e=connect1(id);
+  conn1:function(b){var id=b.getAttribute("data-dev");collect($("#panel1"));var e=connect1(id);track(id,e,(id==="lt1"?"LT-01":"LT-02")+" connect to PHB-Office");
     if(!e.length){var s=ip4(S.f.r_start)[3];S.ip[id]="192.168.10."+(s+(id==="lt1"?0:1));S.done[id]=true;}
     save();panel1();if(e.length)fb("fb-"+id,e,"","Can't connect to this network:");},
   forget:function(b){var id=b.getAttribute("data-dev");S.done[id]=false;if(id==="lt1"||id==="lt2"){S.done.ping=false;TERM=[];save();panel1();}else{LOG[id]=null;S.done.acct=false;save();panel2();}},
-  rad:function(){var old=S.f.rc_secret;collect($("#panel2"));var e=vRad();S.done.rad=!e.length;
+  rad:function(){var old=S.f.rc_secret;collect($("#panel2"));var e=vRad();S.done.rad=!e.length;track("rad",e,"RAD-01 RADIUS configuration");
     var msg="Saved. RAD-01 will accept requests from AP-01 and grant WiFi-Staff members access with PEAP.";
     if(S.done.ap&&S.f.a_secret!==S.f.rc_secret){S.done.ap=false;msg+=" The shared secret changed, so re-enter it on AP-01.";}
     if(!S.done.rad||!S.done.ap){S.done.lt3=S.done.lt4=S.done.acct=false;}
     save();panel2();fb("fb-rad",e,msg);},
-  ap:function(){collect($("#panel2"));var e=vAP();S.done.ap=!e.length;if(!S.done.ap){S.done.lt3=S.done.lt4=S.done.acct=false;}save();panel2();fb("fb-ap",e,"Saved. AP-01 now broadcasts PHB-Corp and forwards authentication to RAD-01.");},
+  ap:function(){collect($("#panel2"));var e=vAP();S.done.ap=!e.length;track("ap",e,"AP-01 WPA2-Enterprise settings");if(!S.done.ap){S.done.lt3=S.done.lt4=S.done.acct=false;}save();panel2();fb("fb-ap",e,"Saved. AP-01 now broadcasts PHB-Corp and forwards authentication to RAD-01.");},
   conn2:function(b){var id=b.getAttribute("data-dev");collect($("#panel2"));var r=connect2(id);
-    if(r.pre){LOG[id]=null;save();panel2();fb("fb-"+id,r.pre,"","Can't connect to this network:");return;}
+    if(r.pre){track(id,r.pre,(id==="lt3"?"LT-03":"LT-04")+" 802.1X profile");LOG[id]=null;save();panel2();fb("fb-"+id,r.pre,"","Can't connect to this network:");return;}
     var lines=r.log,host=id==="lt3"?"LT-03":"LT-04";LOG[id]=[];save();panel2();
     var btn=document.querySelector('[data-act="conn2"]');if(btn)btn.disabled=true;
     var fbEl=document.getElementById("fb-"+id);var box=document.createElement("div");box.className="log";box.setAttribute("aria-live","polite");fbEl.parentNode.appendChild(box);
     var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;var i=0;
     (function next(){if(i<lines.length){var l=lines[i++];LOG[id].push(l);var dv=document.createElement("div");if(l[0]==="bad")dv.className="bad";dv.textContent=l[1];box.appendChild(dv);setTimeout(next,reduce?0:320);}
-      else{if(r.fail){REJ.push("Access-Reject      user="+(r.user||"(blank)")+(r.user&&r.user.length<6?"   ":"  ")+" station="+host+"  NAS=10.10.20.5  "+lines[lines.length-1][1].replace(/^.*?:\s*/,""));if(btn)btn.disabled=false;}
+      else{
+        var why=lines[lines.length-1][1];S.trk.att[id]=(S.trk.att[id]||0)+1;
+        if(r.fail&&!S.done[id])S.trk.rej[id]=(S.trk.rej[id]||0)+1;
+        S.trk.auth.push({t:Date.now(),host:host,user:r.user||"(blank)",ok:!r.fail,why:r.fail?why.replace(/^.*?:\s*/,""):"Access-Accept"});if(S.trk.auth.length>40)S.trk.auth.shift();
+        logEv(host+" 802.1X sign-in as "+(r.user||"(blank)")+": "+(r.fail?"rejected. "+why.replace(/^.*?:\s*/,""):"Access-Accept"));save();
+        if(r.fail){REJ.push("Access-Reject      user="+(r.user||"(blank)")+(r.user&&r.user.length<6?"   ":"  ")+" station="+host+"  NAS=10.10.20.5  "+lines[lines.length-1][1].replace(/^.*?:\s*/,""));if(btn)btn.disabled=false;}
         else{S.done[id]=true;save();panel2();}}})();},
 };
 document.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(b&&ACT[b.getAttribute("data-act")])ACT[b.getAttribute("data-act")](b);});
@@ -702,6 +785,7 @@ document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" "
 /* ---------- terminal ---------- */
 function runCmd(cmd){var c=cmd.trim(),lc=c.toLowerCase(),out="";
   if(!c)return;
+  S.trk.cmds++;if(lc.indexOf("ping ")===0){S.trk.pings++;S.trk.att.ping=(S.trk.att.ping||0)+1;logEv("LT-01 command: "+c);}save();
   if(lc==="cls"){TERM=[];}
   else{
     TERM.push("C:\\>"+c);
@@ -735,7 +819,11 @@ function renderQuiz(){var right=0,answered=0;
     return '<div class="card q"><p class="stem">'+(qi+1)+". "+esc(q[0])+"</p>"+q[1].map(function(o,oi){var cls=a===undefined?"":(oi===q[2]&&a===oi?"right":(a===oi?"wrong":""));return '<label class="'+cls+'"><input type="radio" name="q'+qi+'" data-q="'+qi+'" value="'+oi+'"'+(a===oi?" checked":"")+"> <span>"+esc(o)+"</span></label>";}).join("")+(a!==undefined?'<div class="why"><strong>'+(a===q[2]?"Correct.":"Not quite.")+"</strong> "+esc(q[3])+"</div>":"")+"</div>";}).join("");
   $("#qscore").textContent=answered?("Score: "+right+" of "+QUIZ.length+(answered<QUIZ.length?" ("+(QUIZ.length-answered)+" unanswered)":"")):"";
   $("#c3").textContent="("+right+"/"+QUIZ.length+")";}
-document.addEventListener("change",function(e){var t=e.target;if(t.matches&&t.matches("input[data-q]")){S.quiz[+t.getAttribute("data-q")]=+t.value;save();var y=window.scrollY;renderQuiz();window.scrollTo(0,y);var el=document.querySelector('input[name="q'+t.getAttribute("data-q")+'"]:checked');if(el)el.focus({preventScroll:true});}});
+document.addEventListener("change",function(e){var t=e.target;if(t.matches&&t.matches("input[data-q]")){
+  var qi=+t.getAttribute("data-q"),v=+t.value;
+  if(S.trk.qFirst[qi]===undefined){S.trk.qFirst[qi]=v;logEv("Knowledge check Q"+(qi+1)+" first answer: "+(v===QUIZ[qi][2]?"correct":"incorrect"));}
+  else{S.trk.qChanges++;logEv("Knowledge check Q"+(qi+1)+" answer changed: now "+(v===QUIZ[qi][2]?"correct":"incorrect"));}
+  S.quiz[qi]=v;save();var y=window.scrollY;renderQuiz();window.scrollTo(0,y);var el=document.querySelector('input[name="q'+t.getAttribute("data-q")+'"]:checked');if(el)el.focus({preventScroll:true});}});
 
 /* ---------- results ---------- */
 function renderResults(){var items=STEPS1.map(function(s){return ["Lab 6: "+s[2],S.done[s[0]]];}).concat(STEPS2.map(function(s){return ["Part 2: "+s[2],S.done[s[0]]];}));
@@ -744,10 +832,11 @@ function renderResults(){var items=STEPS1.map(function(s){return ["Lab 6: "+s[2]
   var labPts=count(STEPS1)/5*6+count(STEPS2)/5*8,qPts=right/QUIZ.length*4;
   $("#rscore").textContent="Knowledge check: "+right+" of "+QUIZ.length+". Auto-scored points: "+(Math.round((labPts+qPts)*10)/10)+" of 18 (reflection scored by instructor).";
   $("#sname").value=S.name||"";$("#ra").value=S.ra||"";$("#rb").value=S.rb||"";}
-["sname","ra","rb"].forEach(function(id){document.getElementById(id).addEventListener("input",function(e){S[id==="sname"?"name":id]=e.target.value;save();});});
-$("#printBtn").addEventListener("click",function(){window.print();});
+["sname","ra","rb"].forEach(function(id){document.getElementById(id).addEventListener("input",function(e){S[id==="sname"?"name":id]=e.target.value;
+  if(id==="sname"){$("#trName").value=e.target.value;if(e.target.value.trim()){e.target.classList.remove("err");$("#trName").classList.remove("err");}}save();});});
+$("#printBtn").addEventListener("click",function(){printResults();});
 var armed=false;$("#resetBtn").addEventListener("click",function(e){if(!armed){armed=true;e.target.textContent="Click again to erase all progress";setTimeout(function(){armed=false;e.target.textContent="Reset all labs";},4000);return;}
-  var th=S.theme;S=DEF();S.theme=th;TERM=[];LOG={};REJ=[];save();armed=false;e.target.textContent="Reset all labs";panel1();panel2();renderQuiz();renderResults();});
+  var th=S.theme,nm=S.name,trk=S.trk;S=DEF();S.theme=th;S.name=nm;S.trk=trk;trk.doneAt={};trk.resets++;logEv("All labs reset (configurations, quiz and reflections cleared)");TERM=[];LOG={};REJ=[];save();armed=false;e.target.textContent="Reset all labs";panel1();panel2();renderQuiz();renderResults();});
 
 /* ---------- tabs and theme ---------- */
 function showTab(t){S.tab=t;save();document.querySelectorAll(".tab").forEach(function(s){s.classList.toggle("active",s.id==="tab-"+t);});
@@ -755,9 +844,164 @@ function showTab(t){S.tab=t;save();document.querySelectorAll(".tab").forEach(fun
   if(t==="results")renderResults();if(t==="quiz")renderQuiz();}
 document.querySelectorAll("nav.tabs button").forEach(function(b){b.addEventListener("click",function(){showTab(b.getAttribute("data-tab"));window.scrollTo(0,0);});});
 function applyTheme(){document.documentElement.setAttribute("data-theme",S.theme);$("#themeBtn").textContent=S.theme==="dark"?"Light mode":"Dark mode";}
-$("#themeBtn").addEventListener("click",function(){S.theme=S.theme==="dark"?"light":"dark";save();applyTheme();});
+$("#themeBtn").addEventListener("click",function(){S.theme=S.theme==="dark"?"light":"dark";try{localStorage.setItem("lan121-theme",S.theme);}catch(e){}save();applyTheme();});
 
+/* ================= PROGRESS TRACKING, SAVING AND SUBMISSION ================= */
+var APP_ID="lan121-lab06-wireless",PASS=0.77;
+var ALLSTEPS=STEPS1.map(function(s){return ["Part 1",s];}).concat(STEPS2.map(function(s){return ["Part 2",s];}));
+function track(key,errs,label){var t=S.trk;t.att[key]=(t.att[key]||0)+1;if(errs.length&&!S.done[key])t.rej[key]=(t.rej[key]||0)+1;
+  logEv(label+": "+(errs.length?"rejected ("+errs.length+" issue"+(errs.length>1?"s":"")+")":"saved and accepted"));}
+function markDone(){ALLSTEPS.forEach(function(x){var k=x[1][0];if(S.done[k]&&!S.trk.doneAt[k]){S.trk.doneAt[k]=Date.now();logEv(x[0]+" step complete: "+x[1][2]);}});}
+function fmtTime(sec){sec=Math.round(sec||0);var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h?h+"h "+m+"m":m?m+"m "+String(x).padStart(2,"0")+"s":x+"s";}
+function fmtStamp(t){return t?new Date(t).toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}):"";}
+var toastT;function toast(m){var el=$("#toast");el.textContent=m;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove("show");},2800);}
+/* Same point scheme as the lab's rubric: Part 1 = 6, Part 2 = 8, knowledge check = 4 (reflection 2 is instructor-scored) */
+function scoreAll(){
+  var p1=count(STEPS1),p2=count(STEPS2),qa=QUIZ.filter(function(q,i){return S.quiz[i]!==undefined;}).length,qc=QUIZ.filter(function(q,i){return S.quiz[i]===q[2];}).length;
+  var qf=QUIZ.filter(function(q,i){return S.trk.qFirst[i]===q[2];}).length,refl=[S.ra,S.rb].filter(function(x){return (x||"").trim().length>=20;}).length;
+  var pts=Math.round((p1/5*6+p2/5*8+qc/QUIZ.length*4)*10)/10,items=p1+p2+qa+refl,total=10+QUIZ.length+2;
+  return {p1:p1,p2:p2,qa:qa,qc:qc,qf:qf,refl:refl,pts:pts,max:18,pct:Math.round(pts/18*100),items:items,total:total,progress:Math.round(items/total*100),complete:items===total};}
+function renderTracker(){
+  var a=scoreAll(),st=a.complete?["sp-done","Complete"]:(a.items||Object.keys(S.trk.att).length)?["sp-prog","In progress"]:["sp-new","Not started"];
+  $("#trState").className="spill "+st[0];$("#trState").textContent=st[1];
+  $("#trPct").textContent=a.progress+"%";$("#trBar").style.width=a.progress+"%";$("#trBarWrap").setAttribute("aria-valuenow",a.progress);
+  $("#stP1").textContent=a.p1+"/5";$("#stP2").textContent=a.p2+"/5";$("#stQuiz").textContent=a.qa+"/"+QUIZ.length;$("#stScore").textContent=a.pts+"/18";$("#stTime").textContent=fmtTime(S.trk.time);}
+function renderSaveStatus(){$("#saveStatus").innerHTML=storageOK?'<span class="sdot"></span>Saved automatically'+(S.savedAt?" at "+new Date(S.savedAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):""):"This browser is blocking storage. Use Save backup file to keep your work.";}
+
+/* ---------- Report data. Secrets are summarized, never printed. ---------- */
+function secret(v){v=v||"";if(!v)return "not set";var n=classes(v);return "set ("+v.length+" characters, "+n+" character type"+(n===1?"":"s")+")";}
+function onoff(v){return v?"On":"Off";}
+function cfgRows(){var f=S.f,rows=[];
+  if(f.r_lanip!==undefined)rows.push(["SOHO-RTR","Admin password "+secret(f.r_admin)+"; LAN "+(f.r_lanip||"")+" "+(f.r_mask||"")+"; DHCP "+onoff(f.r_dhcp)+" "+(f.r_start||"")+" to "+(f.r_end||"")+"; remote management "+onoff(f.r_remote)]);
+  if(f.w_ssid!==undefined)rows.push(["SOHO-RTR wireless","SSID "+(f.w_ssid||"")+"; channel "+(f.w_ch||"")+"; "+(f.w_sec||"")+" / "+(f.w_enc||"")+"; passphrase "+secret(f.w_key)+"; WPS "+onoff(f.w_wps)]);
+  ["lt1","lt2"].forEach(function(id){if(S.done[id])rows.push([id==="lt1"?"LT-01":"LT-02","Connected to "+f.w_ssid+", DHCP address "+(S.ip[id]||"")]);});
+  if(f.rc_ip!==undefined)rows.push(["RAD-01 client","Name "+(f.rc_name||"")+"; client IP "+(f.rc_ip||"")+"; shared secret "+secret(f.rc_secret)]);
+  if(f.np_group!==undefined)rows.push(["RAD-01 policy","WiFi-Staff members: "+(["jdoe","asmith","kwilson"].filter(function(u){return f["g_"+u];}).join(", ")||"none")+"; condition "+f.np_group+"; access "+f.np_access+"; NAS "+f.np_nas+"; method "+f.np_eap+"; certificate "+(f.np_cert||"none")+"; ports "+f.np_auth+"/"+f.np_acct]);
+  if(f.a_ssid!==undefined)rows.push(["AP-01","SSID "+(f.a_ssid||"")+"; "+(f.a_sec||"")+" / "+(f.a_enc||"")+"; RADIUS "+(f.a_rip||"")+":"+(f.a_rport||"")+"; shared secret "+(f.a_secret?(f.a_secret===f.rc_secret?"matches RAD-01":"does not match RAD-01"):"not set")+"; accounting "+onoff(f.a_acct)+" port "+(f.a_aport||"")]);
+  ["lt3","lt4"].forEach(function(id){if(S.done[id])rows.push([id==="lt3"?"LT-03":"LT-04","Signed in as "+ASSIGN[id]+" with PEAP/MSCHAPv2, certificate validated, address "+(id==="lt3"?"10.10.20.101":"10.10.20.102")]);});
+  return rows;}
+function reportCode(){var a=scoreAll(),src=[APP_ID,(S.name||"").trim().toLowerCase(),a.pts,a.qf,Math.round(S.trk.time),S.trk.startedAt,JSON.stringify(S.done),JSON.stringify(S.quiz),JSON.stringify(S.trk.att),S.ra||"",S.rb||""].join("|");
+  var h=5381,h2=52711;for(var i=0;i<src.length;i++){h=((h<<5)+h+src.charCodeAt(i))>>>0;h2=((h2<<5)+h2+src.charCodeAt(src.length-1-i))>>>0;}
+  return (h.toString(36)+h2.toString(36)).toUpperCase().slice(0,10).replace(/(.{5})/,"$1-");}
+function reportData(){var a=scoreAll(),t=S.trk;
+  return {a:a,code:reportCode(),
+    breakdown:[["Part 1: WPA2-Personal",a.p1+" / 5 steps",(Math.round(a.p1/5*6*10)/10)+" / 6"],["Part 2: WPA2-Enterprise",a.p2+" / 5 steps",(Math.round(a.p2/5*8*10)/10)+" / 8"],
+      ["Knowledge check",a.qc+" / "+QUIZ.length+" correct ("+a.qf+" on first try)",(Math.round(a.qc/QUIZ.length*4*10)/10)+" / 4"],["Reflection (instructor-scored)",a.refl+" / 2 written","__ / 2"]],
+    steps:ALLSTEPS.map(function(x){var k=x[1][0];return [x[0],x[1][2],S.done[k]?"Complete":"Not complete",k==="acct"?"":String(t.att[k]||0),k==="acct"||k==="ping"?"":String(t.rej[k]||0),t.doneAt[k]?fmtStamp(t.doneAt[k]):""];}),
+    cfg:cfgRows(),
+    auth:t.auth.map(function(x){return [new Date(x.t).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}),x.host,x.user,x.ok?"Accepted":"Rejected",x.ok?"":x.why];}),
+    quiz:QUIZ.map(function(q,i){var v=S.quiz[i],f=t.qFirst[i];return [String(i+1),q[0],v===undefined?"":q[1][v],v===undefined?"Not answered":v===q[2]?"Correct":"Incorrect",f===undefined?"":f===q[2]?"Correct":"Incorrect"];}),
+    log:t.log.slice(-30).map(function(e){return [new Date(e.t).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}),e.m];})};}
+var NOTE="Auto-scored points follow the lab rubric: Part 1 steps are worth 6, Part 2 steps 8 and the knowledge check 4; the 2 reflection points are scored by your instructor. Attempts counts every Save or Connect on that step (ping commands for the verification step); rejected counts attempts the device refused before the step was complete. Passwords, passphrases and shared secrets are summarized by length and character types only. The report code links this report to the recorded work; your instructor may ask you to reopen the lab to confirm it.";
+function tableHTML(head,rows){return "<table><thead><tr>"+head.map(function(h){return "<th>"+h+"</th>";}).join("")+"</tr></thead><tbody>"+rows.map(function(r){return "<tr>"+r.map(function(c){return "<td>"+esc(c)+"</td>";}).join("")+"</tr>";}).join("")+"</tbody></table>";}
+function buildReport(){var d=reportData(),a=d.a,t=S.trk;
+  $("#printArea").innerHTML='<p style="margin:0;font-weight:700;color:#1F4E79">LAN121 Network Essentials &middot; Moraine Valley Community College</p>'+
+    "<h1>Lab 06: Wireless Network Configuration</h1>"+
+    '<div class="meta"><span><b>Student:</b> '+(esc((S.name||"").trim())||"____________________________")+"</span><span><b>Report generated:</b> "+fmtStamp(Date.now())+"</span>"+
+    "<span><b>Started:</b> "+fmtStamp(t.startedAt)+"</span><span><b>Report code:</b> "+d.code+"</span>"+
+    "<span><b>Time on task:</b> "+fmtTime(t.time)+"</span><span><b>Status:</b> "+(a.complete?"Complete":"Incomplete")+" ("+a.items+" of "+a.total+" items)</span>"+
+    "<span><b>802.1X sign-in attempts:</b> "+t.auth.length+" ("+t.auth.filter(function(x){return !x.ok;}).length+" rejected)</span><span><b>Resets:</b> "+t.resets+"</span></div>"+
+    '<div class="scorebox">Auto-scored: '+a.pts+" / 18 points ("+a.pct+"%)</div>"+
+    "<section><h2>Score breakdown</h2>"+tableHTML(["Section","Completed","Points"],d.breakdown)+"</section>"+
+    "<section><h2>Lab steps</h2>"+tableHTML(["Part","Step","Status","Attempts","Rejected","First completed"],d.steps)+"</section>"+
+    "<section><h2>Configuration summary (secrets masked)</h2>"+(d.cfg.length?tableHTML(["Device","Settings"],d.cfg):"<p>No configuration saved yet.</p>")+"</section>"+
+    "<section><h2>802.1X sign-in attempts</h2>"+(d.auth.length?tableHTML(["Time","Laptop","User","Result","Reason"],d.auth):"<p>No sign-in attempts yet.</p>")+"</section>"+
+    "<section><h2>Knowledge check</h2>"+tableHTML(["#","Question","Final answer","Result","First try"],d.quiz)+"</section>"+
+    "<section><h2>Reflection</h2><p style=\"font-size:9.5pt;margin:4px 0 2px\"><b>1. When would you recommend WPA2-Personal over WPA2-Enterprise to a client? Why?</b></p><div class=\"narr\">"+esc(S.ra||"Not written.")+"</div>"+
+    "<p style=\"font-size:9.5pt;margin:8px 0 2px\"><b>2. Which failure in Part 2 would be hardest to diagnose without the EAP/RADIUS log, and why?</b></p><div class=\"narr\">"+esc(S.rb||"Not written.")+"</div></section>"+
+    "<section><h2>Activity log (most recent)</h2>"+(d.log.length?tableHTML(["Time","Event"],d.log):"<p>No activity recorded yet.</p>")+"</section>"+
+    '<p class="rnote">'+NOTE+'</p><div class="sig"><div>Student signature: I completed this lab myself.</div><div>Date</div></div>';}
+window.addEventListener("beforeprint",buildReport);
+$("#trName").addEventListener("input",function(e){S.name=e.target.value;$("#sname").value=e.target.value;if(e.target.value.trim()){e.target.classList.remove("err");$("#sname").classList.remove("err");}save();});
+function needName(){if((S.name||"").trim())return false;$("#trName").classList.add("err");$("#sname").classList.add("err");toast("Enter your name before downloading or printing.");window.scrollTo(0,0);setTimeout(function(){$("#trName").focus();},200);return true;}
+function printResults(){if(needName())return;save();buildReport();try{window.print();}catch(e){toast("Printing is blocked here. Use Download results instead.");}}
+
+var jsPDFLoading=null;
+function loadJsPDF(){if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve(window.jspdf.jsPDF);
+  if(!jsPDFLoading)jsPDFLoading=new Promise(function(ok,fail){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    s.onload=function(){window.jspdf?ok(window.jspdf.jsPDF):fail();};s.onerror=function(){jsPDFLoading=null;fail();};document.head.appendChild(s);});
+  return jsPDFLoading;}
+/* Built-in PDF fonts lack curly quotes, dashes and arrows */
+function plain(t){return String(t==null?"":t).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—−]/g,"-").replace(/…/g,"...").replace(/↔/g,"<->").replace(/→/g,"->").replace(/[^\x00-\xFF]/g,"");}
+async function downloadPDF(){
+  if(needName())return;save();
+  var jsPDF;try{jsPDF=await loadJsPDF();}catch(e){toast('The PDF tool could not load. Opening print; choose "Save as PDF".');buildReport();window.print();return;}
+  var d=reportData(),a=d.a,t=S.trk,doc=new jsPDF({unit:"mm",format:"letter"}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),L=16,R=W-16,TW=R-L,y=0;
+  function band(){doc.setFillColor(31,78,121);doc.rect(0,0,W,24,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("LAN121 Network Essentials",L,11);
+    doc.setFont("helvetica","normal");doc.setFontSize(11);doc.text("Lab 06: Wireless Network Configuration  |  Results",L,18);doc.setTextColor(0,0,0);y=32;}
+  function need(h){if(y+h>H-16){doc.addPage();band();}}
+  function row(cells,widths,o){o=o||{};function font(){doc.setFont("helvetica",o.bold?"bold":"normal");doc.setFontSize(9);}font();
+    var lines=cells.map(function(c,i){return doc.splitTextToSize(plain(c),widths[i]-3);}),h=Math.max.apply(null,lines.map(function(l){return l.length;}))*4.1+2.6;
+    need(h);font();var x=L;if(o.fill){doc.setFillColor.apply(doc,o.fill);doc.rect(L,y,TW,h,"F");}
+    lines.forEach(function(l,i){var c=o.color&&o.color(i,cells[i]);if(c)doc.setTextColor.apply(doc,c);doc.text(l,x+1.5,y+4.4);doc.setTextColor(0,0,0);x+=widths[i];});
+    doc.setDrawColor(200,212,229);doc.line(L,y+h,R,y+h);y+=h;}
+  function head(tx){y+=6;need(16);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text(plain(tx),L,y);y+=3;}
+  function table(hd,rows,w,color){row(hd,w,{bold:true,fill:[230,238,247]});rows.forEach(function(r){row(r,w,{color:color});});}
+  function para(tx,o){o=o||{};function font(){doc.setFont("helvetica",o.bold?"bold":"normal");doc.setFontSize(o.size||9.5);if(o.muted)doc.setTextColor(74,93,120);}font();
+    var l=doc.splitTextToSize(plain(tx),TW-(o.box?4:0)),i=0;
+    while(i<l.length){var fit=Math.floor((H-16-y-4)/4.2);if(fit<2){doc.addPage();band();font();continue;}var chunk=l.slice(i,i+fit);
+      if(o.box){doc.setDrawColor(170,170,170);doc.rect(L,y+0.5,TW,chunk.length*4.2+2.5);}
+      doc.text(chunk,L+(o.box?2:0),y+4.2);y+=chunk.length*4.2+(o.box?3.5:1.5);i+=chunk.length;}
+    doc.setTextColor(0,0,0);}
+  function okc(v){return v==="Correct"||v==="Complete"||v==="Accepted"?[0,122,78]:v==="Incorrect"||v==="Not complete"||v==="Rejected"||v==="Not answered"?[194,48,58]:null;}
+  band();
+  doc.setFontSize(11);doc.setFont("helvetica","bold");doc.text("Student:",L,y);doc.setFont("helvetica","normal");doc.text(plain((S.name||"").trim()),L+18,y);
+  doc.setFont("helvetica","bold");doc.text("Report code:",W/2+8,y);doc.setFont("helvetica","normal");doc.text(d.code,W/2+34,y);y+=6;doc.setFontSize(10);
+  [["Generated: "+fmtStamp(Date.now()),"Started: "+fmtStamp(t.startedAt)],["Time on task: "+fmtTime(t.time),"802.1X sign-ins: "+t.auth.length+" ("+t.auth.filter(function(x){return !x.ok;}).length+" rejected)"],
+   ["Ping commands: "+t.pings,"Resets: "+t.resets]].forEach(function(p){doc.text(plain(p[0]),L,y);doc.text(plain(p[1]),W/2+8,y);y+=5;});
+  y+=3;var good=a.complete&&a.pct/100>=PASS;
+  doc.setFillColor.apply(doc,good?[0,168,107]:[194,48,58]);doc.roundedRect(L,y,TW,18,2,2,"F");doc.setTextColor(255,255,255);
+  doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text(a.pts+" / 18 auto-scored points ("+a.pct+"%)",L+6,y+8);
+  doc.setFont("helvetica","normal");doc.setFontSize(10);
+  doc.text(a.complete?(good?"Both labs, the knowledge check and both reflections complete. Reflection (2 pts) scored by your instructor.":"All items complete, below 77% auto-scored. Reflection scored by your instructor."):"Incomplete: "+a.items+" of "+a.total+" items ("+a.p1+"/5 Part 1, "+a.p2+"/5 Part 2, "+a.qa+"/"+QUIZ.length+" questions, "+a.refl+"/2 reflections).",L+6,y+14.5);
+  doc.setTextColor(0,0,0);y+=22;
+  head("Score breakdown");table(["Section","Completed","Points"],d.breakdown,[TW*.4,TW*.4,TW*.2]);
+  head("Lab steps");table(["Part","Step","Status","Attempts","Rejected","First completed"],d.steps,[TW*.1,TW*.39,TW*.15,TW*.1,TW*.1,TW*.16],function(i,v){return i===2?okc(v):null;});
+  head("Configuration summary (secrets masked)");if(d.cfg.length)table(["Device","Settings"],d.cfg,[TW*.2,TW*.8]);else para("No configuration saved yet.");
+  head("802.1X sign-in attempts");if(d.auth.length)table(["Time","Laptop","User","Result","Reason"],d.auth,[TW*.12,TW*.11,TW*.12,TW*.13,TW*.52],function(i,v){return i===3?okc(v):null;});else para("No sign-in attempts yet.");
+  head("Knowledge check");table(["#","Question","Final answer","Result","First try"],d.quiz,[TW*.05,TW*.43,TW*.28,TW*.12,TW*.12],function(i,v){return i>=3?okc(v):null;});
+  head("Reflection");para("1. When would you recommend WPA2-Personal over WPA2-Enterprise to a client? Why?",{bold:true});para(S.ra||"Not written.",{box:true});y+=2;
+  para("2. Which failure in Part 2 would be hardest to diagnose without the EAP/RADIUS log, and why?",{bold:true});para(S.rb||"Not written.",{box:true});
+  head("Activity log (most recent)");if(d.log.length)table(["Time","Event"],d.log,[TW*.2,TW*.8]);else para("No activity recorded yet.");
+  y+=6;need(36);para(NOTE,{size:8.5,muted:true});y+=14;need(10);
+  doc.line(L,y,L+110,y);doc.line(L+124,y,R,y);doc.setFontSize(9);doc.setFont("helvetica","normal");doc.text("Student signature: I completed this lab myself.",L,y+4.5);doc.text("Date",L+124,y+4.5);
+  var pages=doc.getNumberOfPages();for(var i=1;i<=pages;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(120,120,120);doc.text("Page "+i+" of "+pages,R,H-8,{align:"right"});doc.text(plain((S.name||"").trim())+"  |  "+d.code,L,H-8);}
+  var safe=(S.name||"").trim().replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"")||"Student";
+  doc.save("LAN121_Lab06_Wireless_"+safe+"_Results.pdf");
+  logEv("Results PDF downloaded ("+a.pts+"/18)");save();toast("Results PDF downloaded. Submit this file to your instructor.");}
+
+/* ---------- Save, backup file, restore ---------- */
+function manualSave(){save();toast(storageOK?"Progress saved in this browser.":"Storage is blocked here. Use Save backup file.");}
+function exportBackup(){save();
+  var blob=new Blob([JSON.stringify({app:APP_ID,version:1,exported:new Date().toISOString(),data:S})],{type:"application/json"});
+  var el=document.createElement("a"),safe=(S.name||"").trim().replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"")||"Student";
+  el.href=URL.createObjectURL(blob);el.download="LAN121_Lab06_Wireless_"+safe+"_progress.json";document.body.appendChild(el);el.click();
+  setTimeout(function(){URL.revokeObjectURL(el.href);el.remove();},500);toast("Backup file saved. Load it on any computer to continue.");}
+function importBackup(file){var rd=new FileReader();
+  rd.onload=function(){try{var o=JSON.parse(rd.result);if(!o||o.app!==APP_ID||!o.data||!o.data.done)throw 0;
+      var th=S.theme;S=Object.assign(DEF(),o.data);S.done=Object.assign(DEF().done,o.data.done);S.f=o.data.f||{};S.ip=o.data.ip||{};S.quiz=o.data.quiz||{};S.theme=th;normTrk();
+      TERM=[];LOG={};REJ=[];$("#trName").value=S.name||"";logEv("Progress loaded from backup file");
+      panel1();panel2();renderQuiz();renderResults();save();toast("Progress loaded from your backup file.");
+    }catch(e){toast("That file is not a backup from this lab.");}};
+  rd.readAsText(file);}
+$("#dlBtn").addEventListener("click",downloadPDF);$("#dlBtn2").addEventListener("click",downloadPDF);
+$("#printBtn2").addEventListener("click",printResults);
+$("#saveBtn").addEventListener("click",manualSave);$("#saveBtn2").addEventListener("click",manualSave);
+$("#exportBtn").addEventListener("click",exportBackup);
+$("#importBtn").addEventListener("click",function(){$("#importFile").click();});
+$("#importFile").addEventListener("change",function(e){var f=e.target.files[0];if(f)importBackup(f);e.target.value="";});
+document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();manualSave();}});
+
+/* Time on task: counts only while the page is visible and the student was active in the last 2 minutes */
+var lastActive=Date.now(),tick=0;
+["pointerdown","keydown","pointermove","scroll","input"].forEach(function(ev){document.addEventListener(ev,function(){lastActive=Date.now();},{passive:true});});
+setInterval(function(){if(!ready||document.visibilityState!=="visible"||Date.now()-lastActive>120000)return;S.trk.time+=5;$("#stTime").textContent=fmtTime(S.trk.time);if(++tick%6===0)save();},5000);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")save();});
+window.addEventListener("pagehide",save);
+
+$("#trName").value=S.name||"";
 applyTheme();panel1();panel2();renderQuiz();showTab(S.tab||"comp");
+ready=true;markDone();save();
 })();
 </script>
 </body>
