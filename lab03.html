@@ -208,12 +208,51 @@ select,input[type=text]{font:inherit;font-size:.95rem;padding:7px 10px;border-ra
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(40px);opacity:0;background:var(--green);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;transition:all .35s;z-index:50;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* Progress tracker and submission bar */
+.tracker{padding:0;margin-bottom:22px}
+.tr-main{display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(5,minmax(0,1fr));gap:14px;align-items:center;padding:14px 18px}
+.tr-prog small,.stat small{display:block;color:var(--muted);font-size:.8rem}
+.tr-prog b{font-size:1.7rem;line-height:1.1}
+.tr-bar{position:relative;height:10px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);margin:5px 0 3px}
+.tr-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--navy),var(--green));width:0;transition:width .3s}
+.stat{border-left:3px solid var(--line);padding-left:10px}
+.stat b{font-size:1.2rem;display:block}
+.spill{display:inline-block;font-size:.74rem;font-weight:700;padding:1px 8px;border-radius:999px;margin-left:4px}
+.sp-new{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.sp-prog{background:color-mix(in srgb,var(--warn) 16%,var(--panel));color:var(--warn)}
+.sp-done{background:color-mix(in srgb,var(--green) 16%,var(--panel));color:var(--green)}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;border-top:1px solid var(--line);background:var(--panel2);border-radius:0 0 12px 12px}
+.tr-actions label{font-size:.88rem;font-weight:700}
+.tr-actions input[type=text]{flex:0 1 240px;min-width:170px;padding:6px 10px}
+input.err{border-color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 10%,var(--panel2))!important}
+.save-status{font-size:.82rem;color:var(--muted);margin-left:auto}
+.save-status .sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+.rep-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:6px 0 14px}
+.rep-actions label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px}
+@media (max-width:1100px){.tr-main{grid-template-columns:repeat(3,minmax(0,1fr))}.tr-prog{grid-column:1/-1}}
+@media (max-width:560px){.tr-main{grid-template-columns:1fr 1fr}.save-status{margin-left:0}}
+
+/* Printable report */
+#printReport{display:none;color:#000;font-family:"Atkinson Hyperlegible",Arial,sans-serif}
+#printReport h1{font-size:19pt;margin:0 0 2px}
+#printReport h2{font-size:12.5pt;margin:14px 0 4px;border-bottom:2px solid #1F4E79;padding-bottom:2px}
+#printReport .meta{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;font-size:10pt;margin:8px 0}
+#printReport table{width:100%;border-collapse:collapse;font-size:9pt;margin-top:4px}
+#printReport th,#printReport td{border:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top;white-space:normal;color:#000}
+#printReport th{background:#E6EEF7}
+#printReport .scorebox{display:inline-block;border:2px solid #000;padding:6px 14px;font-size:13pt;font-weight:700;margin:6px 0}
+#printReport pre{font-size:7.5pt;line-height:1.3;border:1px solid #bbb;padding:6px;white-space:pre-wrap;margin:4px 0 8px;background:#fff;color:#000}
+#printReport .sig{margin-top:26px;display:grid;grid-template-columns:2fr 1fr;gap:30px;font-size:10pt}
+#printReport .sig div{border-top:1px solid #000;padding-top:3px}
+#printReport .rnote{font-size:8.5pt;color:#333;margin-top:10px;max-width:none}
+#printReport section{break-inside:avoid}
+#printReport section.cfg{break-inside:auto}
 @media print{
-  .top,.steps,.no-print,.view:not(#v-report){display:none!important}
-  #v-report{display:block!important}
+  @page{margin:14mm}
   body{background:#fff;color:#000;font-size:12px}
-  .card{box-shadow:none;border:1px solid #bbb}
-  .cfgs details{display:block}.cfgs pre{max-height:none;white-space:pre-wrap}
+  .top,.steps,.toast,main > :not(#printReport){display:none!important}
+  main{padding:0;max-width:none}
+  #printReport{display:block}
 }
 </style>
 </head>
@@ -236,6 +275,33 @@ select,input[type=text]{font:inherit;font-size:.95rem;padding:7px 10px;border-ra
 </nav>
 
 <main>
+<section class="card tracker" aria-label="Your progress and submission">
+  <div class="tr-main">
+    <div class="tr-prog">
+      <small>Overall progress <span class="spill sp-new" id="trState">Not started</span></small>
+      <b id="trPct">0%</b>
+      <div class="tr-bar" role="progressbar" aria-label="Lab items completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="trBarWrap"><i id="trBar"></i></div>
+      <small>Complete the 17 lab tasks and answer the 8 output questions.</small>
+    </div>
+    <div class="stat"><b id="stTasks">0/17</b><small>Lab tasks</small></div>
+    <div class="stat"><b id="stQuiz">0/8</b><small>Output questions</small></div>
+    <div class="stat"><b id="stScore">0/100</b><small>Overall score</small></div>
+    <div class="stat"><b id="stCmds">0</b><small>Commands, <span id="stErr">0</span> rejected</small></div>
+    <div class="stat"><b id="stTime">0s</b><small>Time on task</small></div>
+  </div>
+  <div class="tr-actions">
+    <label for="trName">Student name</label>
+    <input type="text" id="trName" autocomplete="name" placeholder="First and last name">
+    <button class="btn small" id="dlBtn" type="button">Download results (PDF)</button>
+    <button class="btn small ghost" id="saveBtn" type="button">Save progress</button>
+    <button class="btn small ghost" id="printBtn2" type="button">Print results</button>
+    <button class="btn small ghost" id="exportBtn" type="button" title="Download a file you can load on another computer">Save backup file</button>
+    <button class="btn small ghost" id="importBtn" type="button">Load backup file</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <span class="save-status" id="saveStatus" aria-live="polite"></span>
+  </div>
+</section>
+
 <!-- ============ 1 PREPARE ============ -->
 <section class="view on" id="v-prep">
   <h1>Split one network into three, then route between them</h1>
@@ -432,9 +498,12 @@ Building configuration...
 <section class="view" id="v-report">
   <div class="card">
     <h1>Lab report</h1>
-    <div class="pc-row no-print">
-      <label>Student name<input type="text" id="stuName" placeholder="Your name"></label>
-      <button class="btn" id="printBtn" type="button">Print or save as PDF</button>
+    <p>Download your results as a PDF and submit that file to your instructor. The PDF includes your task results, output-question answers, activity log, and running configurations.</p>
+    <div class="rep-actions">
+      <label>Student name<input type="text" id="stuName" autocomplete="name" placeholder="First and last name"></label>
+      <button class="btn" id="dlBtn2" type="button">Download results (PDF)</button>
+      <button class="btn ghost" id="saveBtn2" type="button">Save progress</button>
+      <button class="btn ghost" id="printBtn" type="button">Print results</button>
     </div>
     <p id="repWho" class="lede"></p>
     <div class="score-big" id="scores"></div>
@@ -446,6 +515,7 @@ Building configuration...
     <div id="cfgs"></div>
   </div>
 </section>
+<div id="printReport"></div>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
@@ -476,11 +546,15 @@ function newSwitch(){const ifs={};for(let i=1;i<=24;i++)ifs['Fa0/'+i]=newPort();
   return{type:'switch',hostname:'Switch',vlans:{1:'default'},ifs,extra:[],saved:false,startup:null};}
 function newRouter(){const ifs={};['Gi0/0/0','Gi0/0/1','Gi0/0/2'].forEach(n=>ifs[n]={shut:true,ip:null,mask:null,desc:''});
   return{type:'router',hostname:'Router',ifs,subs:{},extra:[],saved:false,startup:null};}
-function freshState(){return{D:{R1:newRouter(),SW1:newSwitch(),SW2:newSwitch(),SW3:newSwitch()},ev:{vb:false,tr:false,rt:false,pings:{}},quiz:{},name:'',arp:{}};}
-let S=freshState();
-try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.D&&o.D.R1)S=Object.assign(freshState(),o);}}catch(e){}
+function freshTrk(){return{startedAt:Date.now(),time:0,cmds:{},errs:{},hints:{},taskDone:{},pings:{ok:0,fail:0},qFirst:{},qChanges:0,resets:{dev:0,all:0},log:[]};}
+function freshState(){return{D:{R1:newRouter(),SW1:newSwitch(),SW2:newSwitch(),SW3:newSwitch()},ev:{vb:false,tr:false,rt:false,pings:{}},quiz:{},name:'',arp:{},trk:freshTrk(),savedAt:null};}
+function normTrk(){const f=freshTrk();S.trk=Object.assign(f,S.trk||{});['cmds','errs','hints','taskDone','qFirst'].forEach(k=>S.trk[k]=S.trk[k]||{});S.trk.pings=Object.assign({ok:0,fail:0},S.trk.pings);S.trk.resets=Object.assign({dev:0,all:0},S.trk.resets);S.trk.log=S.trk.log||[];}
+let S=freshState(),storageOK=true;
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.D&&o.D.R1)S=Object.assign(freshState(),o);}}catch(e){storageOK=false;}
+normTrk();
 function D(id){return S.D[id];}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function persist(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true;}catch(e){storageOK=false;}renderSaveStatus();}
+function logEv(m){S.trk.log.push({t:Date.now(),m});if(S.trk.log.length>150)S.trk.log.shift();}
 
 const SESS={};
 DEVS.forEach(id=>SESS[id]={mode:'user',ctx:null,hist:[],hi:0,buf:[]});
@@ -622,7 +696,8 @@ function pcPing(src,dstIp){
 /* ---------------- Terminal output ---------------- */
 function out(id,text,cls){const b=SESS[id].buf;String(text).split('\n').forEach(l=>b.push([l,cls||'']));if(b.length>600)b.splice(0,b.length-600);if(id===cur)renderTerm();}
 function coach(id,text){out(id,'\u25B8 '+text,'k');}
-function err(id,text){out(id,text,'e');}
+let errFlag=false;
+function err(id,text){errFlag=true;out(id,text,'e');}
 function prompt(id){const s=SESS[id],h=D(id).hostname;
   return{user:h+'>',priv:h+'#',config:h+'(config)#',if:h+'(config-if)#',range:h+'(config-if-range)#',subif:h+'(config-subif)#',vlan:h+'(config-vlan)#'}[s.mode];}
 function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
@@ -757,10 +832,16 @@ function routerPing(id,ipStr){
   animate(['R1','SW1',...swPath('SW1',PCS[t.id].sw).slice(1),t.id],true);
   return true;
 }
-function save(id){const d=D(id);d.startup=runConfig(id).replace('Current configuration:','Using startup configuration:');d.saved=true;}
+function save(id){const d=D(id);d.startup=runConfig(id).replace('Current configuration:','Using startup configuration:');d.saved=true;logEv(`${d.hostname}: running-config saved to startup-config`);}
 
 /* ---------------- Command interpreter ---------------- */
+/* Wrapper counts every command entered per device and every command IOS rejected. */
 function run(id,raw){
+  errFlag=false;const r=runCore(id,raw);
+  if(raw.trim()){const t=S.trk;t.cmds[id]=(t.cmds[id]||0)+1;if(errFlag)t.errs[id]=(t.errs[id]||0)+1;}
+  return r;
+}
+function runCore(id,raw){
   const s=SESS[id],d=D(id);
   out(id,prompt(id)+' '+raw,'u');
   let line=raw.trim();if(!line)return;
@@ -947,17 +1028,19 @@ const taskDone=id=>{const t=TASKS.find(x=>x.id===id);return t&&t.ok();};
 function buildTasks(){
   const el=document.getElementById('tasks');let h='<h2>Lab tasks</h2>';
   TASKS.forEach(t=>{if(t.part)h+=`<div class="part">${t.part}</div>`;
-    h+=`<div class="task" id="t-${t.id}"><div class="tick" aria-hidden="true"></div><div><div class="ttl">${t.t}</div><div class="tdesc">${t.d}</div><details class="hint"><summary>Show hint</summary><pre>${esc(t.h)}</pre></details></div><div class="pts">${t.p} pts</div></div>`;});
+    h+=`<div class="task" id="t-${t.id}"><div class="tick" aria-hidden="true"></div><div><div class="ttl">${t.t}</div><div class="tdesc">${t.d}</div><details class="hint" data-task="${t.id}"><summary>Show hint</summary><pre>${esc(t.h)}</pre></details></div><div class="pts">${t.p} pts</div></div>`;});
   el.innerHTML=h;
+  el.querySelectorAll('details.hint').forEach(dt=>dt.addEventListener('toggle',()=>{
+    const id=dt.dataset.task;if(dt.open&&!S.trk.hints[id]){S.trk.hints[id]=Date.now();logEv(`Hint opened: ${TASKS.find(x=>x.id===id).t}`);persist();renderTracker();}}));
 }
 let lastScore=-1;
 function refresh(){
   let pts=0;
-  TASKS.forEach(t=>{const ok=t.ok();if(ok)pts+=t.p;const el=document.getElementById('t-'+t.id);if(el){el.classList.toggle('done',ok);el.querySelector('.tick').textContent=ok?'\u2713':'';}});
+  TASKS.forEach(t=>{const ok=t.ok();if(ok)pts+=t.p;if(ok&&!S.trk.taskDone[t.id]){S.trk.taskDone[t.id]=Date.now();logEv(`Task complete: ${t.t}`);}const el=document.getElementById('t-'+t.id);if(el){el.classList.toggle('done',ok);el.querySelector('.tick').textContent=ok?'\u2713':'';}});
   document.getElementById('meterTxt').textContent=pts+' / 100 lab points';document.getElementById('meterBar').style.width=pts+'%';
   if(lastScore>=0&&pts>lastScore){const n=TASKS.filter(t=>t.ok()).length;toast(pts===100?'All tasks complete. Nice work.':`Task complete \u2013 ${n} of ${TASKS.length}`);}
   lastScore=pts;
-  drawState();renderTabs();renderReport();persist();
+  drawState();renderTabs();renderReport();persist();renderTracker();
 }
 let toastT;function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2200);}
 
@@ -1060,6 +1143,8 @@ function fillDst(){const s=pcSrc.value;const opts=Object.keys(PCS).filter(k=>k!=
 pcSrc.onchange=fillDst;fillDst();
 document.getElementById('pingBtn').onclick=()=>{
   const src=pcSrc.value,dst=pcDst.value,r=pcPing(src,dst);
+  S.trk.pings[r.ok?'ok':'fail']++;
+  logEv(`Ping ${src} to ${pcDst.options[pcDst.selectedIndex].text}: ${r.ok?'success':'failed. '+r.why}`);
   let h=`C:\\&gt; ping ${dst}\n\nPinging ${dst} with 32 bytes of data:\n`;
   if(r.ok){for(let i=0;i<4;i++)h+=`<span class="g">Reply from ${dst}: bytes=32 time&lt;1ms TTL=${r.ttl}</span>\n`;h+=`\nPing statistics for ${dst}:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),`;
     const dpc=Object.keys(PCS).find(k=>PCS[k].ip===dst);if(dpc)S.ev.pings[src+'>'+dpc]=true;
@@ -1069,8 +1154,14 @@ document.getElementById('pingBtn').onclick=()=>{
 };
 document.getElementById('ipcBtn').onclick=()=>{const p=PCS[pcSrc.value];pcout.innerHTML=`C:\\&gt; ipconfig\n\nEthernet adapter (${pcSrc.value}):\n   IPv4 Address. . . . . . . . . . . : ${p.ip}\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : ${p.gw}\n\n<span class="k">\u25B8 Plugged into ${p.port} on ${host(p.sw)}. This PC expects to be in VLAN ${p.vlan}.</span>`;};
 
-document.getElementById('resetDev').onclick=()=>{if(!confirm('Reset '+D(cur).hostname+' to factory defaults?'))return;S.D[cur]=cur==='R1'?newRouter():newSwitch();SESS[cur]={mode:'user',ctx:null,hist:[],hi:0,buf:[]};boot(cur);renderTerm();refresh();};
-document.getElementById('resetAll').onclick=()=>{if(!confirm('Erase every device and all progress?'))return;const n=S.name;S=freshState();S.name=n;DEVS.forEach(id=>{SESS[id]={mode:'user',ctx:null,hist:[],hi:0,buf:[]};boot(id);});lastScore=-1;renderTerm();refresh();renderQuiz();};
+/* Two-click confirmation instead of browser dialogs */
+function armBtn(btn,label,fn){let armed=false,t;btn.onclick=()=>{if(!armed){armed=true;btn.textContent='Click again to confirm';t=setTimeout(()=>{armed=false;btn.textContent=label;},4000);return;}clearTimeout(t);armed=false;btn.textContent=label;fn();};}
+armBtn(document.getElementById('resetDev'),'Reset this device',()=>{
+  logEv(`${D(cur).hostname} (${cur}) reset to factory defaults`);S.trk.resets.dev++;
+  S.D[cur]=cur==='R1'?newRouter():newSwitch();SESS[cur]={mode:'user',ctx:null,hist:[],hi:0,buf:[]};boot(cur);renderTerm();refresh();toast('Device reset.');});
+armBtn(document.getElementById('resetAll'),'Reset entire lab',()=>{
+  const n=S.name,trk=S.trk;S=freshState();S.name=n;S.trk=trk;trk.taskDone={};trk.resets.all++;logEv('Entire lab reset (devices, tasks and output answers cleared)');
+  DEVS.forEach(id=>{SESS[id]={mode:'user',ctx:null,hist:[],hi:0,buf:[]};boot(id);});lastScore=-1;renderTerm();refresh();renderQuiz();toast('Lab reset.');});
 function boot(id){
   if(D(id).type==='router')out(id,'Cisco IOS XE Software, Version 16.09.04\nCisco ISR4321/K9 (1RU) processor with 1795999K/6147K bytes of memory.\n3 Gigabit Ethernet interfaces\n\nPress RETURN to get started!\n','s');
   else out(id,'Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M), Version 15.0(2)SE4\ncisco WS-C2960-24TT-L (PowerPC405) processor\n24 FastEthernet interfaces, 2 Gigabit Ethernet interfaces\n\nPress RETURN to get started!\n','s');
@@ -1104,7 +1195,11 @@ const QUIZ=[
 function renderQuiz(){
   const box=document.getElementById('quiz');
   box.innerHTML=QUIZ.map((x,i)=>`<div class="card q" id="q${i}"><h3>${i+1}. ${esc(x.q)}</h3>${x.pre?`<pre>${esc(x.pre)}</pre>`:''}${x.o.map((o,j)=>`<label class="opt" data-j="${j}"><input type="radio" name="q${i}" value="${j}" ${S.quiz[i]===j?'checked':''}><span>${esc(o)}</span></label>`).join('')}<div class="fb"></div></div>`).join('');
-  QUIZ.forEach((x,i)=>{const c=document.getElementById('q'+i);c.querySelectorAll('input').forEach(r=>r.onchange=()=>{S.quiz[i]=+r.value;markQ(i);persist();renderReport();});if(S.quiz[i]!==undefined)markQ(i);});
+  QUIZ.forEach((x,i)=>{const c=document.getElementById('q'+i);c.querySelectorAll('input').forEach(r=>r.onchange=()=>{
+    const v=+r.value;
+    if(S.trk.qFirst[i]===undefined){S.trk.qFirst[i]=v;logEv(`Output question ${i+1} first answer: ${v===x.a?'correct':'incorrect'}`);}
+    else{S.trk.qChanges++;logEv(`Output question ${i+1} answer changed: now ${v===x.a?'correct':'incorrect'}`);}
+    S.quiz[i]=v;markQ(i);persist();renderReport();renderTracker();});if(S.quiz[i]!==undefined)markQ(i);});
 }
 function markQ(i){const c=document.getElementById('q'+i),x=QUIZ[i],a=S.quiz[i];
   c.querySelectorAll('.opt').forEach(o=>{o.classList.remove('right','wrong');if(+o.dataset.j===a)o.classList.add(a===x.a?'right':'wrong');});
@@ -1114,12 +1209,15 @@ function markQ(i){const c=document.getElementById('q'+i),x=QUIZ[i],a=S.quiz[i];
 function renderReport(){
   const lab=TASKS.reduce((s,t)=>s+(t.ok()?t.p:0),0),qc=QUIZ.filter((x,i)=>S.quiz[i]===x.a).length;
   document.getElementById('repWho').textContent=(S.name?S.name+' \u2013 ':'')+'LAN121 VLAN and inter-VLAN routing lab \u2013 '+new Date().toLocaleDateString();
-  document.getElementById('scores').innerHTML=`<div><strong>${lab}</strong><span>lab points of 100</span></div><div><strong>${qc}/${QUIZ.length}</strong><span>output questions correct</span></div><div><strong>${TASKS.filter(t=>t.ok()).length}/${TASKS.length}</strong><span>tasks complete</span></div>`;
-  document.getElementById('repTbl').innerHTML='<thead><tr><th>Task</th><th>Status</th><th>Points</th></tr></thead><tbody>'+TASKS.map(t=>`<tr><td>${t.t}</td><td style="color:${t.ok()?'var(--green)':'var(--muted)'}">${t.ok()?'Complete':'Not complete'}</td><td>${t.ok()?t.p:0} / ${t.p}</td></tr>`).join('')+'</tbody>';
+  const sc=scoreAll(),tk=S.trk;
+  document.getElementById('scores').innerHTML=`<div><strong>${sc.overall}</strong><span>overall score of 100</span></div><div><strong>${lab}</strong><span>lab points of 100</span></div><div><strong>${qc}/${QUIZ.length}</strong><span>output questions correct</span></div><div><strong>${sc.done}/${TASKS.length}</strong><span>tasks complete</span></div><div><strong>${totalCmds()}</strong><span>commands entered (${totalErrs()} rejected)</span></div><div><strong>${fmtTime(tk.time)}</strong><span>time on task</span></div>`;
+  document.getElementById('repTbl').innerHTML='<thead><tr><th>Task</th><th>Status</th><th>Points</th><th>Hint used</th><th>First completed</th></tr></thead><tbody>'+TASKS.map(t=>`<tr><td>${t.t}</td><td style="color:${t.ok()?'var(--green)':'var(--muted)'}">${t.ok()?'Complete':'Not complete'}</td><td>${t.ok()?t.p:0} / ${t.p}</td><td>${tk.hints[t.id]?'Yes':''}</td><td>${tk.taskDone[t.id]?fmtStamp(tk.taskDone[t.id]):''}</td></tr>`).join('')+'</tbody>';
   document.getElementById('cfgs').innerHTML=DEVS.map(id=>`<details><summary><b>${esc(D(id).hostname)}</b> (${id})${D(id).saved?'':' \u2013 unsaved changes'}</summary><pre>${esc(runConfig(id))}</pre></details>`).join('');
 }
-const nameIn=document.getElementById('stuName');nameIn.value=S.name||'';nameIn.oninput=()=>{S.name=nameIn.value;persist();renderReport();};
-document.getElementById('printBtn').onclick=()=>{document.querySelectorAll('.cfgs details').forEach(d=>d.open=true);window.print();};
+/* Two name fields (tracker bar and report page) stay in sync */
+const nameIn=document.getElementById('stuName'),nameTop=document.getElementById('trName');
+nameIn.value=nameTop.value=S.name||'';
+[nameIn,nameTop].forEach(f=>f.oninput=()=>{S.name=f.value;(f===nameIn?nameTop:nameIn).value=f.value;if(S.name.trim()){nameIn.classList.remove('err');nameTop.classList.remove('err');}persist();renderReport();});
 
 /* ---------------- Navigation + theme ---------------- */
 function go(v){document.querySelectorAll('.step').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));window.scrollTo(0,0);if(v==='lab')setTimeout(()=>tin.focus(),50);if(v==='report')renderReport();}
@@ -1128,9 +1226,188 @@ document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.g
 const tb=document.getElementById('themeBtn');
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);}
 function setThemeLabel(){tb.textContent=isDark()?'Light mode':'Dark mode';}
-try{const t=localStorage.getItem(KEY+'-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}
-tb.onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem(KEY+'-theme',t);}catch(e){}setThemeLabel();};
+try{const t=localStorage.getItem('lan121-theme')||localStorage.getItem(KEY+'-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+tb.onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('lan121-theme',t);}catch(e){}setThemeLabel();};
 setThemeLabel();
+
+/* ================ Progress tracking, saving and submission ================ */
+const APP_ID='lan121-lab03-vlan',PASS=0.77;
+const fmtTime=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h}h ${m}m`:m?`${m}m ${String(s).padStart(2,'0')}s`:`${s}s`;};
+const fmtStamp=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const totalCmds=()=>DEVS.reduce((a,id)=>a+(S.trk.cmds[id]||0),0),totalErrs=()=>DEVS.reduce((a,id)=>a+(S.trk.errs[id]||0),0);
+/* Overall score: lab tasks are worth 80, output questions 20 */
+function scoreAll(){
+  const lab=TASKS.reduce((s,t)=>s+(t.ok()?t.p:0),0),done=TASKS.filter(t=>t.ok()).length;
+  const qa=QUIZ.filter((x,i)=>S.quiz[i]!==undefined).length,qc=QUIZ.filter((x,i)=>S.quiz[i]===x.a).length,qf=QUIZ.filter((x,i)=>S.trk.qFirst[i]===x.a).length;
+  const items=done+qa,total=TASKS.length+QUIZ.length;
+  return{lab,done,qa,qc,qf,items,total,overall:Math.round(lab*0.8+qc/QUIZ.length*20),progress:Math.round(items/total*100),complete:items===total};
+}
+function renderTracker(){
+  const s=scoreAll(),[cls,lbl]=s.complete?['sp-done','Complete']:s.items||totalCmds()?['sp-prog','In progress']:['sp-new','Not started'];
+  const $=id=>document.getElementById(id);
+  $('trState').className='spill '+cls;$('trState').textContent=lbl;
+  $('trPct').textContent=s.progress+'%';$('trBar').style.width=s.progress+'%';$('trBarWrap').setAttribute('aria-valuenow',s.progress);
+  $('stTasks').textContent=`${s.done}/${TASKS.length}`;$('stQuiz').textContent=`${s.qa}/${QUIZ.length}`;$('stScore').textContent=`${s.overall}/100`;
+  $('stCmds').textContent=totalCmds();$('stErr').textContent=totalErrs();$('stTime').textContent=fmtTime(S.trk.time);
+}
+function renderSaveStatus(){
+  const el=document.getElementById('saveStatus');if(!el)return;
+  el.innerHTML=storageOK?`<span class="sdot"></span>Saved automatically${S.savedAt?' at '+new Date(S.savedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}`:'This browser is blocking storage. Use Save backup file to keep your work.';
+}
+
+/* Running config with unconfigured interfaces left out, for the report */
+function condensedConfig(id){
+  const lines=runConfig(id).split('\n').slice(3),o=[];let block=[];
+  const flush=()=>{if(!(block.length===1&&/^interface /.test(block[0])))o.push(...block);block=[];};
+  lines.forEach(l=>{if(l==='!'){flush();if(o[o.length-1]!=='!')o.push('!');}else block.push(l);});flush();
+  return o.join('\n');
+}
+function reportCode(){
+  const s=scoreAll(),src=[APP_ID,S.name.trim().toLowerCase(),s.lab,s.qc,totalCmds(),totalErrs(),Math.round(S.trk.time),S.trk.startedAt,JSON.stringify(S.quiz),JSON.stringify(S.trk.taskDone),DEVS.map(runConfig).join('')].join('|');
+  let h=5381,h2=52711;for(let i=0;i<src.length;i++){h=((h<<5)+h+src.charCodeAt(i))>>>0;h2=((h2<<5)+h2+src.charCodeAt(src.length-1-i))>>>0;}
+  return(h.toString(36)+h2.toString(36)).toUpperCase().slice(0,10).replace(/(.{5})/,'$1-');
+}
+const RES=(a,ok)=>a===undefined?'Not answered':ok?'Correct':'Incorrect';
+function reportData(){
+  const s=scoreAll(),t=S.trk;
+  return{s,code:reportCode(),
+    breakdown:[['Lab tasks (80%)',`${s.done} / ${TASKS.length}`,`${s.lab} / 100 lab points`,`${Math.round(s.lab*0.8)} / 80`],
+               ['Output questions (20%)',`${s.qa} / ${QUIZ.length}`,`${s.qc} / ${QUIZ.length} correct (${s.qf} on first try)`,`${Math.round(s.qc/QUIZ.length*20)} / 20`]],
+    tasks:TASKS.map(x=>[`${x.id[0]}. ${x.t}`,x.ok()?'Complete':'Not complete',`${x.ok()?x.p:0} / ${x.p}`,t.hints[x.id]?'Yes':'',t.taskDone[x.id]?fmtStamp(t.taskDone[x.id]):'']),
+    devices:DEVS.map(id=>[id,D(id).hostname,String(t.cmds[id]||0),String(t.errs[id]||0),D(id).saved?'Yes':'No']),
+    quiz:QUIZ.map((x,i)=>[String(i+1),x.q,S.quiz[i]===undefined?'':x.o[S.quiz[i]],RES(S.quiz[i],S.quiz[i]===x.a),t.qFirst[i]===undefined?'':(t.qFirst[i]===x.a?'Correct':'Incorrect')]),
+    log:t.log.slice(-30).map(e=>[new Date(e.t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),e.m]),
+    configs:DEVS.map(id=>({id,name:D(id).hostname,saved:D(id).saved,text:condensedConfig(id)}))};
+}
+const NOTE='Overall score: lab task points count for 80% and output questions for 20%. Commands counts every line typed in a device console; rejected counts lines IOS refused (invalid, incomplete or rejected input). Hints and first-completion times are recorded the first time they happen. Running configurations leave out interfaces with no configuration. The report code links this report to the recorded work; your instructor may ask you to reopen the lab to confirm it.';
+function tableHTML(head,rows){return`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
+function buildReport(){
+  const d=reportData(),s=d.s,t=S.trk;
+  document.getElementById('printReport').innerHTML=`<p style="margin:0;font-weight:700;color:#1F4E79">LAN121 Network Essentials &middot; Moraine Valley Community College</p>
+    <h1>Lab 03: VLANs and Inter-VLAN Routing</h1>
+    <div class="meta"><span><b>Student:</b> ${esc(S.name.trim())||'____________________________'}</span><span><b>Report generated:</b> ${fmtStamp(Date.now())}</span>
+      <span><b>Started:</b> ${fmtStamp(t.startedAt)}</span><span><b>Report code:</b> ${d.code}</span>
+      <span><b>Time on task:</b> ${fmtTime(t.time)}</span><span><b>Status:</b> ${s.complete?'Complete':'Incomplete'} (${s.items} of ${s.total} items)</span>
+      <span><b>Commands entered:</b> ${totalCmds()} (${totalErrs()} rejected)</span><span><b>PC ping tests:</b> ${t.pings.ok} successful, ${t.pings.fail} failed</span>
+      <span><b>Hints used:</b> ${Object.keys(t.hints).length}</span><span><b>Resets:</b> ${t.resets.dev} device, ${t.resets.all} full lab</span></div>
+    <div class="scorebox">Overall score: ${s.overall} / 100</div>
+    <section><h2>Score breakdown</h2>${tableHTML(['Section','Completed','Result','Points'],d.breakdown)}</section>
+    <section><h2>Lab tasks</h2>${tableHTML(['Task','Status','Points','Hint','First completed'],d.tasks)}</section>
+    <section><h2>Device activity</h2>${tableHTML(['Device','Hostname','Commands','Rejected','Config saved'],d.devices)}</section>
+    <section><h2>Output questions</h2>${tableHTML(['#','Question','Final answer','Result','First try'],d.quiz)}</section>
+    <section><h2>Activity log (most recent)</h2>${d.log.length?tableHTML(['Time','Event'],d.log):'<p>No activity recorded yet.</p>'}</section>
+    <section class="cfg"><h2>Running configurations</h2>${d.configs.map(c=>`<p style="margin:6px 0 0"><b>${esc(c.name)}</b> (${c.id})${c.saved?'':', unsaved changes'}</p><pre>${esc(c.text)}</pre>`).join('')}</section>
+    <p class="rnote">${NOTE}</p>
+    <div class="sig"><div>Student signature: I completed this lab myself.</div><div>Date</div></div>`;
+}
+window.addEventListener('beforeprint',buildReport);
+function needName(){
+  if(S.name.trim())return false;
+  nameIn.classList.add('err');nameTop.classList.add('err');toast('Enter your name before downloading or printing.');
+  window.scrollTo(0,0);setTimeout(()=>nameTop.focus(),200);return true;
+}
+function printResults(){if(needName())return;persist();buildReport();window.print();}
+
+let jsPDFLoading=null;
+function loadJsPDF(){
+  if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve(window.jspdf.jsPDF);
+  if(!jsPDFLoading)jsPDFLoading=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    s.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):fail();s.onerror=()=>{jsPDFLoading=null;fail();};document.head.appendChild(s);});
+  return jsPDFLoading;
+}
+async function downloadPDF(){
+  if(needName())return;
+  persist();
+  let jsPDF;try{jsPDF=await loadJsPDF();}catch(e){toast('The PDF tool could not load. Opening print; choose "Save as PDF".');buildReport();window.print();return;}
+  const d=reportData(),s=d.s,t=S.trk,doc=new jsPDF({unit:'mm',format:'letter'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),L=16,R=W-16,TW=R-L;
+  let y=0;
+  const band=()=>{doc.setFillColor(31,78,121);doc.rect(0,0,W,24,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('LAN121 Network Essentials',L,11);
+    doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Lab 03: VLANs and Inter-VLAN Routing  |  Results',L,18);doc.setTextColor(0,0,0);y=32;};
+  const need=h=>{if(y+h>H-16){doc.addPage();band();}};
+  const row=(cells,widths,o={})=>{
+    doc.setFont('helvetica',o.bold?'bold':'normal');doc.setFontSize(9);
+    const lines=cells.map((c,i)=>doc.splitTextToSize(String(c),widths[i]-3)),h=Math.max(...lines.map(l=>l.length))*4.1+2.6;
+    need(h);doc.setFont('helvetica',o.bold?'bold':'normal');doc.setFontSize(9);let x=L;if(o.fill){doc.setFillColor(...o.fill);doc.rect(L,y,TW,h,'F');}
+    lines.forEach((l,i)=>{const c=o.color&&o.color(i,cells[i]);if(c)doc.setTextColor(...c);doc.text(l,x+1.5,y+4.4);doc.setTextColor(0,0,0);x+=widths[i];});
+    doc.setDrawColor(200,212,229);doc.line(L,y+h,R,y+h);y+=h;};
+  const head=tx=>{y+=6;need(16);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(tx,L,y);y+=3;};
+  const table=(hd,rows,w,color)=>{row(hd,w,{bold:true,fill:[230,238,247]});rows.forEach(r=>row(r,w,{color}));};
+  const ok=v=>v==='Correct'||v==='Complete'?[0,122,78]:v==='Incorrect'||v==='Not complete'?[194,48,58]:null;
+  band();
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Student:',L,y);doc.setFont('helvetica','normal');doc.text(S.name.trim(),L+18,y);
+  doc.setFont('helvetica','bold');doc.text('Report code:',W/2+8,y);doc.setFont('helvetica','normal');doc.text(d.code,W/2+34,y);y+=6;
+  doc.setFontSize(10);
+  [[`Generated: ${fmtStamp(Date.now())}`,`Started: ${fmtStamp(t.startedAt)}`],[`Time on task: ${fmtTime(t.time)}`,`Commands: ${totalCmds()} (${totalErrs()} rejected)`],
+   [`PC pings: ${t.pings.ok} ok, ${t.pings.fail} failed`,`Hints: ${Object.keys(t.hints).length}   Resets: ${t.resets.dev} device, ${t.resets.all} lab`]].forEach(([a,b])=>{doc.text(a,L,y);doc.text(b,W/2+8,y);y+=5;});
+  y+=3;
+  const good=s.complete&&s.overall/100>=PASS;
+  doc.setFillColor(...(good?[0,168,107]:[194,48,58]));doc.roundedRect(L,y,TW,18,2,2,'F');doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(`${s.overall} / 100 overall`,L+6,y+8);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);
+  doc.text(s.complete?(good?`All tasks and output questions complete. Lab points ${s.lab}/100, output questions ${s.qc}/${QUIZ.length}.`:'All parts complete, below 77%. Review the feedback and improve your answers.'):`Incomplete: ${s.items} of ${s.total} items finished (${s.done}/${TASKS.length} tasks, ${s.qa}/${QUIZ.length} output questions).`,L+6,y+14.5);
+  doc.setTextColor(0,0,0);y+=22;
+  head('Score breakdown');table(['Section','Completed','Result','Points'],d.breakdown,[TW*.28,TW*.17,TW*.38,TW*.17]);
+  head('Lab tasks');table(['Task','Status','Points','Hint','First completed'],d.tasks,[TW*.42,TW*.17,TW*.1,TW*.08,TW*.23],(i,v)=>i===1?ok(v):null);
+  head('Device activity');table(['Device','Hostname','Commands','Rejected','Config saved'],d.devices,[TW*.15,TW*.25,TW*.2,TW*.2,TW*.2],(i,v)=>i===4?(v==='Yes'?[0,122,78]:[194,48,58]):null);
+  head('Output questions');table(['#','Question','Final answer','Result','First try'],d.quiz,[TW*.05,TW*.42,TW*.29,TW*.12,TW*.12],(i,v)=>i>=3?ok(v):null);
+  head('Activity log (most recent)');if(d.log.length)table(['Time','Event'],d.log,[TW*.2,TW*.8]);else{doc.setFont('helvetica','normal');doc.setFontSize(10);y+=4;doc.text('No activity recorded yet.',L,y);}
+  head('Running configurations');
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(74,93,120);y+=3;doc.text('Interfaces with no configuration are left out.',L,y);doc.setTextColor(0,0,0);
+  d.configs.forEach(c=>{
+    const blockH=Math.ceil(c.text.split('\n').length/2)*3.2+12;
+    y+=6;need(blockH<H-16-34?blockH:12);   /* start a device on a fresh page when its whole config fits on one */doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(`${c.name} (${c.id})${c.saved?'':'  -  unsaved changes'}`,L,y);y+=2;
+    doc.setFont('courier','normal');doc.setFontSize(7.5);
+    const cl=c.text.split('\n'),half=Math.ceil(cl.length/2),colW=TW/2;   /* two columns to keep it compact */
+    let i=0;while(i<half){const take=Math.min(half-i,Math.floor((H-16-y-3)/3.2));if(take<=0){doc.addPage();band();doc.setFont('courier','normal');doc.setFontSize(7.5);continue;}
+      for(let k=0;k<take;k++){const yy=y+3.2*(k+1);doc.text(cl[i+k]||'',L,yy);if(cl[half+i+k]!==undefined)doc.text(cl[half+i+k],L+colW,yy);}
+      y+=3.2*take+1;i+=take;if(i<half){doc.addPage();band();doc.setFont('courier','normal');doc.setFontSize(7.5);}}
+  });
+  y+=8;need(36);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(74,93,120);
+  const nl=doc.splitTextToSize(NOTE,TW);doc.text(nl,L,y);doc.setTextColor(0,0,0);y+=nl.length*3.8+14;
+  doc.line(L,y,L+110,y);doc.line(L+124,y,R,y);doc.setFontSize(9);doc.text('Student signature: I completed this lab myself.',L,y+4.5);doc.text('Date',L+124,y+4.5);
+  const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,120,120);doc.text(`Page ${i} of ${pages}`,R,H-8,{align:'right'});doc.text(`${S.name.trim()}  |  ${d.code}`,L,H-8);}
+  const safe=S.name.trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'Student';
+  doc.save(`LAN121_Lab03_VLAN_${safe}_Results.pdf`);
+  logEv(`Results PDF downloaded (${s.overall}/100)`);persist();
+  toast('Results PDF downloaded. Submit this file to your instructor.');
+}
+
+/* Save, backup file, restore */
+function manualSave(){persist();toast(storageOK?'Progress saved in this browser.':'Storage is blocked. Use Save backup file.');}
+function exportBackup(){
+  persist();
+  const blob=new Blob([JSON.stringify({app:APP_ID,version:1,exported:new Date().toISOString(),data:S})],{type:'application/json'});
+  const a=document.createElement('a'),safe=S.name.trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'Student';
+  a.href=URL.createObjectURL(blob);a.download=`LAN121_Lab03_VLAN_${safe}_progress.json`;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+  toast('Backup file saved. Load it on any computer to continue.');
+}
+function importBackup(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{const o=JSON.parse(rd.result);if(!o||o.app!==APP_ID||!o.data||!o.data.D||!o.data.D.R1)throw 0;
+      S=Object.assign(freshState(),o.data);normTrk();
+      DEVS.forEach(id=>{SESS[id]={mode:'user',ctx:null,hist:[],hi:0,buf:[]};boot(id);});
+      nameIn.value=nameTop.value=S.name||'';lastScore=-1;logEv('Progress loaded from backup file');
+      renderQuiz();renderTerm();refresh();toast('Progress loaded from your backup file.');
+    }catch(e){toast('That file is not a backup from this lab.');}
+  };
+  rd.readAsText(file);
+}
+document.getElementById('dlBtn').onclick=document.getElementById('dlBtn2').onclick=downloadPDF;
+document.getElementById('printBtn').onclick=document.getElementById('printBtn2').onclick=printResults;
+document.getElementById('saveBtn').onclick=document.getElementById('saveBtn2').onclick=manualSave;
+document.getElementById('exportBtn').onclick=exportBackup;
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=e=>{const f=e.target.files[0];if(f)importBackup(f);e.target.value='';};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();manualSave();}});
+
+/* Time on task: counts only while the page is visible and the student was active in the last 2 minutes */
+let lastActive=Date.now(),tick=0;
+['pointerdown','keydown','pointermove','scroll','input'].forEach(ev=>document.addEventListener(ev,()=>{lastActive=Date.now();},{passive:true}));
+setInterval(()=>{if(document.visibilityState!=='visible'||Date.now()-lastActive>120000)return;S.trk.time+=5;document.getElementById('stTime').textContent=fmtTime(S.trk.time);if(++tick%6===0)persist();},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persist();});
+window.addEventListener('pagehide',persist);
 
 /* ---------------- Init ---------------- */
 buildTasks();buildTopo();DEVS.forEach(boot);renderQuiz();renderTabs();renderTerm();refresh();
