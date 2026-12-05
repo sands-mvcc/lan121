@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LAN121 Network Troubleshooting Lab</title>
-<script>try{var _s=JSON.parse(localStorage.getItem('lan121-troubleshoot-lab-v1')||'{}');if(_s.theme)document.documentElement.setAttribute('data-theme',_s.theme);}catch(e){}</script>
+<script>try{var _t=localStorage.getItem('lan121-theme'),_s=JSON.parse(localStorage.getItem('lan121-troubleshoot-lab-v1')||'{}');if(_t||_s.theme)document.documentElement.setAttribute('data-theme',_t||_s.theme);}catch(e){}</script>
 <style>
 :root{
   --bg:#eaf0f7;--surface:#ffffff;--surface2:#f4f7fb;--ink:#13213b;--muted:#53637d;--line:#cbd6e5;
@@ -290,11 +290,47 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   .ring span{display:none}
   .brand small{display:none}
 }
+/* Progress tracker and submission bar */
+.tracker{padding:0;margin:0 0 22px}
+.tr-main{display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(5,minmax(0,1fr));gap:14px;align-items:center;padding:14px 18px}
+.tr-prog small,.stat small{display:block;color:var(--muted);font-size:.8rem}
+.tr-prog b{font:700 1.7rem var(--f-head);line-height:1.1}
+.tr-bar{position:relative;height:10px;border-radius:6px;background:var(--surface2);border:1px solid var(--line);margin:5px 0 3px}
+.tr-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--navy),var(--green));width:0;transition:width .3s}
+.stat{border-left:3px solid var(--line);padding-left:10px}
+.stat b{font:600 1.2rem var(--f-head);display:block}
+.spill{display:inline-block;font-size:.74rem;font-weight:700;padding:1px 8px;border-radius:999px;margin-left:4px}
+.sp-new{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.sp-prog{background:var(--amber-soft);color:var(--amber)}
+.sp-done{background:var(--green-soft);color:var(--green)}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;border-top:1px solid var(--line);background:var(--surface2);border-radius:0 0 12px 12px}
+.tr-actions label{font-size:.88rem;font-weight:700}
+.tr-actions input[type=text]{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:6px 10px;font-size:.92rem;flex:0 1 240px;min-width:170px}
+input.err{border-color:var(--red)!important;background:var(--red-soft)!important}
+.save-status{font-size:.82rem;color:var(--muted);margin-left:auto}
+.save-status .sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+@media (max-width:1100px){.tr-main{grid-template-columns:repeat(3,minmax(0,1fr))}.tr-prog{grid-column:1/-1}}
+@media (max-width:560px){.tr-main{grid-template-columns:1fr 1fr}.save-status{margin-left:0}}
+
+/* Printable report */
+#printArea{display:none;color:#000;font-family:var(--f-body)}
+#printArea h1{font-size:19pt;margin:0 0 2px}
+#printArea h2{font-size:12.5pt;margin:14px 0 4px;border-bottom:2px solid #1F4E79;padding-bottom:2px}
+#printArea .meta{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;font-size:10pt;margin:8px 0}
+#printArea table{width:100%;border-collapse:collapse;font-size:9pt;margin-top:4px}
+#printArea th,#printArea td{border:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top;color:#000;background:#fff;font-family:var(--f-body)}
+#printArea th{background:#E6EEF7}
+#printArea .scorebox{display:inline-block;border:2px solid #000;padding:6px 14px;font-size:13pt;font-weight:700;margin:6px 0}
+#printArea .sig{margin-top:26px;display:grid;grid-template-columns:2fr 1fr;gap:30px;font-size:10pt}
+#printArea .sig div{border-top:1px solid #000;padding-top:3px}
+#printArea .rnote{font-size:8.5pt;color:#333;margin-top:10px;max-width:none}
+#printArea section{break-inside:avoid}
 @media print{
-  .topbar,.hero,.tabs,footer,.toast,.section:not(#summary),.noprint{display:none!important}
-  #summary{display:block!important}
+  @page{margin:14mm}
   body{background:#fff;color:#000}
-  .panel{border:1px solid #999}
+  body > *:not(main),main .wrap > *:not(#printArea){display:none!important}
+  main{padding:0}
+  #printArea{display:block}
 }
 </style>
 </head>
@@ -376,6 +412,32 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 </nav>
 <main>
 <div class="wrap">
+<section class="panel tracker" aria-label="Your progress and submission">
+  <div class="tr-main">
+    <div class="tr-prog">
+      <small>Overall progress <span class="spill sp-new" id="trState">Not started</span></small>
+      <b id="trPct">0%</b>
+      <div class="tr-bar" role="progressbar" aria-label="Lab items completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="trBarWrap"><i id="trBar"></i></div>
+      <small>Readiness check, five activities, and every ticket inside them.</small>
+    </div>
+    <div class="stat"><b id="stAct">0/6</b><small>Activities complete</small></div>
+    <div class="stat"><b id="stTix">0/12</b><small>Tickets and parts solved</small></div>
+    <div class="stat"><b id="stFail">0</b><small>Failed checks, <span id="stHint">0</span> hints</small></div>
+    <div class="stat"><b id="stScore">0/100</b><small>Overall score</small></div>
+    <div class="stat"><b id="stTime">0s</b><small>Time on task</small></div>
+  </div>
+  <div class="tr-actions">
+    <label for="trName">Student name</label>
+    <input type="text" id="trName" autocomplete="name" placeholder="First and last name">
+    <button class="btn sm" id="dlBtn" type="button">Download results (PDF)</button>
+    <button class="btn ghost sm" id="saveBtn" type="button">Save progress</button>
+    <button class="btn ghost sm" id="printBtn2" type="button">Print results</button>
+    <button class="btn ghost sm" id="exportBtn" type="button" title="Download a file you can load on another computer">Save backup file</button>
+    <button class="btn ghost sm" id="importBtn" type="button">Load backup file</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <span class="save-status" id="saveStatus" aria-live="polite"></span>
+  </div>
+</section>
 
 <!-- STUDY -->
 <section class="section" id="study" role="tabpanel">
@@ -583,7 +645,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 
 <!-- SUMMARY -->
 <section class="section" id="summary" role="tabpanel">
-  <div class="sec-head"><div><div class="domain">Activity progress summary</div><h2>Your troubleshooting record</h2></div><div class="actions noprint" style="margin:0"><button class="btn" type="button" id="printBtn">Print or save as PDF</button><button class="btn ghost" type="button" id="resetBtn">Reset all progress</button></div></div>
+  <div class="sec-head"><div><div class="domain">Activity progress summary</div><h2>Your troubleshooting record</h2></div><div class="actions noprint" style="margin:0"><button class="btn" type="button" id="dlBtn2">Download results (PDF)</button><button class="btn ghost" type="button" id="saveBtn2">Save progress</button><button class="btn ghost" type="button" id="printBtn">Print results</button><button class="btn ghost" type="button" id="resetBtn">Reset all progress</button></div></div>
   <div class="panel">
     <div class="sumhead">
       <div><div class="big" id="sumScore">0%</div><div class="muted">Average score of completed work</div></div>
@@ -593,8 +655,9 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   </div>
   <div class="panel tscroll"><table id="sumTbl"></table></div>
   <div class="panel"><h3>Skills demonstrated</h3><div id="sumSkills" class="muted">Complete an activity to see the skills you've shown.</div></div>
-  <p class="muted" style="font-size:.85rem">Scoring: each activity starts at 100. A failed verification costs 10 points and a hint costs 5, with a floor of 40. The study step scores the readiness check. Progress is saved in this browser only.</p>
+  <p class="muted" style="font-size:.85rem">Scoring: each activity starts at 100. A failed verification costs 10 points and a hint costs 5, with a floor of 40. The study step scores the readiness check. Your overall score averages all six, with unfinished activities counting as 0. Download the PDF and submit it to your instructor.</p>
 </section>
+<div id="printArea"></div>
 
 </div>
 </main>
@@ -608,10 +671,19 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
-const blank=()=>({theme:null,done:{},scores:{},fails:{},hints:{},start:{},end:{},sub:{},name:'',quiz:null});
+const freshTrk=()=>({startedAt:Date.now(),time:0,cmds:{},subAt:{},qFirst:null,qSubmits:0,resets:0,log:[]});
+const blank=()=>({theme:null,done:{},scores:{},fails:{},hints:{},start:{},end:{},sub:{},name:'',quiz:null,trk:freshTrk(),savedAt:null});
 let S=Object.assign(blank(),load()||{});
 ['done','scores','fails','hints','start','end','sub'].forEach(k=>{if(!S[k])S[k]={}});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function normTrk(){S.trk=Object.assign(freshTrk(),S.trk||{});S.trk.cmds=S.trk.cmds||{};S.trk.subAt=S.trk.subAt||{};S.trk.log=S.trk.log||[]}
+normTrk();
+let storageOK=true,ready=false;
+function logEv(m){S.trk.log.push({t:Date.now(),m});if(S.trk.log.length>150)S.trk.log.shift()}
+function save(){
+  /* record when each ticket or part was first solved */
+  Object.keys(S.sub).forEach(k=>{if(S.sub[k]&&!S.trk.subAt[k])S.trk.subAt[k]=Date.now()});
+  S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false}
+  if(ready){renderTracker();renderSaveStatus()}}
 const ACTS=[
  {id:'study',name:'Study guide and readiness check',skills:'Applied the seven-step troubleshooting method and OSI-based approaches; defined core terms across all five domains.'},
  {id:'a1',name:'1. Configuration and logic errors',skills:'Read ipconfig, show vlan brief, and show interfaces trunk output; corrected subnet mask, default gateway, access VLAN, and native VLAN mismatch.'},
@@ -624,7 +696,7 @@ const ACTS=[
 /* ---------- theme ---------- */
 function curTheme(){const t=document.documentElement.getAttribute('data-theme');if(t)return t;return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
 function paintThemeBtn(){$('#themeBtn').textContent=curTheme()==='dark'?'Light mode':'Dark mode'}
-$('#themeBtn').addEventListener('click',()=>{const n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);S.theme=n;save();paintThemeBtn()});
+$('#themeBtn').addEventListener('click',()=>{const n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);S.theme=n;try{localStorage.setItem('lan121-theme',n)}catch(e){}save();paintThemeBtn()});
 paintThemeBtn();
 
 /* ---------- toast ---------- */
@@ -645,14 +717,16 @@ $$('[data-goto]').forEach(b=>b.addEventListener('click',()=>{openTab(b.dataset.g
 $$('.zone').forEach(z=>{const go=()=>{openTab(z.dataset.act);$('.tabs').scrollIntoView({behavior:RM?'auto':'smooth'})};z.addEventListener('click',go);z.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
 
 /* ---------- scoring ---------- */
-function fail(id){S.fails[id]=(S.fails[id]||0)+1;save()}
+const actName=id=>(ACTS.find(a=>a.id===id)||{name:id}).name;
+function fail(id,why){S.fails[id]=(S.fails[id]||0)+1;logEv(`${actName(id)}: check failed (${S.fails[id]} so far)${why?'. '+why:''}`);save()}
 function complete(id,score){
   if(S.done[id])return;
   S.done[id]=true;S.end[id]=Date.now();
   S.scores[id]=score!=null?score:Math.max(40,100-10*(S.fails[id]||0)-5*(S.hints[id]||0));
+  logEv(`${actName(id)}: complete, score ${S.scores[id]}%`);
   save();refresh();toast(id==='study'?'Readiness check recorded':'Link restored. Activity complete');
 }
-$$('[data-hint]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.hint;const h=$('#hint-'+id);const was=h.classList.contains('show');h.classList.toggle('show');if(!was&&!S.hints[id]&&!S.done[id]){S.hints[id]=1;save()}}));
+$$('[data-hint]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.hint;const h=$('#hint-'+id);const was=h.classList.contains('show');h.classList.toggle('show');if(!was&&!S.hints[id]&&!S.done[id]){S.hints[id]=1;logEv(`${actName(id)}: hint opened (5-point penalty)`);save()}}));
 
 function refresh(){
   let n=0;
@@ -755,6 +829,7 @@ $('#quizSubmit').addEventListener('click',()=>{
   const pct=Math.round(100*c/QUIZ.length);
   $('#quizScore').textContent='Score: '+c+' of '+QUIZ.length+' ('+pct+'%)';
   S.quiz=QUIZ.map((q,i)=>+document.querySelector('input[name="q'+i+'"]:checked').value);
+  S.trk.qSubmits++;if(S.trk.qFirst==null)S.trk.qFirst=pct;logEv(`Readiness check submitted: ${c} of ${QUIZ.length} (${pct}%)`);
   if(!S.done.study){complete('study',pct)}else{S.scores.study=Math.max(S.scores.study,pct);save();refresh()}
 });
 if(S.quiz){S.quiz.forEach((v,i)=>{const r=document.querySelector('input[name="q'+i+'"][value="'+v+'"]');if(r)r.checked=true});gradeQuiz(true);$('#quizScore').textContent='Recorded score: '+S.scores.study+'%'}
@@ -828,7 +903,9 @@ Gi1/0/1     1-4094`,
 };
 function cmdButtons(host,map,out,store){
   host.innerHTML=Object.keys(map).map(k=>'<button class="cmd" type="button">'+esc(k)+'</button>').join('');
-  host.querySelectorAll('.cmd').forEach(b=>b.addEventListener('click',()=>{out.textContent=map[b.textContent];b.classList.add('used');out.scrollTop=0}));
+  host.querySelectorAll('.cmd').forEach(b=>b.addEventListener('click',()=>{out.textContent=map[b.textContent];b.classList.add('used');out.scrollTop=0;
+    /* track which evidence each activity's student actually looked at */
+    const sec=(host.closest('.section')||{}).id||'?',L=S.trk.cmds[sec]||(S.trk.cmds[sec]=[]);if(!L.includes(b.textContent)){L.push(b.textContent);save()}}));
 }
 cmdButtons($('[data-cmds="a1"]'),A1CMD,$('#a1term'));
 function a1prev(){
@@ -860,6 +937,7 @@ $('#a1verify').addEventListener('click',()=>{
   else{ok=false;r.push(['fail','Native VLAN still differs: SW2 uses '+n2+', core uses '+nc+'. Both ends of an 802.1Q trunk must agree.'])}
   if(ok&&n2!=='99'){ok=false;r.push(['fail','Set both trunk ends to the documented native VLAN, 99, to finish the ticket.'])}
   results($('#a1res'),r);
+  const nf=r.filter(x=>x[0]==='fail').length;logEv(`1. Configuration: verify attempt, ${ok?'all checks passed':nf+' item'+(nf>1?'s':'')+' still wrong'}`);
   if(ok){$('#a1term').innerHTML='<span class="info">C:\\&gt; ping 10.10.20.50</span>\n\nReply from 10.10.20.50: bytes=32 time=1ms TTL=127\nReply from 10.10.20.50: bytes=32 time&lt;1ms TTL=127\nReply from 10.10.20.50: bytes=32 time&lt;1ms TTL=127\nReply from 10.10.20.50: bytes=32 time&lt;1ms TTL=127\n\n<span class="ok">Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)</span>\n\n<span class="info">Document it: desk move put Gi0/7 in VLAN 30; static IP had wrong mask and gateway;\ncontractor left core trunk native VLAN at 1.</span>';complete('a1')}
   else if(!S.done.a1)fail('a1');
 });
@@ -899,7 +977,8 @@ const norm=s=>s.replace(/\s+/g,'');
 $('#a2upA').addEventListener('click',async()=>{
   const btn=$('#a2upA');btn.disabled=true;$('#tubeA').classList.remove('up');
   const L=[['info','[Branch-FW] crypto ikev2: initiating to peer '+v('brpeer')+' (UDP 500)']];
-  const done=async ok=>{await playLog($('#a2logA'),L);btn.disabled=false;if(ok){$('#tubeA').classList.add('up');S.sub.a2A=true;save();checkA2()}else if(!S.done.a2)fail('a2')};
+  const done=async ok=>{const last=(L.filter(x=>x[0]==='err'||x[0]==='ok').pop()||['',''])[1];logEv(`2. VPN Part A: ${ok?'tunnel up':'tunnel failed: '+last.trim()}`);
+    await playLog($('#a2logA'),L);btn.disabled=false;if(ok){$('#tubeA').classList.add('up');S.sub.a2A=true;save();checkA2()}else if(!S.done.a2)fail('a2')};
   if(v('brpeer')!=='203.0.113.10'){L.push(['','  IKE_SA_INIT  ->  '+v('brpeer')+':500'],['info','  retransmit 1 of 5 ... retransmit 5 of 5'],['err','FAIL: no response from '+v('brpeer')+'. Branch-FW is pointed at the wrong peer.'],['hi','Next step: compare the peer address to HQ-FW\'s outside interface.']);return done(false)}
   if(ACL[0].a!=='permit'){L.push(['','  IKE_SA_INIT  ->  203.0.113.10:500'],['info','  retransmit 1 of 5 ... retransmit 5 of 5'],['err','FAIL: no response. HQ-FW ACL OUTSIDE-IN seq 10 deny udp eq 500 (hits +5)'],['hi','IKE can\'t start without UDP 500.']);return done(false)}
   L.push(['','  IKE_SA_INIT  ->  203.0.113.10:500']);
@@ -949,7 +1028,8 @@ const host32=(s,ip)=>{s=norm(s);return s===ip||s===ip+'/32'};
 $('#a2upB').addEventListener('click',async()=>{
   const btn=$('#a2upB');btn.disabled=true;$('#tubeB').classList.remove('up');
   const L=[['info','[DB-01] ipsec: initiating to '+(v('dbpeer')||'(no peer)')]];
-  const done=async ok=>{await playLog($('#a2logB'),L);btn.disabled=false;if(ok){$('#tubeB').classList.add('up');S.sub.a2B=true;save();checkA2()}else if(!S.done.a2)fail('a2')};
+  const done=async ok=>{const last=(L.filter(x=>x[0]==='err'||x[0]==='ok').pop()||['',''])[1];logEv(`2. VPN Part B: ${ok?'link up':'link failed: '+last.trim()}`);
+    await playLog($('#a2logB'),L);btn.disabled=false;if(ok){$('#tubeB').classList.add('up');S.sub.a2B=true;save();checkA2()}else if(!S.done.a2)fail('a2')};
   if(v('dbpeer')!=='198.51.100.80'||v('drpeer')!=='203.0.113.50'){L.push(['err','FAIL: each host\'s peer must be the other host\'s address. DB-01 peers with 198.51.100.80; DR-BK peers with 203.0.113.50.']);return done(false)}
   L.push(['ok','  peers reachable, IKE_SA_INIT complete (no NAT detected)']);
   if(v('dbpsk')!==v('drpsk')||!v('dbpsk')){L.push(['err','  <-  AUTHENTICATION_FAILED'],['err','FAIL: pre-shared keys are blank or differ.']);return done(false)}
@@ -1087,6 +1167,7 @@ function drawA3(){
     r.push(okc?['pass','Root cause confirmed.']:['fail','That cause doesn\'t fit the evidence. Run every command and look for what the affected ports have in common.']);
     r.push(okf?['pass','Right action. '+t.why]:['fail','That action won\'t fix the root cause, or it creates a new problem.']);
     results($('#a3res'),r);
+    logEv(`3. Hardware, ${t.title}: ${okc&&okf?'solved':'cause '+(okc?'right':'wrong')+', action '+(okf?'right':'wrong')}`);
     if(okc&&okf){S.sub['a3'+t.id]=true;save();drawPanel();drawA3();if(A3.every(x=>S.sub['a3'+x.id]))complete('a3');else toast('Ticket resolved. Pick the next one.')}
     else if(!S.done.a3)fail('a3');
   });
@@ -1138,12 +1219,13 @@ function drawA4(){
     const msg={tone:'A toner and probe traces which cable is which. It can\'t measure length, loss, or signal quality.',cert:'A copper certifier tests twisted pair. It can\'t read light levels or radio signals.',opt:'An optical meter measures light in fiber. It has nothing to test on this medium.',rf:'A spectrum analyzer reads radio energy. This fault is on a cable.'}[picked];
     $('#a4inst').innerHTML='<ul class="results"><li class="fail">'+msg+' Try another instrument.</li></ul>';
   }
-  $$('.tool').forEach(b=>b.addEventListener('click',()=>{if(S.sub['a4'+t.id])return;const id=b.dataset.tool;if(id!==t.tool&&a4tool[t.id]!==id&&!S.done.a4)fail('a4');a4tool[t.id]=id;drawA4()}));
+  $$('.tool').forEach(b=>b.addEventListener('click',()=>{if(S.sub['a4'+t.id])return;const id=b.dataset.tool;if(id!==t.tool&&a4tool[t.id]!==id&&!S.done.a4)fail('a4',`wrong instrument (${TOOLS.find(x=>x.id===id).name}) for ${t.title}`);a4tool[t.id]=id;drawA4()}));
   const sb=$('#a4sub');if(sb)sb.addEventListener('click',()=>{
     const n=parseFloat(($('#a4n').value||'').replace(/[^\d.\-]/g,''));const f=document.querySelector('input[name="a4f"]:checked');
     if(isNaN(n)||!f){results($('#a4res'),[['warn','Enter the calculation and choose a corrective action.']]);return}
     const okn=Math.abs(Math.abs(n)-t.ans)<=t.tol,okf=+f.value===t.f;
     results($('#a4res'),[okn?['pass','Calculation correct: '+t.ans+'.']:['fail','Check the math. Use the values on the instrument display.'],okf?['pass','Right fix. '+t.why]:['fail','That action doesn\'t address what the instrument shows.']]);
+    logEv(`4. Layer 1, ${t.title}: ${okn&&okf?'solved':'calculation '+(okn?'right':'wrong')+', fix '+(okf?'right':'wrong')}`);
     if(okn&&okf){S.sub['a4'+t.id]=true;save();drawA4();if(A4.every(x=>S.sub['a4'+x.id]))complete('a4');else toast('Link retested. Pick the next ticket.')}
     else if(!S.done.a4)fail('a4');
   });
@@ -1181,6 +1263,7 @@ $('#a5math').addEventListener('click',()=>{
   r.push(a===510?['pass','A /23 has 512 addresses; minus network and broadcast leaves 510 usable, double the current scope.']:['fail','Not quite. A /23 has 2^9 addresses. Subtract the network and broadcast addresses.']);
   r.push(Math.abs(bb-61)<=0.5?['pass','61 of 100 Mb/s: the backup alone consumes 61% of the circuit during business hours.']:['fail','Divide the backup flow (Mb/s) by the circuit size and multiply by 100.']);
   results($('#a5mathRes'),r);
+  logEv(`5. Capacity math: ${a===510&&Math.abs(bb-61)<=0.5?'correct':'answered '+(isNaN(a)?'blank':a)+' hosts and '+(isNaN(bb)?'blank':bb)+'%'}`);
   if(a===510&&Math.abs(bb-61)<=0.5){S.sub.a5math=true;save()}else if(!S.done.a5)fail('a5');
 });
 const FIX=[
@@ -1214,6 +1297,8 @@ $('#a5apply').addEventListener('click',()=>{
   const ok=['wan','voip','dhcp','dns'].every(has)&&chosen.every(i=>FIX[i][1]);
   if(ok&&!S.sub.a5math)r.push(['warn','Plan is correct. Finish the capacity math in step 1 to close the ticket.']);
   results($('#a5res'),r);
+  S.trk.a5plan=chosen.map(i=>FIX[i][0]);if(ok)S.sub.a5plan=true;
+  logEv(`5. Capacity plan applied: ${chosen.length} action${chosen.length>1?'s':''}, ${ok?'correct plan':r.filter(x=>x[0]==='fail').length+' problem'+(r.filter(x=>x[0]==='fail').length>1?'s':'')}`);save();
   if(ok&&S.sub.a5math)complete('a5');else if(!ok&&!S.done.a5)fail('a5');
 });
 $('#a5math').addEventListener('click',()=>{if(S.sub.a5math&&!S.done.a5){const chosen=$$('#fixlist input:checked').map(x=>+x.value);if(chosen.length===4&&chosen.every(i=>FIX[i][1]))complete('a5')}});
@@ -1236,12 +1321,146 @@ function renderSummary(){
   $('#sumSkills').innerHTML=sk.length?'<ul style="margin:0;padding-left:20px;color:var(--ink)">'+sk.map(a=>'<li style="margin-bottom:6px"><b>'+a.name+'.</b> '+a.skills+'</li>').join('')+'</ul>':'Complete an activity to see the skills you\'ve shown.';
 }
 $('#stuName').value=S.name||'';
-$('#stuName').addEventListener('input',e=>{S.name=e.target.value;save()});
-$('#printBtn').addEventListener('click',()=>{renderSummary();window.print()});
-$('#resetBtn').addEventListener('click',()=>{if(!confirm('Reset all progress, scores, and answers? This can\'t be undone.'))return;const th=S.theme;S=blank();S.theme=th;save();location.reload()});
+$('#stuName').addEventListener('input',e=>{S.name=e.target.value;$('#trName').value=e.target.value;if(e.target.value.trim()){e.target.classList.remove('err');$('#trName').classList.remove('err')}save()});
+$('#printBtn').addEventListener('click',()=>printResults());
+/* Two-click reset instead of a browser dialog; keeps the name and the tracking record */
+let resetArm=false;
+$('#resetBtn').addEventListener('click',e=>{const b=e.currentTarget;
+  if(!resetArm){resetArm=true;b.textContent='Click again to erase all progress';setTimeout(()=>{resetArm=false;b.textContent='Reset all progress'},4000);return}
+  const th=S.theme,nm=S.name,trk=S.trk;S=blank();S.theme=th;S.name=nm;S.trk=trk;trk.resets++;trk.subAt={};trk.cmds={};trk.qFirst=null;logEv('All progress reset (scores, tickets and answers cleared)');save();location.reload()});
+
+/* ================= PROGRESS TRACKING, SAVING AND SUBMISSION ================= */
+const APP_ID='lan121-lab08-troubleshoot',PASS=0.77;
+const ITEMS=[['study','Readiness check',()=>!!S.done.study],['a1','Activity 1 fix verified',()=>!!S.done.a1],['a2A','Activity 2 Part A: site-to-site tunnel',()=>!!S.sub.a2A],['a2B','Activity 2 Part B: host-to-host link',()=>!!S.sub.a2B],
+  ...['t1','t2','t3'].map((t,i)=>['a3'+t,'Activity 3 ticket: '+A3[i].title,()=>!!S.sub['a3'+t]]),...['t1','t2','t3'].map((t,i)=>['a4'+t,'Activity 4 ticket: '+A4[i].title,()=>!!S.sub['a4'+t]]),
+  ['a5math','Activity 5 capacity math',()=>!!S.sub.a5math],['a5','Activity 5 remediation plan',()=>!!S.done.a5]];
+const fmtTime=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h?`${h}h ${m}m`:m?`${m}m ${String(x).padStart(2,'0')}s`:`${x}s`};
+const fmtStamp=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const sumV=o=>Object.values(o).reduce((a,b)=>a+(+b||0),0);
+/* Overall: the six activity scores averaged, unfinished counting 0 (the summary tab also shows the average of completed work) */
+function scoreAll(){
+  const done=ACTS.filter(a=>S.done[a.id]),overall=Math.round(ACTS.reduce((a,x)=>a+(S.done[x.id]?S.scores[x.id]:0),0)/ACTS.length);
+  const avgDone=done.length?Math.round(done.reduce((a,x)=>a+S.scores[x.id],0)/done.length):0,items=ITEMS.filter(x=>x[2]()).length;
+  return{done:done.length,overall,avgDone,items,total:ITEMS.length,progress:Math.round(items/ITEMS.length*100),complete:done.length===ACTS.length,fails:sumV(S.fails),hints:sumV(S.hints)}}
+function renderTracker(){
+  const s=scoreAll(),[cls,lbl]=s.complete?['sp-done','Complete']:(s.items||Object.keys(S.start).length>1)?['sp-prog','In progress']:['sp-new','Not started'];
+  $('#trState').className='spill '+cls;$('#trState').textContent=lbl;
+  $('#trPct').textContent=s.progress+'%';$('#trBar').style.width=s.progress+'%';$('#trBarWrap').setAttribute('aria-valuenow',s.progress);
+  $('#stAct').textContent=`${s.done}/6`;$('#stTix').textContent=`${s.items}/${s.total}`;$('#stFail').textContent=s.fails;$('#stHint').textContent=s.hints;
+  $('#stScore').textContent=`${s.overall}/100`;$('#stTime').textContent=fmtTime(S.trk.time)}
+function renderSaveStatus(){$('#saveStatus').innerHTML=storageOK?`<span class="sdot"></span>Saved automatically${S.savedAt?' at '+new Date(S.savedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}`:'This browser is blocking storage. Use Save backup file to keep your work.'}
+
+/* ---------- Report data (print and PDF share it) ---------- */
+function reportCode(){const s=scoreAll(),src=[APP_ID,(S.name||'').trim().toLowerCase(),s.overall,s.fails,s.hints,Math.round(S.trk.time),S.trk.startedAt,JSON.stringify(S.scores),JSON.stringify(S.sub),JSON.stringify(S.quiz)].join('|');
+  let h=5381,h2=52711;for(let i=0;i<src.length;i++){h=((h<<5)+h+src.charCodeAt(i))>>>0;h2=((h2<<5)+h2+src.charCodeAt(src.length-1-i))>>>0}
+  return(h.toString(36)+h2.toString(36)).toUpperCase().slice(0,10).replace(/(.{5})/,'$1-')}
+const strip=h=>String(h).replace(/<[^>]+>/g,'');
+function reportData(){const s=scoreAll();
+  return{s,code:reportCode(),
+    acts:ACTS.map(a=>{const d=!!S.done[a.id],dur=d&&S.start[a.id]?S.end[a.id]-S.start[a.id]:0;
+      return[a.name,d?'Complete':S.start[a.id]?'In progress':'Not started',d?S.scores[a.id]+'%':'',a.id==='study'?'':String(S.fails[a.id]||0),a.id==='study'?'':(S.hints[a.id]?'Yes':'No'),a.id==='study'||a.id==='a2'||a.id==='a4'||a.id==='a5'?'':String((S.trk.cmds[a.id]||[]).length),d?fmtStamp(S.end[a.id]):'',dur?fmtDur(dur):'']}),
+    items:ITEMS.map(([k,n,f])=>[n,f()?'Solved':'Open',S.trk.subAt[k]?fmtStamp(S.trk.subAt[k]):k==='study'||k==='a1'||k==='a5'?(S.done[k]?fmtStamp(S.end[k]):''):'']),
+    quiz:QUIZ.map((q,i)=>{const v=S.quiz?S.quiz[i]:undefined;return[String(i+1),strip(q[0]),v==null?'':strip(q[1][v]),v==null?'Not answered':v===q[2]?'Correct':'Incorrect']}),
+    evidence:['a1','a3'].map(k=>[actName(k),(S.trk.cmds[k]||[]).join('; ')||'none']),
+    skills:ACTS.filter(a=>S.done[a.id]).map(a=>[a.name,a.skills]),
+    log:S.trk.log.slice(-30).map(e=>[new Date(e.t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),e.m])}}
+const NOTE='Scoring: each activity starts at 100; a failed verification costs 10 points and a hint 5, with a floor of 40. The readiness check scores the study step (first submission shown). Overall score averages all six activities with unfinished ones counting 0. Evidence lists the diagnostic commands the student opened. The report code links this report to the recorded work; your instructor may ask you to reopen the lab to confirm it.';
+function tableHTML(head,rows){return'<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(String(c))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function buildReport(){const d=reportData(),s=d.s;
+  $('#printArea').innerHTML=`<p style="margin:0;font-weight:700;color:#1F4E79">LAN121 Network Essentials &middot; Moraine Valley Community College</p>
+    <h1>Lab 08: Network Troubleshooting</h1>
+    <div class="meta"><span><b>Student:</b> ${esc((S.name||'').trim())||'____________________________'}</span><span><b>Report generated:</b> ${fmtStamp(Date.now())}</span>
+      <span><b>Started:</b> ${fmtStamp(S.trk.startedAt)}</span><span><b>Report code:</b> ${d.code}</span>
+      <span><b>Time on task:</b> ${fmtTime(S.trk.time)}</span><span><b>Status:</b> ${s.complete?'Complete':'Incomplete'} (${s.items} of ${s.total} items)</span>
+      <span><b>Failed checks:</b> ${s.fails}; <b>hints:</b> ${s.hints}</span><span><b>Resets:</b> ${S.trk.resets}</span></div>
+    <div class="scorebox">Overall score: ${s.overall} / 100 (average of completed work ${s.avgDone}%)</div>
+    <section><h2>Activities</h2>${tableHTML(['Activity','Status','Score','Failed checks','Hint','Commands viewed','Completed','Time'],d.acts)}</section>
+    <section><h2>Tickets and parts</h2>${tableHTML(['Item','Status','Solved'],d.items)}</section>
+    <section><h2>Readiness check</h2><p style="font-size:9.5pt;margin:2px 0">${S.trk.qSubmits?`First submission ${S.trk.qFirst}%; recorded score ${S.scores.study==null?'-':S.scores.study+'%'}; submitted ${S.trk.qSubmits} time${S.trk.qSubmits===1?'':'s'}.`:'Not submitted yet.'}</p>${tableHTML(['#','Question','Answer','Result'],d.quiz)}</section>
+    <section><h2>Evidence gathered</h2>${tableHTML(['Activity','Diagnostic commands opened'],d.evidence)}</section>
+    ${d.skills.length?`<section><h2>Skills demonstrated</h2>${tableHTML(['Activity','Skills'],d.skills)}</section>`:''}
+    <section><h2>Activity log (most recent)</h2>${d.log.length?tableHTML(['Time','Event'],d.log):'<p>No activity recorded yet.</p>'}</section>
+    <p class="rnote">${NOTE}</p>
+    <div class="sig"><div>Student signature: I completed this lab myself.</div><div>Date</div></div>`}
+window.addEventListener('beforeprint',buildReport);
+function needName(){if((S.name||'').trim())return false;$('#trName').classList.add('err');$('#stuName').classList.add('err');toast('Enter your name before downloading or printing.');window.scrollTo(0,0);setTimeout(()=>$('#trName').focus(),200);return true}
+function printResults(){if(needName())return;save();buildReport();try{window.print()}catch(e){toast('Printing is blocked here. Use Download results instead.')}}
+
+let jsPDFLoading=null;
+function loadJsPDF(){if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve(window.jspdf.jsPDF);
+  if(!jsPDFLoading)jsPDFLoading=new Promise((ok,fl)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):fl();s.onerror=()=>{jsPDFLoading=null;fl()};document.head.appendChild(s)});
+  return jsPDFLoading}
+/* Built-in PDF fonts lack curly quotes, dashes, arrows and minus signs */
+const plain=t=>String(t==null?'':t).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—−]/g,'-').replace(/…/g,'...').replace(/→/g,'->').replace(/[^\x00-\xFF]/g,'');
+async function downloadPDF(){
+  if(needName())return;save();
+  let jsPDF;try{jsPDF=await loadJsPDF()}catch(e){toast('The PDF tool could not load. Opening print; choose "Save as PDF".');buildReport();window.print();return}
+  const d=reportData(),s=d.s,doc=new jsPDF({unit:'mm',format:'letter'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),L=14,R=W-14,TW=R-L;let y=0;
+  const band=()=>{doc.setFillColor(31,78,121);doc.rect(0,0,W,24,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('LAN121 Network Essentials',L,11);
+    doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Lab 08: Network Troubleshooting  |  Results',L,18);doc.setTextColor(0,0,0);y=32};
+  const need=h=>{if(y+h>H-16){doc.addPage();band()}};
+  const row=(cells,widths,o={})=>{const fs=o.size||9,font=()=>{doc.setFont('helvetica',o.bold?'bold':'normal');doc.setFontSize(fs)};font();
+    const lines=cells.map((c,i)=>doc.splitTextToSize(plain(c),widths[i]-3)),lh=fs*0.45,h=Math.max(...lines.map(l=>l.length))*lh+2.6;
+    need(h);font();let x=L;if(o.fill){doc.setFillColor(...o.fill);doc.rect(L,y,TW,h,'F')}
+    lines.forEach((l,i)=>{const c=o.color&&o.color(i,cells[i]);if(c)doc.setTextColor(...c);doc.text(l,x+1.5,y+lh+0.9);doc.setTextColor(0,0,0);x+=widths[i]});
+    doc.setDrawColor(200,212,229);doc.line(L,y+h,R,y+h);y+=h};
+  const head=tx=>{y+=6;need(16);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(plain(tx),L,y);y+=3};
+  const table=(hd,rows,w,color,size)=>{row(hd,w,{bold:true,fill:[230,238,247],size});rows.forEach(r=>row(r,w,{color,size}))};
+  const para=(tx,o={})=>{doc.setFont('helvetica','normal');doc.setFontSize(o.size||9.5);if(o.muted)doc.setTextColor(74,93,120);const l=doc.splitTextToSize(plain(tx),TW);need(l.length*4.2+2);doc.text(l,L,y+4.2);y+=l.length*4.2+1.5;doc.setTextColor(0,0,0)};
+  const okc=v=>/^(Correct|Complete|Solved)$/.test(v)?[0,122,78]:/^(Incorrect|Not started|Not answered|Open)$/.test(v)?[194,48,58]:v==='In progress'?[184,110,0]:null;
+  band();
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Student:',L,y);doc.setFont('helvetica','normal');doc.text(plain((S.name||'').trim()),L+18,y);
+  doc.setFont('helvetica','bold');doc.text('Report code:',W/2+8,y);doc.setFont('helvetica','normal');doc.text(d.code,W/2+34,y);y+=6;doc.setFontSize(10);
+  [[`Generated: ${fmtStamp(Date.now())}`,`Started: ${fmtStamp(S.trk.startedAt)}`],[`Time on task: ${fmtTime(S.trk.time)}`,`Failed checks: ${s.fails}   Hints: ${s.hints}   Resets: ${S.trk.resets}`]].forEach(([p,q])=>{doc.text(plain(p),L,y);doc.text(plain(q),W/2+8,y);y+=5});
+  y+=3;const good=s.complete&&s.overall/100>=PASS;
+  doc.setFillColor(...(good?[0,168,107]:[194,48,58]));doc.roundedRect(L,y,TW,18,2,2,'F');doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(`${s.overall} / 100 overall`,L+6,y+8);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);
+  doc.text(s.complete?(good?`All six activities complete. Average score ${s.avgDone}%.`:`All six activities complete, below 77%. Average score ${s.avgDone}%.`):`Incomplete: ${s.done} of 6 activities, ${s.items} of ${s.total} tickets and parts. Average of completed work ${s.avgDone}%.`,L+6,y+14.5);
+  doc.setTextColor(0,0,0);y+=22;
+  head('Activities');table(['Activity','Status','Score','Failed','Hint','Cmds','Completed','Time'],d.acts,[TW*.3,TW*.12,TW*.08,TW*.08,TW*.07,TW*.07,TW*.18,TW*.1],(i,v)=>i===1?okc(v):null,8.5);
+  head('Tickets and parts');table(['Item','Status','Solved'],d.items,[TW*.62,TW*.13,TW*.25],(i,v)=>i===1?okc(v):null);
+  head('Readiness check');para(S.trk.qSubmits?`First submission ${S.trk.qFirst}%; recorded score ${S.scores.study==null?'-':S.scores.study+'%'}; submitted ${S.trk.qSubmits} time${S.trk.qSubmits===1?'':'s'}.`:'Not submitted yet.');
+  table(['#','Question','Answer','Result'],d.quiz,[TW*.05,TW*.55,TW*.27,TW*.13],(i,v)=>i===3?okc(v):null);
+  head('Evidence gathered');table(['Activity','Diagnostic commands opened'],d.evidence,[TW*.3,TW*.7]);
+  if(d.skills.length){head('Skills demonstrated');table(['Activity','Skills'],d.skills,[TW*.3,TW*.7])}
+  head('Activity log (most recent)');if(d.log.length)table(['Time','Event'],d.log,[TW*.18,TW*.82]);else para('No activity recorded yet.');
+  y+=6;need(36);para(NOTE,{size:8.5,muted:true});y+=14;need(10);
+  doc.line(L,y,L+110,y);doc.line(L+124,y,R,y);doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text('Student signature: I completed this lab myself.',L,y+4.5);doc.text('Date',L+124,y+4.5);
+  const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,120,120);doc.text(`Page ${i} of ${pages}`,R,H-8,{align:'right'});doc.text(`${plain((S.name||'').trim())}  |  ${d.code}`,L,H-8)}
+  const safe=(S.name||'').trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'Student';
+  doc.save(`LAN121_Lab08_Troubleshooting_${safe}_Results.pdf`);
+  logEv(`Results PDF downloaded (${s.overall}/100)`);save();toast('Results PDF downloaded. Submit this file to your instructor.')}
+
+/* ---------- Save, backup file, restore ---------- */
+function manualSave(){save();toast(storageOK?'Progress saved in this browser.':'Storage is blocked here. Use Save backup file.')}
+function exportBackup(){save();const blob=new Blob([JSON.stringify({app:APP_ID,version:1,exported:new Date().toISOString(),data:S})],{type:'application/json'});
+  const a=document.createElement('a'),safe=(S.name||'').trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'Student';
+  a.href=URL.createObjectURL(blob);a.download=`LAN121_Lab08_Troubleshooting_${safe}_progress.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  toast('Backup file saved. Load it on any computer to continue.')}
+function importBackup(file){const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!o||o.app!==APP_ID||!o.data||!o.data.done)throw 0;
+    const th=S.theme;S=Object.assign(blank(),o.data);S.theme=th;normTrk();logEv('Progress loaded from backup file');save();
+    if(!storageOK){toast('This browser is blocking storage, so the backup cannot be loaded here.');return}
+    toast('Backup loaded. Reopening the lab...');setTimeout(()=>location.reload(),600)}catch(e){toast('That file is not a backup from this lab.')}};rd.readAsText(file)}
+$('#dlBtn').addEventListener('click',downloadPDF);$('#dlBtn2').addEventListener('click',downloadPDF);
+$('#printBtn2').addEventListener('click',printResults);
+$('#saveBtn').addEventListener('click',manualSave);$('#saveBtn2').addEventListener('click',manualSave);
+$('#exportBtn').addEventListener('click',exportBackup);
+$('#importBtn').addEventListener('click',()=>$('#importFile').click());
+$('#importFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)importBackup(f);e.target.value=''});
+$('#trName').value=S.name||'';
+$('#trName').addEventListener('input',e=>{S.name=e.target.value;$('#stuName').value=e.target.value;if(e.target.value.trim()){e.target.classList.remove('err');$('#stuName').classList.remove('err')}save()});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();manualSave()}});
+/* Time on task: counts only while the page is visible and the student was active in the last 2 minutes */
+let lastActive=Date.now(),tick=0;
+['pointerdown','keydown','pointermove','scroll','input'].forEach(ev=>document.addEventListener(ev,()=>{lastActive=Date.now()},{passive:true}));
+setInterval(()=>{if(!ready||document.visibilityState!=='visible'||Date.now()-lastActive>120000)return;S.trk.time+=5;$('#stTime').textContent=fmtTime(S.trk.time);if(++tick%6===0)save()},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+window.addEventListener('pagehide',save);
 
 openTab('study');
 refresh();
+ready=true;save();
 })();
 </script>
 </body>
