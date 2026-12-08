@@ -4,16 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Number Systems Lab: Binary, Hex and Decimal | LAN121</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#F3F6FB; --surface:#FFFFFF; --sunk:#E9EEF6; --ink:#14223B; --muted:#55657E; --line:#D3DCEA;
   --bin:#00a86b; --bin-ink:#007a4e; --bin-soft:#DFF5EB;
   --dec:#0047AB; --dec-ink:#0047AB; --dec-soft:#E2EAF8;
   --hex:#7B3FD4; --hex-ink:#6A2FC2; --hex-soft:#EEE6FB;
-  --bad:#B4361A; --bad-soft:#FBE7E1; --led-off:#C6D0DF; --act:#FFF2C2;
+  --bad:#B4361A; --bad-soft:#FBE7E1; --led-off:#C6D0DF; --act:#FFF2C2; --on-accent:#FFFFFF;
   --sans:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
   box-sizing:border-box;
@@ -23,13 +20,13 @@
   :root:not([data-theme="light"]){
     --paper:#0D1626; --surface:#152238; --sunk:#1B2B45; --ink:#E5ECF6; --muted:#9DAEC6; --line:#2A3C59;
     --bin:#2FD195; --bin-ink:#45DBA3; --bin-soft:#133A2E; --dec:#5C9BFF; --dec-ink:#7DB0FF; --dec-soft:#16294B;
-    --hex:#B48CFF; --hex-ink:#C3A2FF; --hex-soft:#2A2047; --bad:#FF8A6B; --bad-soft:#3B1F1A; --led-off:#2C3E5C; --act:#3A3416;
+    --hex:#B48CFF; --hex-ink:#C3A2FF; --hex-soft:#2A2047; --bad:#FF8A6B; --bad-soft:#3B1F1A; --led-off:#2C3E5C; --act:#3A3416; --on-accent:#0D1626;
   }
 }
 :root[data-theme="dark"]{
   --paper:#0D1626; --surface:#152238; --sunk:#1B2B45; --ink:#E5ECF6; --muted:#9DAEC6; --line:#2A3C59;
   --bin:#2FD195; --bin-ink:#45DBA3; --bin-soft:#133A2E; --dec:#5C9BFF; --dec-ink:#7DB0FF; --dec-soft:#16294B;
-  --hex:#B48CFF; --hex-ink:#C3A2FF; --hex-soft:#2A2047; --bad:#FF8A6B; --bad-soft:#3B1F1A; --led-off:#2C3E5C; --act:#3A3416;
+  --hex:#B48CFF; --hex-ink:#C3A2FF; --hex-soft:#2A2047; --bad:#FF8A6B; --bad-soft:#3B1F1A; --led-off:#2C3E5C; --act:#3A3416; --on-accent:#0D1626;
 }
 *,*::before,*::after{box-sizing:inherit}
 html{height:100%;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
@@ -46,16 +43,16 @@ sub{font-size:.65em}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:16px;min-height:56px;flex-wrap:wrap}
 .brand{font-weight:700;font-size:15px;display:flex;align-items:center;gap:10px}
-.brand .chip{font-family:var(--mono);font-size:12px;background:var(--dec);color:#fff;padding:2px 8px;border-radius:4px}
+.brand .chip{font-family:var(--mono);font-size:12px;background:var(--dec);color:var(--on-accent);padding:2px 8px;border-radius:4px}
 .prog{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
 .prog .segs{display:flex;gap:4px}
 .prog .seg{width:26px;height:8px;border-radius:2px;background:var(--led-off);transition:background .3s}
 .prog .seg.done{background:var(--bin)}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:15px;min-height:40px}
 .btn:hover{border-color:var(--dec)}
-.btn.primary{background:var(--dec);border-color:var(--dec);color:#fff;font-weight:700}
+.btn.primary{background:var(--dec);border-color:var(--dec);color:var(--on-accent);font-weight:700}
 .btn.primary:hover{filter:brightness(1.1)}
-.btn.go{background:var(--bin);border-color:var(--bin);color:#fff;font-weight:700}
+.btn.go{background:var(--bin-ink);border-color:var(--bin-ink);color:var(--on-accent);font-weight:700}
 .btn.ghost{background:transparent}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 
@@ -98,10 +95,10 @@ sub{font-size:.65em}
 
 /* tabs */
 .tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line);margin:30px 0 0;scrollbar-width:thin}
-.tab{border:0;background:transparent;padding:12px 16px;cursor:pointer;font-size:16px;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.tab{border:0;background:transparent;padding:12px 10px;cursor:pointer;font-size:16px;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;display:flex;gap:8px;align-items:center}
 .tab .n{font-family:var(--mono);font-size:13px;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;background:var(--sunk)}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--dec);font-weight:700}
-.tab[aria-selected="true"] .n{background:var(--dec);color:#fff}
+.tab[aria-selected="true"] .n{background:var(--dec);color:var(--on-accent)}
 .panel{padding:28px 0 60px}
 .panel[hidden]{display:none}
 .panel h2{font-size:28px;margin:0 0 8px}
@@ -185,6 +182,7 @@ table.pv td.empty{background:transparent}
 .fb.show{display:block}
 .fb.ok{background:var(--bin-soft);border-left:5px solid var(--bin)}
 .fb.no{background:var(--bad-soft);border-left:5px solid var(--bad)}
+.fb.hint{background:var(--dec-soft);border-left:5px solid var(--dec)}
 .sol{margin-top:14px;display:none}
 .sol.show{display:block}
 .sol ol{margin:0 0 12px;padding-left:22px}
@@ -229,6 +227,8 @@ fieldset.qq legend{font-weight:700;padding:0 6px}
 .why{display:none;margin-top:8px;font-size:15px;color:var(--muted);border-left:3px solid var(--dec);padding-left:10px}
 .graded .why{display:block}
 .result{font-size:22px;font-weight:700}
+.qcount{font-size:15px;color:var(--muted);margin:4px 0 0}
+.locknote{display:block;font-weight:400;font-size:13px;color:var(--bad);margin-top:2px}
 
 /* glossary */
 .gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
@@ -239,8 +239,56 @@ fieldset.qq legend{font-weight:700;padding:0 6px}
 .fc .f{background:var(--surface)}
 .fc .f strong{font-size:20px}
 .fc .f span{font-size:13px;color:var(--muted);margin-top:6px}
-.fc .b{background:var(--dec);color:#fff;transform:rotateY(180deg);font-size:15px;line-height:1.45}
+.fc .in{display:block}
+.fc .b{background:var(--dec);color:var(--on-accent);transform:rotateY(180deg);font-size:15px;line-height:1.45}
 
+
+/* ---------- action bar (Save / Grade / PDF) ---------- */
+.top .abar{border-top:1px solid var(--line);min-height:0;padding:7px 20px;gap:8px}
+.btn.sm{font-size:14px;padding:6px 12px;min-height:36px}
+.btn.xs{font-size:13px;padding:4px 10px;min-height:32px}
+.btn.pdf{background:var(--hex);border-color:var(--hex);color:var(--on-accent);font-weight:700}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:var(--on-accent);font-weight:700}
+.ab-status{font-family:var(--mono);font-size:12px;color:var(--muted);flex:1 1 200px;min-width:0}
+.ab-gate{font-family:var(--mono);font-size:12px;color:var(--bad);width:100%}
+.ab-gate:empty{display:none}
+.clear-confirm{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;font-weight:700;color:var(--bad)}
+.clear-confirm[hidden]{display:none}
+
+/* ---------- student information ---------- */
+.stu{margin:0 0 6px}
+.stu h2{margin:0 0 12px;font-size:20px}
+.stu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.field label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+.field .req{color:var(--bad)}
+.field input,.field select{width:100%;border:2px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);font-size:17px}
+.field input:focus-visible,.field select:focus-visible{outline:3px solid var(--dec);outline-offset:1px}
+.field [aria-invalid="true"]{border-color:var(--bad)}
+.field .hint{font-size:13px;color:var(--muted);margin-top:4px}
+.field .ferr{font-size:14px;color:var(--bad);font-weight:700;margin-top:4px}
+.field .ferr:empty{display:none}
+.stu-msg{font-size:14px;margin:12px 0 0;padding:8px 12px;border-radius:8px;background:var(--dec-soft)}
+.stu-msg:empty{display:none}
+
+/* ---------- results ---------- */
+.gbox{display:flex;align-items:center;gap:22px;flex-wrap:wrap;border-radius:12px;padding:16px 20px;border:2px solid;margin:0 0 16px}
+.gbox.pass{background:var(--bin-soft);border-color:var(--bin-ink)}
+.gbox.fail{background:var(--bad-soft);border-color:var(--bad)}
+.gbox .gpct{font-family:var(--mono);font-size:40px;font-weight:700;line-height:1}
+.gbox.pass .gpct,.gbox.pass .gverdict{color:var(--bin-ink)}
+.gbox.fail .gpct,.gbox.fail .gverdict{color:var(--bad)}
+.gverdict{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.04em}
+.rtbl{width:100%;border-collapse:collapse;font-size:15px}
+.rtbl th{font-size:13px;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:2px solid var(--line)}
+.rtbl td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.rtbl .num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.rtbl tr.cat td{font-weight:700;background:var(--sunk)}
+.rtbl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.rtbl .how{display:block;font-size:13px;color:var(--muted)}
+.raise{padding-left:22px;margin:6px 0 0}
+.raise li{margin:4px 0}
+#gHead:focus{outline:none}
+#gHead:focus-visible{outline:3px solid var(--dec);outline-offset:3px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,120px);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:10px;font-weight:700;z-index:50;transition:transform .35s;max-width:90vw}
 .toast.show{transform:translate(-50%,0)}
 #report{display:none}
@@ -259,12 +307,15 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--muted);f
   .stage .say{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:520px){ .top .abar{padding:6px 14px} .brand{font-size:14px} }
 @media print{
-  body>*:not(#report){display:none!important}
-  #report{display:block!important;color:#000;font:12pt/1.5 var(--sans);padding:0}
-  #report h1{font-size:20pt}
-  #report table{border-collapse:collapse;width:100%}
-  #report td,#report th{border:1px solid #999;padding:4px 8px;text-align:left}
+  body.printing-report>*:not(#report){display:none!important}
+  body.printing-report #report .band{background:#1F4E79!important;color:#fff!important;padding:10px 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing-report #report .box{display:inline-block;color:#fff!important;padding:8px 14px;font-weight:700;font-size:16pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing-report #report{display:block!important;color:#000;font:12pt/1.5 var(--sans);padding:0}
+  body.printing-report #report h1{font-size:20pt}
+  body.printing-report #report table{border-collapse:collapse;width:100%}
+  body.printing-report #report td,body.printing-report #report th{border:1px solid #999;padding:4px 8px;text-align:left}
 }
 </style>
 </head>
@@ -278,6 +329,19 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--muted);f
       <span class="lbltxt" id="progLabel">0 of 5 milestones</span>
     </div>
     <button class="btn ghost" id="themeBtn" type="button" aria-pressed="false">Dark mode</button>
+  </div>
+  <div class="wrap abar" role="group" aria-label="Save, grade, and download your work">
+    <button type="button" class="btn sm go" id="saveBtn">Save my work</button>
+    <button type="button" class="btn sm primary" id="gradeBtn" disabled aria-describedby="gateNote">Grade it</button>
+    <button type="button" class="btn sm pdf" id="pdfBtn" disabled aria-describedby="gateNote">Download PDF</button>
+    <button type="button" class="btn xs ghost" id="clearBtn">Clear my work</button>
+    <span class="clear-confirm" id="clearConfirm" hidden>
+      <span id="clearQ">Erase all saved work for this lab?</span>
+      <button type="button" class="btn xs danger" id="clearYes" aria-describedby="clearQ">Yes, clear it</button>
+      <button type="button" class="btn xs" id="clearNo">Cancel</button>
+    </span>
+    <span class="ab-status" id="saveStatus" role="status" aria-live="polite">Not saved yet</span>
+    <span class="ab-gate" id="gateNote" aria-live="polite"></span>
   </div>
 </header>
 
@@ -309,6 +373,34 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--muted);f
     </div>
   </section>
 
+  <section class="card stu" id="student" aria-labelledby="stuHead">
+    <h2 id="stuHead">Student information</h2>
+    <div class="stu-grid">
+      <div class="field">
+        <label for="stuName">Full name <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="stuName" autocomplete="name" maxlength="80" required aria-required="true" aria-describedby="stuNameHint stuNameErr" placeholder="First Last">
+        <div class="hint" id="stuNameHint">As it appears in Canvas.</div>
+        <div class="ferr" id="stuNameErr"></div>
+      </div>
+      <div class="field">
+        <label for="stuId">Student ID number <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="stuId" inputmode="numeric" autocomplete="off" maxlength="15" required aria-required="true" aria-describedby="stuIdHint stuIdErr" placeholder="Digits only">
+        <div class="hint" id="stuIdHint">Digits only. Never saved on this computer, so re-enter it after a reload.</div>
+        <div class="ferr" id="stuIdErr"></div>
+      </div>
+      <div class="field">
+        <label for="stuSection">Class section <span class="req" aria-hidden="true">*</span></label>
+        <select id="stuSection" required aria-required="true" aria-describedby="stuSectionErr">
+          <option value="">Select section</option>
+          <option value="100">100</option><option value="101">101</option><option value="300">300</option>
+          <option value="301">301</option><option value="350">350</option><option value="351">351</option>
+        </select>
+        <div class="ferr" id="stuSectionErr"></div>
+      </div>
+    </div>
+    <p class="stu-msg" id="stuMsg" role="status" aria-live="polite"></p>
+  </section>
+
   <nav class="tabs" role="tablist" aria-label="Lab sections">
     <button class="tab" role="tab" aria-selected="true" aria-controls="p-learn" id="t-learn"><span class="n">1</span>Learn the skills</button>
     <button class="tab" role="tab" aria-selected="false" aria-controls="p-watch" id="t-watch"><span class="n">2</span>Watch it worked</button>
@@ -316,6 +408,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--muted);f
     <button class="tab" role="tab" aria-selected="false" aria-controls="p-apply" id="t-apply"><span class="n">4</span>Apply to networks</button>
     <button class="tab" role="tab" aria-selected="false" aria-controls="p-check" id="t-check"><span class="n">5</span>Knowledge check</button>
     <button class="tab" role="tab" aria-selected="false" aria-controls="p-gloss" id="t-gloss"><span class="n">?</span>Glossary</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-grade" id="t-grade"><span class="n">✓</span>Grade</button>
   </nav>
 
   <!-- LEARN -->
@@ -447,17 +540,14 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--muted);f
   <section class="panel" id="p-check" role="tabpanel" aria-labelledby="t-check" hidden>
     <h2>Knowledge check</h2>
     <p class="intro">Twelve questions. Answer them all, then submit to see your score and an explanation for every question.</p>
-    <form class="quiz" id="quiz" onsubmit="return false"></form>
+    <form class="quiz" id="quiz"></form>
     <div class="row" style="margin-top:18px">
       <button class="btn go" type="button" id="qSubmit">Submit answers</button>
       <button class="btn" type="button" id="qReset">Retake</button>
     </div>
     <p class="result" id="qResult" role="status"></p>
-    <div class="card" style="margin-top:20px">
-      <h3 style="margin-top:0">Results summary</h3>
-      <p class="small" style="margin-top:0">Prints your milestones, practice record, network challenges, and quiz score on one page for submission.</p>
-      <div class="row"><label for="stuName" class="small">Your name</label><input class="ipin" id="stuName" style="width:260px"><button class="btn primary" type="button" id="printBtn">Print results</button></div>
-    </div>
+    <p class="qcount" id="qCount"></p>
+    <p class="small">Your best submitted attempt counts. A question you miss shows its correct answer, so it cannot earn credit on a later retake.</p>
   </section>
 
   <!-- GLOSSARY -->
@@ -465,6 +555,24 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--muted);f
     <h2>Glossary</h2>
     <p class="intro">Select a card to flip it.</p>
     <div class="gloss" id="gloss"></div>
+  </section>
+
+  <!-- GRADE -->
+  <section class="panel" id="p-grade" role="tabpanel" aria-labelledby="t-grade" hidden>
+    <h2 id="gHead" tabindex="-1">Your grade</h2>
+    <p class="intro" id="gEmpty">Work through the tabs, then press <b>Grade it</b> in the bar at the top. Your grade appears here, and <b>Download PDF</b> creates the record you submit to Canvas. Passing is 77%.</p>
+    <div id="gOut" hidden>
+      <div class="gbox" id="gBox">
+        <div class="gpct" id="gPct">0%</div>
+        <div><div class="gverdict" id="gVerdict"></div><div id="gPts"></div><div class="small" id="gWho"></div></div>
+      </div>
+      <div class="card tbl-wrap"><table class="rtbl"><caption class="small" style="text-align:left;caption-side:top;padding-bottom:6px">Score by rubric item</caption>
+        <thead><tr><th scope="col">Task</th><th scope="col" class="num">Earned</th><th scope="col" class="num">Possible</th></tr></thead><tbody id="gRows"></tbody></table></div>
+      <h3>How to raise your score</h3>
+      <ul class="raise" id="gRaise"></ul>
+    </div>
+    <h3>How this lab is graded</h3>
+    <div class="card tbl-wrap"><table class="rtbl"><thead><tr><th scope="col">Category / task</th><th scope="col">How points are earned</th><th scope="col" class="num">Points</th></tr></thead><tbody id="rubricRows"></tbody></table></div>
   </section>
 </main>
 
@@ -494,8 +602,8 @@ const H=(s)=>`<code class="b16">${s}<sub>16</sub></code>`;
 const themeBtn=$("#themeBtn");
 function isDark(){return document.documentElement.getAttribute("data-theme")==="dark"}
 function applyTheme(t){document.documentElement.setAttribute("data-theme",t);themeBtn.textContent=isDark()?"Light mode":"Dark mode";themeBtn.setAttribute("aria-pressed",String(isDark()))}
-applyTheme(store.get("lan121-nsl-theme")||"light");
-themeBtn.onclick=()=>{const t=isDark()?"light":"dark";store.set("lan121-nsl-theme",t);applyTheme(t)};
+applyTheme(store.get("lan121-theme")||store.get("lan121-nsl-theme")||"light");
+themeBtn.onclick=()=>{const t=isDark()?"light":"dark";store.set("lan121-theme",t);applyTheme(t)};
 
 /* ---------- toast + progress ---------- */
 let toastT;
@@ -503,7 +611,7 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show"
 const progress={explore:false,watch:false,practice:false,apply:false,quiz:false};
 const PNAMES={explore:"Explored the register",watch:"Watched three conversions",practice:"10 correct practice answers",apply:"3 network challenges solved",quiz:"Completed the knowledge check"};
 const C={toggles:0,watched:new Set(),correct:0,attempts:0,streak:0,best:0,byType:{},nCorrect:0,nAttempts:0,quiz:null};
-function mark(k){if(progress[k])return;progress[k]=true;renderProgress();toast("Milestone: "+PNAMES[k])}
+function mark(k){if(progress[k])return;progress[k]=true;renderProgress();markDirty();toast("Milestone: "+PNAMES[k])}
 function renderProgress(){const ks=Object.keys(progress);$$("#segs .seg").forEach((s,i)=>{s.classList.toggle("done",progress[ks[i]]);s.title=PNAMES[ks[i]]});$("#progLabel").textContent=ks.filter(k=>progress[k]).length+" of 5 milestones"}
 renderProgress();
 
@@ -525,7 +633,7 @@ function renderRegister(focusPos){
     const row=document.createElement("div");row.className="nib-bits";
     for(let j=0;j<4;j++){
       const pos=reg.width-1-(g*4+j);const on=(reg.value>>pos)&1;
-      row.appendChild(makeBit(pos,on,()=>{reg.value^=(1<<pos);C.toggles++;if(C.toggles>=8)mark("explore");renderRegister(pos);syncReadouts();}));
+      row.appendChild(makeBit(pos,on,()=>{reg.value^=(1<<pos);C.toggles++;markDirty();if(C.toggles>=8)mark("explore");renderRegister(pos);syncReadouts();}));
     }
     const nv=(reg.value>>((groups-1-g)*4))&15;
     const tag=document.createElement("div");tag.className="nib-tag";tag.innerHTML=`${toBin(nv,4)} = <b>${HEX[nv]}</b>`;
@@ -596,11 +704,11 @@ $$("#refTbl tbody tr").forEach(tr=>{const go=()=>{regSet(+tr.dataset.v);toast(`L
 const RC=[];for(let k=0;k<=15;k++)RC.push({q:`2<sup>${k}</sup> = ?`,a:String(2**k),base:10});
 for(let i=10;i<16;i++){RC.push({q:`Hex ${HEX[i]} in decimal?`,a:String(i),base:10});RC.push({q:`Decimal ${i} in hex?`,a:HEX[i],base:16})}
 for(let i=0;i<16;i++)RC.push({q:`${toBin(i,4)} in hex?`,a:HEX[i],base:16});
-let rcCur,rcOk=0,rcN=0;
+let rcCur,rcOk=0,rcN=0,rcBusy=false;
 function rcNext(){rcCur=pick(RC);$("#rcQ").innerHTML=rcCur.q;$("#rcA").value="";$("#rcA").className="ans"}
-function rcCheck(){const v=parseAns($("#rcA").value,rcCur.base);if($("#rcA").value.trim()==="")return;rcN++;const right=v!==null&&v===parseAns(rcCur.a,rcCur.base);if(right)rcOk++;
+function rcCheck(){if(rcBusy)return;const v=parseAns($("#rcA").value,rcCur.base);if($("#rcA").value.trim()==="")return;rcBusy=true;rcN++;markDirty();const right=v!==null&&v===parseAns(rcCur.a,rcCur.base);if(right)rcOk++;
   $("#rcFb").innerHTML=(right?`<span class="b2">Correct.</span> `:`<span style="color:var(--bad)">The answer is ${rcCur.a}.</span> `)+`Score: ${rcOk} of ${rcN}`;
-  $("#rcA").className="ans "+(right?"ok":"no");setTimeout(rcNext,right?600:1600)}
+  $("#rcA").className="ans "+(right?"ok":"no");setTimeout(()=>{rcBusy=false;rcNext()},right?600:1600)}
 $("#rcGo").onclick=rcCheck;$("#rcA").onkeydown=e=>{if(e.key==="Enter")rcCheck()};rcNext();
 
 /* ---------- step generators ---------- */
@@ -713,7 +821,7 @@ function wRender(){
   const s=wSteps[wI];$("#wSay").innerHTML=s.say;$("#wView").innerHTML=s.view;
   $("#wDots").innerHTML=wSteps.map((_,i)=>`<span class="${i<=wI?"on":""}"></span>`).join("");
   $("#wPrev").disabled=wI===0;$("#wNext").disabled=wI>=wSteps.length-1;$("#wPlay").disabled=wSteps.length<2;
-  if(wI===wSteps.length-1){C.watched.add(wT);if(C.watched.size>=3)mark("watch");stopPlay()}
+  if(wI===wSteps.length-1){if(!C.watched.has(wT)){C.watched.add(wT);markDirty()}if(C.watched.size>=3)mark("watch");stopPlay()}
 }
 function stopPlay(){clearInterval(wTimer);wTimer=null;$("#wPlay").textContent="Play"}
 $("#wGo").onclick=wStart;$("#wRand").onclick=()=>{wRandom();wStart()};
@@ -780,7 +888,7 @@ function showSolution(){
 }
 function record(ok,type){
   C.attempts++;if(ok){C.correct++;C.streak++;C.best=Math.max(C.best,C.streak);C.byType[type]++;if(C.correct>=10)mark("practice")}else C.streak=0;
-  renderScore();
+  markDirty();renderScore();
 }
 function renderScore(){
   $("#sCor").textContent=C.correct;$("#sAcc").textContent=C.attempts?Math.round(100*C.correct/C.attempts)+"%":"–";
@@ -807,7 +915,7 @@ function pCheck(){
 }
 $("#pCheck").onclick=pCheck;$("#pAns").onkeydown=e=>{if(e.key==="Enter"){pDone?newProb():pCheck()}};
 $("#pNext").onclick=newProb;$("#pShow").onclick=()=>{if(prob){showSolution();if(!pDone){pDone=true;record(false,prob.type);$("#pFb").className="fb show no";$("#pFb").innerHTML="Solution shown, so this one counts as a miss. Try the next problem."}}};
-$("#pHint").onclick=()=>{if(!prob)return;const fb=$("#pFb");fb.className="fb show ok";fb.style.borderLeftColor="var(--dec)";fb.innerHTML="<b>Hint.</b> "+(prob.type==="build"?"Switch on the largest place value that fits, subtract it, and repeat with what's left.":T[prob.type].hint);setTimeout(()=>fb.style.borderLeftColor="",0)};
+$("#pHint").onclick=()=>{if(!prob||pDone)return;const fb=$("#pFb");fb.className="fb show hint";fb.innerHTML="<b>Hint.</b> "+(prob.type==="build"?"Switch on the largest place value that fits, subtract it, and repeat with what's left.":T[prob.type].hint)};
 renderScore();newProb();
 
 /* ---------- apply: IPv4 explorer ---------- */
@@ -818,7 +926,7 @@ function renderIP(focus){
   ip.oct.forEach((o,k)=>{const oc=document.createElement("div");oc.className="oct";const bs=document.createElement("div");bs.className="bs";
     for(let j=0;j<8;j++){const idx=k*8+j,pos=7-j,on=(o>>pos)&1;const b=document.createElement("button");b.type="button";b.className="ib"+(on?" on":"")+(idx<ip.pfx?" net":"");b.textContent=on;b.dataset.idx=idx;
       b.setAttribute("aria-label",`Octet ${k+1}, bit worth ${2**pos}, ${on?"1":"0"}, ${idx<ip.pfx?"network":"host"} bit`);
-      b.onclick=()=>{ip.oct[k]^=(1<<pos);$("#ipIn").value=ip.oct.join(".");renderIP(idx)};bs.appendChild(b)}
+      b.onclick=()=>{ip.oct[k]^=(1<<pos);$("#ipIn").value=ip.oct.join(".");markDirty();renderIP(idx)};bs.appendChild(b)}
     oc.appendChild(bs);const ov=document.createElement("div");ov.className="ov";ov.textContent=o;oc.appendChild(ov);box.appendChild(oc)});
   if(focus!==undefined){const f=$(`#ipBits [data-idx="${focus}"]`);if(f)f.focus()}
   const m=maskOcts(ip.pfx),net=ip.oct.map((o,i)=>o&m[i]);
@@ -860,7 +968,7 @@ function nCheck(){
   let ok;
   if(nP.dotted){const p=raw.split(".").map(s=>s.trim());ok=p.length===4&&p.every((s,i)=>/^\d+$/.test(s)&&+s===nP.dotted[i])}
   else{const a=parseAns(raw,nP.base);ok=a===nP.v;if(ok&&nP.base===2&&raw.replace(/[\s_]/g,"").replace(/^0b/i,"").length<(nP.q.includes("16 bits")?16:8))nP.why+=" Your value is right; in network fields, write all the bits including leading zeros."}
-  nDone=true;C.nAttempts++;if(ok){C.nCorrect++;if(C.nCorrect>=3)mark("apply")}
+  nDone=true;C.nAttempts++;markDirty();if(ok){C.nCorrect++;if(C.nCorrect>=3)mark("apply")}
   $("#nAns").className="ans "+(ok?"ok":"no");
   $("#nFb").className="fb show "+(ok?"ok":"no");$("#nFb").innerHTML=(ok?"<b>Correct.</b> ":"<b>Not quite.</b> ")+nP.why;
   $("#nScore").textContent=`${C.nCorrect} correct of ${C.nAttempts} attempted`;
@@ -883,23 +991,34 @@ const QZ=[
  {q:"An IPv6 hextet such as 2001 contains how many bits?",o:["8","16","32","64"],a:1,w:"Four hex digits × 4 bits each = 16 bits. Eight hextets make the full 128-bit IPv6 address."},
  {q:"What is 0x2F in decimal?",o:["32","47","215","29"],a:1,w:"2 × 16 + F (15) × 1 = 32 + 15 = 47."}
 ];
+const QS={attempts:0,best:0,last:0,revealed:new Set(),graded:false,lastAnswers:null};
 function renderQuiz(){
   $("#quiz").className="quiz";
-  $("#quiz").innerHTML=QZ.map((x,i)=>`<fieldset class="qq" id="qq${i}"><legend>${i+1}. ${x.q}</legend>${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span>${o}</span></label>`).join("")}<div class="why">${x.w}</div></fieldset>`).join("");
-  $("#qResult").textContent="";$("#qSubmit").disabled=false;
+  $("#quiz").innerHTML=QZ.map((x,i)=>`<fieldset class="qq" id="qq${i}"><legend>${i+1}. ${x.q}${QS.revealed.has(i)?`<span class="locknote">Answer already shown after a miss: no credit for this one.</span>`:""}</legend>${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span>${o}</span></label>`).join("")}<div class="why">${x.w}</div></fieldset>`).join("");
+  $("#qResult").textContent="";$("#qSubmit").disabled=false;QS.graded=false;renderQCount();
 }
+function renderQCount(){$("#qCount").textContent=QS.attempts?`Attempts: ${QS.attempts} · Best counted score: ${QS.best} of ${QZ.length}`:""}
+function quizAnswers(){return QZ.map((_,i)=>{const s=$(`input[name="q${i}"]:checked`);return s?+s.value:null})}
+function showQuizGraded(ans){
+  QZ.forEach((x,i)=>{const fs=$(`#qq${i}`);$$(".opt",fs).forEach((l,j)=>{const inp=$("input",l);inp.checked=j===ans[i];l.classList.toggle("right",j===x.a);l.classList.toggle("wrong",j===ans[i]&&j!==x.a);inp.disabled=true})});
+  $("#quiz").classList.add("graded");$("#qSubmit").disabled=true;
+}
+$("#quiz").addEventListener("submit",e=>e.preventDefault());
 $("#qSubmit").onclick=()=>{
   const ans=QZ.map((_,i)=>{const s=$(`input[name="q${i}"]:checked`);return s?+s.value:null});
   const missing=ans.filter(a=>a===null).length;
-  if(missing){$("#qResult").textContent=`Answer all questions first (${missing} left).`;const f=ans.indexOf(null);$(`#qq${f}`).scrollIntoView({behavior:"smooth",block:"center"});return}
-  let score=0;const missed=[];
-  QZ.forEach((x,i)=>{const fs=$(`#qq${i}`);$$(".opt",fs).forEach((l,j)=>{l.classList.toggle("right",j===x.a);l.classList.toggle("wrong",j===ans[i]&&j!==x.a);$("input",l).disabled=true});if(ans[i]===x.a)score++;else missed.push(i+1)});
-  $("#quiz").classList.add("graded");$("#qSubmit").disabled=true;
+  if(missing){$("#qResult").textContent=`Answer all questions first (${missing} left).`;const f=ans.indexOf(null);$(`#qq${f}`).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});return}
+  let score=0,credited=0;const missed=[],lockedBefore=new Set(QS.revealed);
+  QZ.forEach((x,i)=>{if(ans[i]===x.a){score++;if(!lockedBefore.has(i))credited++}else{missed.push(i+1);QS.revealed.add(i)}});
+  showQuizGraded(ans);
+  QS.attempts++;QS.last=credited;QS.best=Math.max(QS.best,credited);QS.graded=true;QS.lastAnswers=ans;
   C.quiz={score,total:QZ.length,missed};
-  $("#qResult").textContent=`Score: ${score} of ${QZ.length} (${Math.round(100*score/QZ.length)}%)`+(score===QZ.length?". Perfect.":missed.length?`. Review question${missed.length>1?"s":""} ${missed.join(", ")}.`:"");
+  $("#qResult").textContent=`Score: ${score} of ${QZ.length} (${Math.round(100*score/QZ.length)}%)`+(score===QZ.length?". Perfect.":missed.length?`. Review question${missed.length>1?"s":""} ${missed.join(", ")}.`:"")+(credited<score?` ${credited} count toward your grade (the others were shown on an earlier attempt).`:"");
+  renderQCount();
   mark("quiz");
+  saveWork("auto","knowledge check submitted");
 };
-$("#qReset").onclick=renderQuiz;renderQuiz();
+$("#qReset").onclick=()=>{renderQuiz();markDirty()};renderQuiz();
 
 /* ---------- glossary ---------- */
 const GL=[
@@ -916,22 +1035,361 @@ const GL=[
  ["Prefix length","CIDR /n","The number of 1 bits in the mask: /24 = 255.255.255.0."],
  ["Hextet","16-bit IPv6 group","Four hex digits, such as 2001 or FE80. Eight hextets form an IPv6 address."]
 ];
-$("#gloss").innerHTML=GL.map(g=>`<button type="button" class="fc" aria-label="${g[0]}: select to reveal definition"><div class="in"><div class="f"><strong>${g[0]}</strong><span>${g[1]}</span></div><div class="b">${g[2]}</div></div></button>`).join("");
-$$(".fc").forEach(c=>c.onclick=()=>c.classList.toggle("flipped"));
+$("#gloss").innerHTML=GL.map(g=>`<button type="button" class="fc" aria-label="${g[0]}: select to reveal definition"><span class="in"><span class="f"><strong>${g[0]}</strong><span>${g[1]}</span></span><span class="b">${g[2]}</span></span></button>`).join("");
+const glossSeen=new Set();
+$$(".fc").forEach((c,i)=>c.onclick=()=>{c.classList.toggle("flipped");if(!glossSeen.has(i)){glossSeen.add(i);markDirty()}});
 
-/* ---------- report ---------- */
-$("#printBtn").onclick=()=>{
-  const name=$("#stuName").value.trim()||"(name not entered)";
-  const rows=Object.keys(progress).map(k=>`<tr><td>${PNAMES[k]}</td><td>${progress[k]?"Complete":"Not yet"}</td></tr>`).join("");
-  const types=Object.keys(T).concat("build").map(k=>`<tr><td>${PTYPES[k].replace("→","to")}</td><td>${C.byType[k]}</td></tr>`).join("");
-  $("#report").innerHTML=`<h1>Number Systems Lab: Results</h1><p><b>Student:</b> ${name.replace(/</g,"&lt;")}<br><b>Course:</b> LAN121 Network Essentials<br><b>Date:</b> ${new Date().toLocaleString()}</p>
-   <h2>Milestones</h2><table>${rows}</table>
-   <h2>Practice</h2><p>${C.correct} correct of ${C.attempts} attempted${C.attempts?` (${Math.round(100*C.correct/C.attempts)}%)`:""}. Best streak: ${C.best}.</p><table><tr><th>Conversion</th><th>Correct</th></tr>${types}</table>
-   <h2>Network challenges</h2><p>${C.nCorrect} correct of ${C.nAttempts} attempted.</p>
-   <h2>Knowledge check</h2><p>${C.quiz?`${C.quiz.score} of ${C.quiz.total} (${Math.round(100*C.quiz.score/C.quiz.total)}%)${C.quiz.missed.length?". Missed: "+C.quiz.missed.join(", "):""}`:"Not submitted."}</p>
-   <p>Recall drill: ${rcOk} of ${rcN}.</p>`;
-  window.print();
+/* =====================================================================
+   RUBRIC CONFIGURATION — edit points here. Total must equal 100.
+   Practice and simulator use >= 50, Quizzes = 20, Other = remainder.
+   "full" is the count that earns full credit; less earns proportional credit.
+   ===================================================================== */
+const ACTIVITY={slug:"activity02",title:"Number Systems Lab: Binary, Hex and Decimal",passing:77,salt:"LAN121|MVCC|verify|v1"};
+const RUBRIC=[
+ {id:"practice",label:"Practice and simulator use",items:[
+  {id:"prac",   label:"Practice problems (Practice tab)",          points:25,full:10,unit:"correct answers",  how:"10 correct answers = full credit; proportional below. Shown solutions count as misses."},
+  {id:"breadth",label:"Practice breadth",                          points:10,full:5, unit:"problem types",    how:"At least 1 correct answer in 5 different problem types"},
+  {id:"net",    label:"Network challenges (Apply tab)",            points:15,full:5, unit:"correct answers",  how:"5 correct answers = full credit; proportional below"},
+  {id:"recall", label:"Quick recall drill (Learn tab)",            points:10,full:10,unit:"correct answers",  how:"10 correct recall answers = full credit"}
+ ]},
+ {id:"quiz",label:"Quizzes / knowledge checks",items:[
+  {id:"quiz",   label:"Knowledge check (12 questions)",            points:20,full:12,unit:"questions counted",how:"Best submitted attempt; questions missed on an earlier attempt can't earn credit later"}
+ ]},
+ {id:"other",label:"Other tasks",items:[
+  {id:"explore",label:"Explore the bit register",                  points:5, full:8, unit:"bit flips",        how:"Flip register bits 8 times"},
+  {id:"watch",  label:"Watch worked conversions (Watch tab)",      points:10,full:3, unit:"conversion types", how:"Step through 3 different conversion types to the final step"},
+  {id:"gloss",  label:"Review the glossary",                       points:5, full:6, unit:"cards flipped",    how:"Flip 6 different glossary cards"}
+ ]}
+];
+const SECTIONS=["100","101","300","301","350","351"];
+const STORE_KEY="lan121:"+ACTIVITY.slug+":state";
+const SCHEMA=1;
+const PRAC_KINDS=Object.keys(T).concat("build");
+var dirty=false;
+function markDirty(){dirty=true}
+const round1=x=>Math.round(x*10)/10;
+const fmt=x=>String(Math.round(x*10)/10);
+const sDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const sSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+
+/* ---------- student information ---------- */
+const nameEl=$("#stuName"),idEl=$("#stuId"),secEl=$("#stuSection");
+const touched={name:false,id:false,sec:false};
+const cleanName=()=>nameEl.value.trim().replace(/\s+/g," ");
+const nameOk=()=>cleanName().length>=2;
+const idOk=()=>/^\d+$/.test(idEl.value.trim());
+const secOk=()=>SECTIONS.includes(secEl.value);
+const studentValid=()=>nameOk()&&idOk()&&secOk();
+function setErr(input,errId,ok,msg,show){const bad=!ok&&show;$("#"+errId).textContent=bad?msg:"";input.setAttribute("aria-invalid",bad?"true":"false")}
+function refreshStudent(){
+  setErr(nameEl,"stuNameErr",nameOk(),"Enter your full name (at least 2 characters).",touched.name);
+  setErr(idEl,"stuIdErr",idOk(),idEl.value.trim()===""?"Enter your student ID number.":"Student ID must contain digits only (no spaces, letters, or dashes).",touched.id);
+  setErr(secEl,"stuSectionErr",secOk(),"Select your class section.",touched.sec);
+  const valid=studentValid();
+  $("#gradeBtn").disabled=!valid;$("#pdfBtn").disabled=!valid;
+  const miss=[];if(!nameOk())miss.push("full name");if(!idOk())miss.push("student ID (digits only)");if(!secOk())miss.push("section");
+  $("#gateNote").textContent=valid?"":"Grade it and Download PDF unlock after Student information is complete. Still needed: "+miss.join(", ")+".";
+}
+nameEl.addEventListener("input",()=>{markDirty();refreshStudent()});
+nameEl.addEventListener("blur",()=>{touched.name=true;refreshStudent()});
+idEl.addEventListener("input",()=>{if(idEl.value.trim()!=="")touched.id=true;refreshStudent()});
+idEl.addEventListener("blur",()=>{touched.id=true;refreshStudent()});
+secEl.addEventListener("change",()=>{touched.sec=true;markDirty();refreshStudent()});
+secEl.addEventListener("blur",()=>{touched.sec=true;refreshStudent()});
+
+/* ---------- save / restore / clear ---------- */
+const timeStr=d=>d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+const dateTimeStr=d=>d.toLocaleDateString()+" "+timeStr(d);
+const setSaveStatus=t=>{$("#saveStatus").textContent=t};
+function collect(){
+  return {v:SCHEMA,savedAt:new Date().toISOString(),
+    name:nameEl.value,section:secEl.value,
+    progress:Object.assign({},progress),
+    reg:{width:reg.width,value:reg.value},
+    C:{toggles:C.toggles,watched:[...C.watched],correct:C.correct,attempts:C.attempts,streak:C.streak,best:C.best,byType:C.byType,nCorrect:C.nCorrect,nAttempts:C.nAttempts,quiz:C.quiz},
+    recall:{ok:rcOk,n:rcN},
+    quiz:{attempts:QS.attempts,best:QS.best,last:QS.last,revealed:[...QS.revealed],graded:QS.graded,lastAnswers:QS.lastAnswers,answers:quizAnswers()},
+    ip:{oct:ip.oct.slice(),pfx:ip.pfx},
+    prac:{type:pT,size:pW},
+    gloss:[...glossSeen]};
+}
+function saveWork(mode,why){
+  const ok=sSet(STORE_KEY,JSON.stringify(collect()));
+  if(ok){dirty=false;setSaveStatus((mode==="auto"?`Saved automatically (${why}) at `:"Last saved ")+timeStr(new Date()))}
+  else setSaveStatus("Could not save: this browser is blocking storage. Download your PDF before closing.");
+  return ok;
+}
+const num=(x,max)=>{x=Math.floor(+x);return isFinite(x)&&x>=0?(max!=null?Math.min(x,max):x):0};
+function restore(){
+  const raw=store.get(STORE_KEY);if(!raw)return false;
+  let d;try{d=JSON.parse(raw)}catch(e){return false}
+  if(!d||d.v!==SCHEMA)return false;
+  try{
+    if(typeof d.name==="string")nameEl.value=d.name;
+    if(SECTIONS.includes(d.section))secEl.value=d.section;
+    Object.keys(progress).forEach(k=>{progress[k]=!!(d.progress&&d.progress[k])});renderProgress();
+    if(d.reg&&(d.reg.width===8||d.reg.width===16)){reg.width=d.reg.width;reg.value=num(d.reg.value,2**reg.width-1);$("#rWidth").textContent=reg.width===8?"Use 16 bits":"Use 8 bits";renderRegister();syncReadouts()}
+    const c=d.C||{};
+    C.toggles=num(c.toggles);C.watched=new Set((c.watched||[]).filter(k=>T[k]));
+    C.correct=num(c.correct);C.attempts=Math.max(num(c.attempts),C.correct);C.streak=num(c.streak);C.best=num(c.best);
+    Object.keys(C.byType).forEach(k=>{C.byType[k]=num(c.byType&&c.byType[k])});
+    C.nCorrect=num(c.nCorrect);C.nAttempts=Math.max(num(c.nAttempts),C.nCorrect);C.quiz=c.quiz||null;
+    renderScore();$("#nScore").textContent=`${C.nCorrect} correct of ${C.nAttempts} attempted`;
+    if(d.recall){rcOk=num(d.recall.ok);rcN=Math.max(num(d.recall.n),rcOk);$("#rcFb").textContent=`Score: ${rcOk} of ${rcN}`}
+    const q=d.quiz||{};
+    QS.attempts=num(q.attempts);QS.best=num(q.best,QZ.length);QS.last=num(q.last,QZ.length);
+    QS.revealed=new Set((q.revealed||[]).map(Number).filter(i=>i>=0&&i<QZ.length));
+    renderQuiz();
+    if(q.graded&&Array.isArray(q.lastAnswers)&&q.lastAnswers.length===QZ.length){QS.graded=true;QS.lastAnswers=q.lastAnswers;showQuizGraded(q.lastAnswers);if(C.quiz)$("#qResult").textContent=`Score: ${C.quiz.score} of ${C.quiz.total} on your last submission. Press Retake to try again.`}
+    else(q.answers||[]).forEach((a,i)=>{if(a!=null){const r=$(`input[name="q${i}"][value="${num(a)}"]`);if(r)r.checked=true}});
+    if(d.ip&&Array.isArray(d.ip.oct)&&d.ip.oct.length===4){ip.oct=d.ip.oct.map(o=>num(o,255));ip.pfx=num(d.ip.pfx,32);$("#ipIn").value=ip.oct.join(".");$("#pfx").value=ip.pfx;$("#pfxV").textContent="/"+ip.pfx;renderIP()}
+    if(d.prac){if(PTYPES[d.prac.type])pT=d.prac.type;if(SIZES[d.prac.size])pW=+d.prac.size;
+      $$("#pType button").forEach(x=>x.setAttribute("aria-checked",String(x.dataset.k===pT)));
+      $$("#pSize button").forEach(x=>x.setAttribute("aria-checked",String(+x.dataset.k===pW)));newProb()}
+    (d.gloss||[]).map(Number).filter(i=>i>=0&&i<GL.length).forEach(i=>glossSeen.add(i));
+  }catch(e){return false}
+  if(d.name)touched.name=true;if(d.section)touched.sec=true;
+  const when=new Date(d.savedAt),whenTxt=isNaN(when)?"earlier":dateTimeStr(when);
+  setSaveStatus("Restored work saved on "+whenTxt);
+  $("#stuMsg").textContent="Restored work saved on "+whenTxt+". For privacy, your student ID is never saved, so please re-enter it.";
+  return true;
+}
+$("#saveBtn").onclick=()=>saveWork("manual");
+$("#clearBtn").onclick=()=>{$("#clearConfirm").hidden=false;$("#clearBtn").hidden=true;$("#clearNo").focus()};
+$("#clearNo").onclick=()=>{$("#clearConfirm").hidden=true;$("#clearBtn").hidden=false;$("#clearBtn").focus()};
+$("#clearYes").onclick=()=>{sDel(STORE_KEY);dirty=false;location.reload()};
+window.addEventListener("beforeunload",e=>{if(!dirty)return;e.preventDefault();e.returnValue="";return ""});
+$("main").addEventListener("change",e=>{if(e.target.closest("#quiz"))markDirty()});
+
+/* ---------- grading: reads current state only, never changes progress ---------- */
+function counts(id){
+  switch(id){
+    case "prac":return C.correct;
+    case "breadth":return PRAC_KINDS.filter(k=>C.byType[k]>0).length;
+    case "net":return C.nCorrect;
+    case "recall":return rcOk;
+    case "quiz":return QS.best;
+    case "explore":return C.toggles;
+    case "watch":return C.watched.size;
+    case "gloss":return glossSeen.size;
+  }
+  return 0;
+}
+function computeGrade(){
+  let total=0,possible=0;
+  const rows=RUBRIC.map(cat=>{
+    let e=0,p=0;
+    const items=cat.items.map(it=>{const c=Math.max(0,Math.min(counts(it.id),it.full));const earned=round1(it.points*c/it.full);e+=earned;p+=it.points;return {item:it,count:c,earned}});
+    total+=e;possible+=p;return {cat,items,earned:round1(e),possible:p};
+  });
+  total=round1(Math.min(total,possible));
+  const pct=possible?Math.min(100,round1(total/possible*100)):0;
+  return {rows,total,possible,pct,pass:pct>=ACTIVITY.passing};
+}
+function raiseTips(g){
+  const tips=[];
+  g.rows.forEach(cr=>cr.items.forEach(x=>{
+    const it=x.item;if(x.earned>=it.points)return;
+    const need=it.full-x.count;let t=`${it.label} (${fmt(x.earned)}/${it.points}): `;
+    switch(it.id){
+      case "prac":t+=`get ${need} more correct answer${need>1?"s":""} on the Practice tab.`;break;
+      case "breadth":t+="get a correct answer in "+need+" more problem type"+(need>1?"s":"")+". Not yet: "+PRAC_KINDS.filter(k=>!C.byType[k]).map(k=>PTYPES[k]).join(", ")+".";break;
+      case "net":t+=`solve ${need} more network challenge${need>1?"s":""} on the Apply tab.`;break;
+      case "recall":t+=`answer ${need} more recall question${need>1?"s":""} correctly on the Learn tab.`;break;
+      case "quiz":{const open=QZ.length-QS.revealed.size;t+=QS.attempts===0?"submit the knowledge check.":QS.best<open?`retake it: ${open} question${open!==1?"s are":" is"} still able to earn credit.`:"the remaining questions were missed earlier and can no longer earn credit.";break}
+      case "explore":t+=`flip ${need} more bit${need>1?"s":""} in the register at the top.`;break;
+      case "watch":t+="step through "+need+" more conversion type"+(need>1?"s":"")+" to the final step. Not yet: "+Object.keys(T).filter(k=>!C.watched.has(k)).map(k=>T[k].label).join(", ")+".";break;
+      case "gloss":t+=`flip ${need} more glossary card${need>1?"s":""}.`;break;
+    }
+    tips.push(t);
+  }));
+  return tips;
+}
+function td(text,cls){const c=document.createElement("td");c.textContent=text;if(cls)c.className=cls;return c}
+function renderRubric(){
+  const body=$("#rubricRows");
+  RUBRIC.forEach(cat=>{
+    const tr=document.createElement("tr");tr.className="cat";tr.append(td(cat.label),td(""),td(cat.items.reduce((s,i)=>s+i.points,0)+"%","num"));body.appendChild(tr);
+    cat.items.forEach(it=>{const r=document.createElement("tr");r.append(td(it.label),td(it.how),td(String(it.points),"num"));body.appendChild(r)});
+  });
+}
+function renderGrade(g,stamp){
+  $("#gEmpty").hidden=true;$("#gOut").hidden=false;
+  $("#gBox").className="gbox "+(g.pass?"pass":"fail");
+  $("#gPct").textContent=fmt(g.pct)+"%";
+  $("#gVerdict").textContent=g.pass?"PASSING (77% OR HIGHER)":"BELOW 77%: NOT YET PASSING";
+  $("#gPts").textContent=`${fmt(g.total)} / ${g.possible} points`;
+  $("#gWho").textContent=`${cleanName()} · Section ${secEl.value} · graded ${dateTimeStr(stamp)}`;
+  const body=$("#gRows");body.innerHTML="";
+  g.rows.forEach(cr=>{
+    const tr=document.createElement("tr");tr.className="cat";tr.append(td(cr.cat.label),td(fmt(cr.earned),"num"),td(String(cr.possible),"num"));body.appendChild(tr);
+    cr.items.forEach(x=>{const r=document.createElement("tr");const c=td(x.item.label);const h=document.createElement("span");h.className="how";h.textContent=`${x.count} of ${x.item.full} ${x.item.unit}`;c.appendChild(h);r.append(c,td(fmt(x.earned),"num"),td(String(x.item.points),"num"));body.appendChild(r)});
+  });
+  const tot=document.createElement("tr");tot.className="tot";tot.append(td("TOTAL"),td(fmt(g.total),"num"),td(String(g.possible),"num"));body.appendChild(tot);
+  const ul=$("#gRaise");ul.innerHTML="";const tips=raiseTips(g);
+  if(!tips.length)tips.push("Everything is complete: full marks. Download your PDF and submit it to Canvas.");
+  tips.forEach(t=>{const li=document.createElement("li");li.textContent=t;ul.appendChild(li)});
+}
+function gradeNow(show){
+  const stamp=new Date(),g=computeGrade();renderGrade(g,stamp);
+  if(show){openTab($("#t-grade"));$("#gHead").focus()}
+  return {g,stamp};
+}
+$("#gradeBtn").onclick=()=>{if(!studentValid()){refreshStudent();return}gradeNow(true)};
+
+/* ---------- PDF ---------- */
+function sha256Fallback(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a))}
+  var maxWord=Math.pow(2,32),result="",words=[],bitLen=ascii.length*8,hash=[],k=[],pc=0,isComp={},i,j;
+  for(var cand=2;pc<64;cand++){if(!isComp[cand]){for(i=0;i<313;i+=cand)isComp[i]=cand;hash[pc]=(Math.pow(cand,.5)*maxWord)|0;k[pc++]=(Math.pow(cand,1/3)*maxWord)|0}}
+  ascii+="\x80";while(ascii.length%64-56)ascii+="\x00";
+  for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);words[i>>2]|=j<<((3-i)%4)*8}
+  words[words.length]=((bitLen/maxWord)|0);words[words.length]=bitLen;
+  for(j=0;j<words.length;){
+    var w=words.slice(j,j+=16),old=hash;hash=hash.slice(0,8);
+    for(i=0;i<64;i++){
+      var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+      var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;
+    }
+    for(i=0;i<8;i++)hash[i]=(hash[i]+old[i])|0;
+  }
+  for(i=0;i<8;i++)for(j=3;j+1;j--){var bt=(hash[i]>>(j*8))&255;result+=((bt<16)?0:"")+bt.toString(16)}
+  return result;
+}
+function sha256Hex(str){
+  const utf8=unescape(encodeURIComponent(str));
+  try{if(window.crypto&&crypto.subtle&&window.TextEncoder)return crypto.subtle.digest("SHA-256",new TextEncoder().encode(str)).then(buf=>[...new Uint8Array(buf)].map(b=>("0"+b.toString(16)).slice(-2)).join("")).catch(()=>sha256Fallback(utf8))}catch(e){}
+  return Promise.resolve(sha256Fallback(utf8));
+}
+function fold(s){try{return String(s).normalize("NFD").replace(/[̀-ͯ]/g,"")}catch(e){return String(s)}}
+const filePart=s=>fold(s).replace(/\s+/g,"-").replace(/[^A-Za-z0-9-]/g,"").replace(/-+/g,"-").replace(/^-|-$/g,"");
+function pdfFileName(){
+  const full=cleanName();let first="",last="";
+  if(full.includes(",")){const p=full.split(",");last=p[0].trim();first=p.slice(1).join(" ").trim()}
+  else{const t=full.split(" ");last=t.length>1?t.pop():t[0];first=t.join(" ")}
+  const parts=["LAN121-"+secEl.value];if(filePart(last))parts.push(filePart(last));if(filePart(first))parts.push(filePart(first));parts.push(ACTIVITY.slug);
+  return parts.join("_")+".pdf";
+}
+const pdfSafe=s=>String(s).replace(/[—–]/g,"-").replace(/·/g,"-").replace(/→/g,"to").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7E\xA0-\xFF]/g,"");
+function milestoneLines(){return Object.keys(progress).map(k=>(progress[k]?"[x] ":"[ ] ")+PNAMES[k])}
+function statLines(){
+  return [
+    `Practice: ${C.correct} correct of ${C.attempts} attempted${C.attempts?" ("+Math.round(100*C.correct/C.attempts)+"%)":""}, best streak ${C.best}. By type: `+PRAC_KINDS.map(k=>PTYPES[k]+" "+C.byType[k]).join(", "),
+    `Network challenges ${C.nCorrect}/${C.nAttempts} - Recall drill ${rcOk}/${rcN} - Knowledge check: ${QS.attempts} attempt${QS.attempts===1?"":"s"}, best counted ${QS.best}/${QZ.length}`,
+    "Conversions watched: "+([...C.watched].map(k=>T[k].label).join(", ")||"none")+` - Register bit flips ${C.toggles} - Glossary cards ${glossSeen.size}/${GL.length}`
+  ];
+}
+function completionLines(){return milestoneLines().map(l=>"Milestone "+l).concat(statLines())}
+function buildPdf(jsPDF,rep){
+  const doc=new jsPDF({unit:"pt",format:"letter",orientation:"portrait"});
+  const W=doc.internal.pageSize.getWidth(),Hh=doc.internal.pageSize.getHeight(),M=48,g=rep.g;let y;
+  const need=h=>{if(y+h>Hh-70){doc.addPage();y=56}};
+  doc.setFillColor(31,78,121);doc.rect(0,0,W,84,"F");doc.setTextColor(255,255,255);
+  doc.setFont("helvetica","bold");doc.setFontSize(19);doc.text("LAN121 Network Essentials",M,36);
+  doc.setFont("helvetica","normal");doc.setFontSize(12);doc.text(pdfSafe(ACTIVITY.title),M,58);
+  doc.setFontSize(9);doc.text("Graded activity record",M,74);
+  const labels=["Name:","Student ID:","Section:","Date/time:"],vals=[rep.name,rep.id,rep.section,rep.local];
+  doc.setTextColor(30,30,30);doc.setFontSize(11);
+  labels.forEach((l,i)=>{doc.setFont("helvetica","bold");doc.text(l,M,114+i*18);doc.setFont("helvetica","normal");doc.text(pdfSafe(vals[i]).slice(0,60),M+74,114+i*18)});
+  const bx=W-M-176,by=98;
+  if(g.pass)doc.setFillColor(21,122,75);else doc.setFillColor(179,54,26);
+  doc.roundedRect(bx,by,176,76,8,8,"F");doc.setTextColor(255,255,255);
+  doc.setFont("helvetica","bold");doc.setFontSize(28);doc.text(fmt(g.pct)+"%",bx+88,by+34,{align:"center"});
+  doc.setFont("helvetica","normal");doc.setFontSize(11);doc.text(`${fmt(g.total)} / ${g.possible} points`,bx+88,by+52,{align:"center"});
+  doc.setFont("helvetica","bold");doc.setFontSize(9);doc.text(g.pass?"PASSING (77% or higher)":"BELOW 77% - NOT PASSING",bx+88,by+67,{align:"center"});
+  y=200;const cCat=M,cTask=M+128,cEarn=W-M-66,cPoss=W-M;
+  doc.setFillColor(227,238,248);doc.rect(M,y-13,W-2*M,19,"F");doc.setTextColor(30,30,30);doc.setFont("helvetica","bold");doc.setFontSize(10);
+  doc.text("Category",cCat+4,y);doc.text("Task",cTask,y);doc.text("Earned",cEarn,y,{align:"right"});doc.text("Possible",cPoss-4,y,{align:"right"});y+=18;
+  g.rows.forEach(cr=>{
+    cr.items.forEach((x,idx)=>{
+      const lines=doc.splitTextToSize(pdfSafe(x.item.label+" ("+x.count+"/"+x.item.full+" "+x.item.unit+")"),cEarn-cTask-40);
+      const catLines=idx===0?doc.splitTextToSize(pdfSafe(cr.cat.label),cTask-cCat-10):[];
+      const h=Math.max(lines.length,catLines.length)*12+4;need(h);
+      doc.setFont("helvetica","bold");doc.setFontSize(9.5);if(catLines.length)doc.text(catLines,cCat+4,y);
+      doc.setFont("helvetica","normal");doc.text(lines,cTask,y);
+      doc.text(fmt(x.earned),cEarn,y,{align:"right"});doc.text(String(x.item.points),cPoss-4,y,{align:"right"});
+      y+=h;doc.setDrawColor(225);doc.line(M,y-9,W-M,y-9);
+    });
+    need(16);doc.setFont("helvetica","bolditalic");doc.setFontSize(9.5);
+    doc.text("Subtotal - "+pdfSafe(cr.cat.label),cTask,y);doc.text(fmt(cr.earned),cEarn,y,{align:"right"});doc.text(String(cr.possible),cPoss-4,y,{align:"right"});
+    y+=8;doc.setDrawColor(170);doc.line(M,y,W-M,y);y+=14;
+  });
+  need(18);doc.setFont("helvetica","bold");doc.setFontSize(11);
+  doc.text("TOTAL",cTask,y);doc.text(fmt(g.total),cEarn,y,{align:"right"});doc.text(String(g.possible),cPoss-4,y,{align:"right"});y+=26;
+  need(30);doc.text("Completion and milestones",M,y);y+=14;doc.setFont("helvetica","normal");doc.setFontSize(9);
+  const ms=milestoneLines(),half=Math.ceil(ms.length/2);
+  for(let r=0;r<half;r++){need(11);doc.text(pdfSafe(ms[r]),M+6,y);if(ms[r+half])doc.text(pdfSafe(ms[r+half]),M+(W-2*M)/2,y);y+=11}
+  y+=3;
+  statLines().forEach(l=>{const ls=doc.splitTextToSize(pdfSafe(l),W-2*M-6);need(ls.length*11);doc.text(ls,M+6,y);y+=ls.length*11+2});
+  y+=12;need(40);
+  doc.setFillColor(244,247,249);doc.rect(M,y-12,W-2*M,34,"F");
+  doc.setFont("courier","bold");doc.setFontSize(10.5);doc.text("Verification code: "+rep.code,M+8,y+2);
+  doc.setFont("courier","normal");doc.setFontSize(8.5);doc.text("Timestamp: "+rep.iso+"   Activity: "+ACTIVITY.slug,M+8,y+15);
+  y+=46;need(34);
+  doc.setDrawColor(120);doc.line(M,y+10,M+240,y+10);doc.line(M+290,y+10,W-M,y+10);
+  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(30,30,30);doc.text("Student signature",M,y+22);doc.text("Date",M+290,y+22);
+  const pages=doc.internal.getNumberOfPages();
+  for(let p=1;p<=pages;p++){doc.setPage(p);doc.setDrawColor(200);doc.line(M,Hh-48,W-M,Hh-48);doc.setFont("helvetica","italic");doc.setFontSize(8.5);doc.setTextColor(110,110,110);
+    doc.text("Generated by the LAN121 activity page. Submit this PDF to Canvas.",M,Hh-34);doc.text("Moraine Valley Community College - Page "+p+" of "+pages,W-M,Hh-34,{align:"right"})}
+  doc.save(pdfFileName());
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function printReport(rep){
+  const g=rep.g;
+  let h=`<div class="band"><div style="font-size:16pt;font-weight:bold">LAN121 Network Essentials</div><div>${esc(ACTIVITY.title)}: graded activity record</div></div>`;
+  h+=`<table style="margin:12px 0"><tr><th>Name</th><td>${esc(rep.name)}</td><th>Student ID</th><td>${esc(rep.id)}</td></tr><tr><th>Section</th><td>${esc(rep.section)}</td><th>Date/time</th><td>${esc(rep.local)}</td></tr></table>`;
+  h+=`<div class="box" style="background:${g.pass?"#157A4B":"#B3361A"}">${fmt(g.pct)}% (${fmt(g.total)} / ${g.possible} points): ${g.pass?"PASSING":"BELOW 77%"}</div>`;
+  h+=`<table style="margin-top:12px"><thead><tr><th>Category</th><th>Task</th><th>Earned</th><th>Possible</th></tr></thead><tbody>`;
+  g.rows.forEach(cr=>{cr.items.forEach((x,i)=>{h+=`<tr><td>${i===0?esc(cr.cat.label):""}</td><td>${esc(x.item.label)} (${x.count}/${x.item.full})</td><td>${fmt(x.earned)}</td><td>${x.item.points}</td></tr>`});h+=`<tr><td></td><td><i>Subtotal</i></td><td><b>${fmt(cr.earned)}</b></td><td><b>${cr.possible}</b></td></tr>`});
+  h+=`<tr><td></td><td><b>TOTAL</b></td><td><b>${fmt(g.total)}</b></td><td><b>${g.possible}</b></td></tr></tbody></table>`;
+  h+=`<h2 style="font-size:12pt;margin-top:12px">Completion and milestones</h2><ul style="list-style:none;padding:0;font-size:10pt">${completionLines().map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`;
+  h+=`<p style="font-family:'Courier New',monospace"><b>Verification code: ${esc(rep.code)}</b><br>Timestamp: ${esc(rep.iso)} &nbsp; Activity: ${ACTIVITY.slug}</p>`;
+  h+=`<p style="margin-top:28px">______________________________ Student signature &nbsp;&nbsp; ______________ Date</p>`;
+  h+=`<p style="font-size:8.5pt;font-style:italic">Generated by the LAN121 activity page. Submit this PDF to Canvas. (Save as: ${esc(pdfFileName())})</p>`;
+  $("#report").innerHTML=h;
+  document.body.classList.add("printing-report");
+  const done=()=>{document.body.classList.remove("printing-report");window.removeEventListener("afterprint",done)};
+  window.addEventListener("afterprint",done);window.print();setTimeout(done,1500);
+}
+let jsPdfP=null;
+function loadJsPdf(){
+  if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve(window.jspdf.jsPDF);
+  if(jsPdfP)return jsPdfP;
+  jsPdfP=new Promise((res,rej)=>{
+    const s=document.createElement("script");const tm=setTimeout(()=>rej(new Error("timeout")),12000);
+    s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    s.onload=()=>{clearTimeout(tm);window.jspdf&&window.jspdf.jsPDF?res(window.jspdf.jsPDF):rej(new Error("missing"))};
+    s.onerror=()=>{clearTimeout(tm);rej(new Error("load"))};
+    document.head.appendChild(s);
+  }).catch(err=>{jsPdfP=null;throw err});
+  return jsPdfP;
+}
+$("#pdfBtn").onclick=()=>{
+  if(!studentValid()){refreshStudent();return}
+  const pb=$("#pdfBtn");pb.disabled=true;
+  const {g,stamp}=gradeNow(false);   /* always grade fresh so the PDF matches the page */
+  const rep={g,name:cleanName(),id:idEl.value.trim(),section:secEl.value,iso:stamp.toISOString(),local:dateTimeStr(stamp),code:""};
+  const payload=[rep.name,rep.id,rep.section,ACTIVITY.slug,fmt(g.pct),rep.iso,ACTIVITY.salt].join("|");
+  setSaveStatus("Building your PDF…");
+  sha256Hex(payload).then(hex=>{
+    rep.code=hex.slice(0,12).toUpperCase();
+    return loadJsPdf().then(J=>{buildPdf(J,rep);setSaveStatus("PDF downloaded: "+pdfFileName()+". Submit it to Canvas.")},
+      ()=>{setSaveStatus('The PDF library could not load (offline?). Opening the print dialog: choose "Save as PDF".');printReport(rep)});
+  }).catch(()=>{
+    setSaveStatus("Something went wrong building the PDF. Opening the print dialog instead.");
+    if(!rep.code)rep.code=sha256Fallback(unescape(encodeURIComponent(payload))).slice(0,12).toUpperCase();
+    printReport(rep);
+  }).then(()=>{pb.disabled=!studentValid()});
 };
+
+/* ---------- startup ---------- */
+renderRubric();
+restore();
+refreshStudent();
+dirty=false;
+
 })();
 </script>
 </body>
