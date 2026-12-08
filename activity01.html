@@ -8,9 +8,10 @@
   :root{
     --paper:#F4F7F9; --card:#FFFFFF; --ink:#17242E; --muted:#5B6B78;
     --line:#DCE4EA; --blue:#145DA0; --blue-soft:#E3EEF8;
-    --green:#1E9E62; --green-soft:#E4F4EC;
+    --green:#157A4B; --green-soft:#E4F4EC;
     --d1:#145DA0; --amber:#B45309; --amber-soft:#FDF0DF;
     --red:#B3403A; --red-soft:#FBEAE9;
+    --on-accent:#FFFFFF;
     --shadow:0 2px 10px rgba(23,36,46,.08);
     --radius:14px;
     --mono:ui-monospace,'SF Mono','Cascadia Code','Consolas',Menlo,monospace;
@@ -22,6 +23,7 @@
     --green:#4FC08D; --green-soft:#123626;
     --d1:#5BA3E0; --amber:#E0A458; --amber-soft:#33270F;
     --red:#E08079; --red-soft:#3A1B19;
+    --on-accent:#0D1620;
     --shadow:0 2px 12px rgba(0,0,0,.4);
   }
   *{margin:0;padding:0;box-sizing:border-box}
@@ -30,11 +32,12 @@
   body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.65;transition:background .3s,color .3s}
   a{color:var(--blue)}
   .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
   /* ---------- Header ---------- */
   header{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
-  .hdr{display:flex;align-items:center;gap:14px;padding:12px 0}
-  .badge{font-family:var(--mono);font-weight:700;font-size:.8rem;background:var(--blue);color:#fff;padding:6px 10px;border-radius:8px;letter-spacing:.06em;white-space:nowrap}
+  .hdr{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+  .badge{font-family:var(--mono);font-weight:700;font-size:.8rem;background:var(--blue);color:var(--on-accent);padding:6px 10px;border-radius:8px;letter-spacing:.06em;white-space:nowrap}
   .hdr h1{font-size:1rem;font-weight:700;letter-spacing:-.01em}
   .hdr .sub{font-size:.72rem;color:var(--muted);font-family:var(--mono)}
   .hdr-spacer{flex:1}
@@ -53,6 +56,7 @@
 
   /* ---------- Sections ---------- */
   section{padding:30px 0 6px}
+  section,.acc{scroll-margin-top:140px}
   .sec-head{display:flex;align-items:center;gap:11px;margin-bottom:14px}
   .sec-head .ic{font-size:1.3rem}
   .sec-head h2{font-size:1.3rem;font-weight:800;letter-spacing:-.01em}
@@ -113,7 +117,7 @@
   .flip-front .fic{font-size:1.5rem;margin-bottom:8px}
   .flip-front b{font-size:.9rem;line-height:1.25}
   .flip-front .hint{font-family:var(--mono);font-size:.62rem;color:var(--muted);margin-top:9px;letter-spacing:.06em}
-  .flip-back{background:var(--blue);color:#fff;transform:rotateY(180deg);font-size:.76rem;line-height:1.42}
+  .flip-back{background:var(--blue);color:var(--on-accent);transform:rotateY(180deg);font-size:.76rem;line-height:1.42}
   .flip:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:12px}
 
   /* ---------- SVG figures ---------- */
@@ -154,24 +158,30 @@
   .q .qnum{font-family:var(--mono);color:var(--blue);margin-right:6px}
   .q label{display:flex;gap:10px;align-items:flex-start;padding:8px 11px;border:1px solid var(--line);border-radius:9px;margin-bottom:7px;cursor:pointer;font-size:.88rem;background:var(--card)}
   .q label:hover{border-color:var(--blue)}
+  .q label:focus-within{outline:3px solid var(--blue);outline-offset:1px}
   .q input{margin-top:4px;accent-color:var(--blue)}
   .q .rat{display:none;border-radius:9px;padding:11px 14px;font-size:.85rem;margin-top:9px}
   .q.correct .rat{display:block;background:var(--green-soft)}
   .q.wrong .rat{display:block;background:var(--red-soft)}
+  .q.revealed .rat{display:block;background:var(--blue-soft)}
   .q.correct label.ans{border-color:var(--green);background:var(--green-soft)}
   .q.wrong label.picked{border-color:var(--red);background:var(--red-soft)}
-  .q.wrong label.ans{border-color:var(--green)}
+  .q.wrong label.ans,.q.revealed label.ans{border-color:var(--green)}
+  .q .qnote{display:none;font-family:var(--mono);font-size:.74rem;margin-top:8px;color:var(--amber)}
+  .q.skipped .qnote.skip,.q.nocredit .qnote.nc{display:block}
   .quiz-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:6px}
   .btn{border:none;border-radius:999px;padding:11px 26px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:var(--sans)}
-  .btn.primary{background:var(--blue);color:#fff}
+  .btn.primary{background:var(--blue);color:var(--on-accent)}
   .btn.ghost{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
   .btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
   #quizScore{font-weight:800;font-size:1rem}
 
   footer{margin-top:50px;border-top:1px solid var(--line);background:var(--card);padding:24px 0 32px;text-align:center;font-size:.8rem;color:var(--muted)}
   .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:34px;flex-wrap:wrap}
   .navrow a{text-decoration:none;font-weight:700;font-size:.9rem;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:11px 22px;color:var(--ink);box-shadow:var(--shadow)}
   .navrow a:hover{color:var(--blue)}
+  .navrow a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 
   @media(max-width:640px){ .hdr h1{font-size:.85rem} .hdr .sub{display:none} }
 
@@ -179,9 +189,12 @@
   .tool-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px;margin:14px 0}
   .tool-card{display:block;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:11px;padding:13px 16px;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
   .tool-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .tool-card:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   .tool-card .tt{font-weight:700;font-size:.88rem}
   .tool-card .td{font-size:.76rem;color:var(--muted);margin-top:3px;line-height:1.45}
   .tool-card .tg{font-family:var(--mono);font-size:.68rem;color:var(--amber);font-weight:700;margin-top:8px;letter-spacing:.05em}
+  .tool-card.visited{border-left-color:var(--green)}
+  .tool-card.visited .tg::after{content:'  ✓ OPENED';color:var(--green)}
   .match-row{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 15px;margin:8px 0;flex-wrap:wrap}
   .match-row .mr-l{font-weight:700;font-size:.88rem}
   .match-row .mr-l .dnum{font-family:var(--mono);font-size:.68rem;color:var(--muted);display:block;letter-spacing:.06em}
@@ -191,6 +204,7 @@
   .match-row.wrong{border-color:var(--red);background:var(--red-soft)}
   .alloc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 15px;flex-wrap:wrap}
   .alloc-row input{width:80px;background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:.9rem;text-align:center}
+  .alloc-row input:focus-visible{outline:3px solid var(--blue)}
   .alloc-row.right{border-color:var(--green);background:var(--green-soft)}
   .alloc-row.wrong{border-color:var(--red);background:var(--red-soft)}
   .alloc-total{font-family:var(--mono);font-size:.8rem;margin-top:8px}
@@ -198,12 +212,75 @@
   .pts{font-family:var(--mono);font-size:.66rem;letter-spacing:.07em;background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:4px 11px;font-weight:800}
   .task-status{font-family:var(--mono);font-size:.75rem;margin-left:auto}
   .task-status.good{color:var(--green)} .task-status.part{color:var(--amber)} .task-status.none{color:var(--muted)}
-  .score-panel{background:linear-gradient(135deg,var(--blue),#1F4E79);color:#fff;border-radius:16px;padding:26px 28px;margin:26px 0}
-  [data-theme="dark"] .score-panel{background:linear-gradient(135deg,#123A5C,#0E2C46)}
-  .score-panel h2{font-size:1.15rem;margin-bottom:6px}
-  .score-panel .big{font-size:2.3rem;font-weight:800;font-family:var(--mono)}
-  .score-panel .brk{font-family:var(--mono);font-size:.78rem;opacity:.92;margin-top:10px;line-height:1.9}
-  .score-panel .btn{margin-top:14px}
+
+  /* ---------- Action bar (Save / Grade / PDF) ---------- */
+  .actionbar{border-top:1px solid var(--line);background:var(--card)}
+  .ab-row{display:flex;align-items:center;gap:8px;padding:8px 0;flex-wrap:wrap}
+  .btn.sm{padding:8px 16px;font-size:.82rem}
+  .btn.xs{padding:6px 12px;font-size:.74rem}
+  .btn.save{background:var(--green);color:var(--on-accent)}
+  .btn.pdf{background:var(--amber);color:var(--on-accent)}
+  [data-theme="dark"] .btn.save,[data-theme="dark"] .btn.pdf{color:#0D1620}
+  .btn.danger{background:var(--red);color:var(--on-accent)}
+  .ab-status{font-family:var(--mono);font-size:.72rem;color:var(--muted);flex:1 1 200px;min-width:0}
+  .ab-gate{font-family:var(--mono);font-size:.72rem;color:var(--amber);width:100%}
+  .ab-gate:empty{display:none}
+  .clear-confirm{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.78rem;font-weight:700;color:var(--red)}
+  .clear-confirm[hidden]{display:none}
+
+  /* ---------- Student information panel ---------- */
+  .stu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .field label{display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;color:var(--muted);margin-bottom:6px;font-weight:700}
+  .field .req{color:var(--red)}
+  .field input,.field select{width:100%;background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;font-size:.92rem;font-family:var(--sans)}
+  .field input:focus-visible,.field select:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+  .field input[aria-invalid="true"],.field select[aria-invalid="true"]{border-color:var(--red)}
+  .field .hint{font-size:.74rem;color:var(--muted);margin-top:5px}
+  .field .ferr{font-size:.76rem;color:var(--red);margin-top:5px;font-weight:700}
+  .field .ferr:empty{display:none}
+  .stu-msg{font-size:.84rem;margin-top:14px;padding:10px 14px;border-radius:9px;background:var(--blue-soft)}
+  .stu-msg:empty{display:none}
+
+  /* ---------- Results panel ---------- */
+  .gbox{display:flex;align-items:center;gap:22px;flex-wrap:wrap;border-radius:12px;padding:18px 22px;border:2px solid;margin-bottom:16px}
+  .gbox.pass{background:var(--green-soft);border-color:var(--green)}
+  .gbox.fail{background:var(--red-soft);border-color:var(--red)}
+  .gbox .gpct{font-family:var(--mono);font-size:2.4rem;font-weight:800;line-height:1}
+  .gbox.pass .gpct{color:var(--green)} .gbox.fail .gpct{color:var(--red)}
+  .gbox .gmeta{font-size:.88rem}
+  .gbox .gverdict{font-family:var(--mono);font-weight:800;font-size:.8rem;letter-spacing:.06em}
+  .gbox.pass .gverdict{color:var(--green)} .gbox.fail .gverdict{color:var(--red)}
+  .rtbl td.num,.rtbl th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+  .rtbl tr.cat td{font-weight:800;background:var(--card)}
+  .rtbl tr.tot td{font-weight:800;border-top:2px solid var(--line)}
+  .rtbl .how{display:block;font-size:.74rem;color:var(--muted)}
+  .raise{padding-left:22px;font-size:.88rem;margin-top:8px}
+  .raise li{margin-bottom:6px}
+  .results-panel h3{font-size:1rem;margin:18px 0 6px}
+  #resultsHead:focus{outline:none}
+  #resultsHead:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+  .gnote{font-size:.8rem;color:var(--muted);margin-top:12px}
+
+  #printReport{display:none}
+  @media print{
+    header,.navrow,footer{display:none!important}
+    body.printing-report > *:not(#printReport){display:none!important}
+    body.printing-report #printReport{display:block!important;color:#000;background:#fff;font-family:Arial,Helvetica,sans-serif;font-size:11pt}
+    #printReport .pr-band{background:#1F4E79!important;color:#fff!important;padding:12px 16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printReport table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #999;font-size:10pt}
+    #printReport th,#printReport td{border:1px solid #bbb;padding:4px 6px;color:#000;background:#fff}
+    #printReport .pr-box{display:inline-block;padding:10px 16px;color:#fff!important;font-weight:bold;font-size:16pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+
+  @media(max-width:480px){
+    .wrap{padding:0 14px}
+    .hdr{gap:8px;padding:8px 0}
+    .hdr h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+    .btn.sm{padding:7px 12px;font-size:.78rem}
+    .panel{padding:18px 16px}
+    .acc-body{padding:4px 14px 18px}
+    .gbox .gpct{font-size:2rem}
+  }
 </style>
 </head>
 <body>
@@ -217,7 +294,22 @@
     </div>
     <div class="hdr-spacer"></div>
     <a class="back" href="index.html">← Course Home</a>
-    <button id="themeBtn" aria-label="Toggle dark mode">🌙 Dark</button>
+    <button id="themeBtn" type="button" aria-label="Toggle dark mode" aria-pressed="false">🌙 Dark</button>
+  </div>
+  <div class="actionbar">
+    <div class="wrap ab-row" role="group" aria-label="Save, grade, and download your work">
+      <button type="button" class="btn sm save" id="saveBtn">💾 Save my work</button>
+      <button type="button" class="btn sm primary" id="gradeBtn" disabled aria-describedby="gateNote">✅ Grade it</button>
+      <button type="button" class="btn sm pdf" id="pdfBtn" disabled aria-describedby="gateNote">📄 Download PDF</button>
+      <button type="button" class="btn xs ghost" id="clearBtn">🗑 Clear my work</button>
+      <span class="clear-confirm" id="clearConfirm" hidden>
+        <span id="clearQ">Erase all saved work for this exercise?</span>
+        <button type="button" class="btn xs danger" id="clearYes" aria-describedby="clearQ">Yes, clear it</button>
+        <button type="button" class="btn xs ghost" id="clearNo">Cancel</button>
+      </span>
+      <span class="ab-status" id="saveStatus" role="status" aria-live="polite">Not saved yet</span>
+      <span class="ab-gate" id="gateNote" aria-live="polite"></span>
+    </div>
   </div>
 </header>
 
@@ -228,11 +320,46 @@
     <div class="tagrow">
       <span class="tag">GRADED EXERCISE 1</span>
       <span class="tag">ACCOMPANIES LESSON 1</span>
-      <span class="tag exam">6 GRADED TASKS · 30 POINTS</span>
+      <span class="tag exam">6 GRADED TASKS · 100-POINT RUBRIC</span>
     </div>
     <h2>Deep Analysis: Know the Exam Before You Study for It</h2>
-    <p class="lede">Professionals don't study blind — they profile the exam first. In this exercise you'll dissect the CompTIA Network+ N10-009: its structure, domains and weights, question formats, scoring, and where it sits in the certification pathway. You'll use the official resources below to hunt down facts, classify real objective topics into their domains, take apart the anatomy of an exam question, and build a study plan whose hours actually match the exam's weighting. Every task is auto-graded; grade tasks individually as you go, then grade the whole exercise at the bottom and record your score in the LMS.</p>
+    <p class="lede">Professionals don't study blind — they profile the exam first. In this exercise you'll dissect the CompTIA Network+ N10-009: its structure, domains and weights, question formats, scoring, and where it sits in the certification pathway. You'll use the official resources below to hunt down facts, classify real objective topics into their domains, take apart the anatomy of an exam question, and build a study plan whose hours actually match the exam's weighting. Every task is auto-graded: check each task as you go, press <strong>Save my work</strong> often, then press <strong>Grade it</strong> and <strong>Download PDF</strong> and submit the PDF to Canvas.</p>
   </div>
+
+  <!-- ================= STUDENT INFORMATION ================= -->
+  <section id="student" aria-labelledby="studentHead">
+    <div class="sec-head"><span class="ic" aria-hidden="true">🪪</span><h2 id="studentHead">Student information</h2></div>
+    <div class="panel">
+      <div class="stu-grid">
+        <div class="field">
+          <label for="stuName">FULL NAME <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="stuName" autocomplete="name" maxlength="80" required aria-required="true" aria-describedby="stuNameHint stuNameErr" placeholder="First Last">
+          <div class="hint" id="stuNameHint">As it appears in Canvas.</div>
+          <div class="ferr" id="stuNameErr"></div>
+        </div>
+        <div class="field">
+          <label for="stuId">STUDENT ID NUMBER <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="stuId" inputmode="numeric" autocomplete="off" maxlength="15" required aria-required="true" aria-describedby="stuIdHint stuIdErr" placeholder="Digits only">
+          <div class="hint" id="stuIdHint">Digits only. Never saved on this computer — re-enter it after a reload.</div>
+          <div class="ferr" id="stuIdErr"></div>
+        </div>
+        <div class="field">
+          <label for="stuSection">CLASS SECTION <span class="req" aria-hidden="true">*</span></label>
+          <select id="stuSection" required aria-required="true" aria-describedby="stuSectionErr">
+            <option value="">Select section</option>
+            <option value="100">100</option>
+            <option value="101">101</option>
+            <option value="300">300</option>
+            <option value="301">301</option>
+            <option value="350">350</option>
+            <option value="351">351</option>
+          </select>
+          <div class="ferr" id="stuSectionErr"></div>
+        </div>
+      </div>
+      <p class="stu-msg" id="stuMsg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
 
   <!-- ================= OBJECTIVES ================= -->
   <section id="objectives">
@@ -253,24 +380,24 @@
   <section id="resources">
     <div class="sec-head"><span class="ic">📚</span><h2>Exam Resources — Use These to Complete the Tasks</h2></div>
     <div class="panel">
-      <p>Several tasks below are scavenger hunts: the answers live in these official sources. Open them in new tabs and investigate like a professional.</p>
+      <p>Several tasks below are scavenger hunts: the answers live in these official sources. Open them in new tabs and investigate like a professional. <em>(Opening all four counts toward your grade.)</em></p>
       <div class="tool-row">
-        <a class="tool-card" href="https://www.comptia.org/certifications/network" target="_blank" rel="noopener">
+        <a class="tool-card" data-res="comptia" href="https://www.comptia.org/certifications/network" target="_blank" rel="noopener">
           <div class="tt">🏛️ Official CompTIA Network+ Page</div>
           <div class="td">The authoritative source: exam code, question count, length, passing score, price, and recommended experience.</div>
           <div class="tg">OPEN RESOURCE ↗</div>
         </a>
-        <a class="tool-card" href="https://www.comptia.org/resources/exam-objectives" target="_blank" rel="noopener">
+        <a class="tool-card" data-res="objectives" href="https://www.comptia.org/resources/exam-objectives" target="_blank" rel="noopener">
           <div class="tt">📄 N10-009 Exam Objectives (PDF)</div>
           <div class="td">Download the full objectives document — the exam's complete blueprint. Tasks 1 and 3 come straight from it.</div>
           <div class="tg">OPEN RESOURCE ↗</div>
         </a>
-        <a class="tool-card" href="https://www.professormesser.com/network-plus/n10-009/n10-009-video/n10-009-training-course/" target="_blank" rel="noopener">
+        <a class="tool-card" data-res="messer" href="https://www.professormesser.com/network-plus/n10-009/n10-009-video/n10-009-training-course/" target="_blank" rel="noopener">
           <div class="tt">🎬 Professor Messer — Free N10-009 Course</div>
           <div class="td">The classic free video series, organized by the same objectives. Bookmark it now; you'll use it all semester.</div>
           <div class="tg">OPEN RESOURCE ↗</div>
         </a>
-        <a class="tool-card" href="lesson01.html">
+        <a class="tool-card" data-res="lesson" href="lesson01.html" target="_blank" rel="noopener">
           <div class="tt">🏠 LAN 121 Lesson 1</div>
           <div class="td">Your lesson companion — the course's own tour of the exam and the semester roadmap.</div>
           <div class="tg">OPEN LESSON →</div>
@@ -285,32 +412,32 @@
 
     <!-- TASK 1 -->
     <div class="acc open" id="task1">
-      <button class="acc-btn" aria-expanded="true">
+      <button class="acc-btn" type="button" aria-expanded="true">
         <span class="aic">⚖️</span>
-        <span class="at"><h3>Task 1 — Match Each Domain to Its Exam Weight</h3><span class="asub">5 POINTS · SOURCE: THE EXAM OBJECTIVES PDF</span></span>
+        <span class="at"><h3>Task 1 — Match Each Domain to Its Exam Weight</h3><span class="asub">12 POINTS · PRACTICE · SOURCE: THE EXAM OBJECTIVES PDF</span></span>
         <span class="chev">▼</span>
       </button>
       <div class="acc-body">
-        <div class="task-head"><span class="pts">5 PTS</span><span class="task-status none" id="st1">NOT GRADED</span></div>
+        <div class="task-head"><span class="pts">12 PTS</span><span class="task-status none" id="st1" aria-live="polite">NOT CHECKED</span></div>
         <p>Open the N10-009 objectives and assign each domain its official percentage. Each weight is used exactly once — and notice which domain is the heavyweight.</p>
-        <div class="match-row" data-key="23"><span class="mr-l"><span class="dnum">DOMAIN 1.0</span>Networking Concepts</span><select class="exsel t1"><option value="">— select —</option><option>14</option><option>19</option><option>20</option><option>23</option><option>24</option></select></div>
-        <div class="match-row" data-key="20"><span class="mr-l"><span class="dnum">DOMAIN 2.0</span>Network Implementations</span><select class="exsel t1"><option value="">— select —</option><option>14</option><option>19</option><option>20</option><option>23</option><option>24</option></select></div>
-        <div class="match-row" data-key="19"><span class="mr-l"><span class="dnum">DOMAIN 3.0</span>Network Operations</span><select class="exsel t1"><option value="">— select —</option><option>14</option><option>19</option><option>20</option><option>23</option><option>24</option></select></div>
-        <div class="match-row" data-key="14"><span class="mr-l"><span class="dnum">DOMAIN 4.0</span>Network Security</span><select class="exsel t1"><option value="">— select —</option><option>14</option><option>19</option><option>20</option><option>23</option><option>24</option></select></div>
-        <div class="match-row" data-key="24"><span class="mr-l"><span class="dnum">DOMAIN 5.0</span>Network Troubleshooting</span><select class="exsel t1"><option value="">— select —</option><option>14</option><option>19</option><option>20</option><option>23</option><option>24</option></select></div>
-        <div class="quiz-actions"><button class="btn primary" data-grade="1">Grade Task 1</button></div>
+        <div class="match-row" data-key="23"><span class="mr-l"><span class="dnum">DOMAIN 1.0</span>Networking Concepts</span><select class="exsel t1" aria-label="Domain 1.0 Networking Concepts weight"><option value="">— select —</option><option>14</option><option>19</option><option>20</option><option>23</option><option>24</option></select></div>
+        <div class="match-row" data-key="20"><span class="mr-l"><span class="dnum">DOMAIN 2.0</span>Network Implementations</span><select class="exsel t1" aria-label="Domain 2.0 Network Implementations weight"><option value="">— select —</option><option>14</option><option>19</option><option>20</option><option>23</option><option>24</option></select></div>
+        <div class="match-row" data-key="19"><span class="mr-l"><span class="dnum">DOMAIN 3.0</span>Network Operations</span><select class="exsel t1" aria-label="Domain 3.0 Network Operations weight"><option value="">— select —</option><option>14</option><option>19</option><option>20</option><option>23</option><option>24</option></select></div>
+        <div class="match-row" data-key="14"><span class="mr-l"><span class="dnum">DOMAIN 4.0</span>Network Security</span><select class="exsel t1" aria-label="Domain 4.0 Network Security weight"><option value="">— select —</option><option>14</option><option>19</option><option>20</option><option>23</option><option>24</option></select></div>
+        <div class="match-row" data-key="24"><span class="mr-l"><span class="dnum">DOMAIN 5.0</span>Network Troubleshooting</span><select class="exsel t1" aria-label="Domain 5.0 Network Troubleshooting weight"><option value="">— select —</option><option>14</option><option>19</option><option>20</option><option>23</option><option>24</option></select></div>
+        <div class="quiz-actions"><button class="btn primary" type="button" data-grade="1">Grade Task 1</button></div>
       </div>
     </div>
 
     <!-- TASK 2 -->
     <div class="acc open" id="task2">
-      <button class="acc-btn" aria-expanded="true">
+      <button class="acc-btn" type="button" aria-expanded="true">
         <span class="aic">🔎</span>
-        <span class="at"><h3>Task 2 — Exam Facts Scavenger Hunt</h3><span class="asub">5 POINTS · SOURCE: THE OFFICIAL CERTIFICATION PAGE</span></span>
+        <span class="at"><h3>Task 2 — Exam Facts Scavenger Hunt</h3><span class="asub">11 POINTS · KNOWLEDGE CHECK · SOURCE: THE OFFICIAL CERTIFICATION PAGE</span></span>
         <span class="chev">▼</span>
       </button>
       <div class="acc-body">
-        <div class="task-head"><span class="pts">5 PTS</span><span class="task-status none" id="st2">NOT GRADED</span></div>
+        <div class="task-head"><span class="pts">11 PTS</span><span class="task-status none" id="st2" aria-live="polite">NOT CHECKED</span></div>
         <p>Hunt these facts down on CompTIA's official Network+ page. No guessing — verify.</p>
         <div class="q" data-answer="b"><div class="qt"><span class="qnum">2.1</span> What is the current Network+ exam code?</div>
           <label><input type="radio" name="t2q1" value="a"> N10-008</label>
@@ -347,41 +474,41 @@
           <label><input type="radio" name="t2q5" value="d"> Multiple-choice (single and multiple response) plus performance-based questions (PBQs)</label>
           <div class="rat"><strong>Answer:</strong> MCQs plus PBQs — interactive simulations like dragging cables, configuring a switch, or ordering troubleshooting steps. Task 4 dissects the MCQ side.</div>
         </div>
-        <div class="quiz-actions"><button class="btn primary" data-grade="2">Grade Task 2</button></div>
+        <div class="quiz-actions"><button class="btn primary" type="button" data-grade="2">Grade Task 2</button></div>
       </div>
     </div>
 
     <!-- TASK 3 -->
     <div class="acc open" id="task3">
-      <button class="acc-btn" aria-expanded="true">
+      <button class="acc-btn" type="button" aria-expanded="true">
         <span class="aic">🗂️</span>
-        <span class="at"><h3>Task 3 — Classify Topics into Their Domains</h3><span class="asub">8 POINTS · SOURCE: THE OBJECTIVES PDF — SKIM EACH DOMAIN'S TOPIC LIST</span></span>
+        <span class="at"><h3>Task 3 — Classify Topics into Their Domains</h3><span class="asub">20 POINTS · PRACTICE · SOURCE: THE OBJECTIVES PDF — SKIM EACH DOMAIN'S TOPIC LIST</span></span>
         <span class="chev">▼</span>
       </button>
       <div class="acc-body">
-        <div class="task-head"><span class="pts">8 PTS</span><span class="task-status none" id="st3">NOT GRADED</span></div>
+        <div class="task-head"><span class="pts">20 PTS</span><span class="task-status none" id="st3" aria-live="polite">NOT CHECKED</span></div>
         <p>These eight topics are lifted from the objectives. File each under its domain — this is also a preview of your whole semester.</p>
-        <div class="match-row" data-key="1"><span class="mr-l">Compare the OSI reference model layers</span><select class="exsel t3"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
-        <div class="match-row" data-key="2"><span class="mr-l">Configure 802.1Q VLAN trunking</span><select class="exsel t3"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
-        <div class="match-row" data-key="1"><span class="mr-l">Subnet an IPv4 network using VLSM</span><select class="exsel t3"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
-        <div class="match-row" data-key="3"><span class="mr-l">Interpret NetFlow data and SNMP traps</span><select class="exsel t3"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
-        <div class="match-row" data-key="4"><span class="mr-l">Implement 802.1X network access control</span><select class="exsel t3"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
-        <div class="match-row" data-key="5"><span class="mr-l">Diagnose climbing CRC errors on an interface</span><select class="exsel t3"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
-        <div class="match-row" data-key="2"><span class="mr-l">Configure OSPF dynamic routing</span><select class="exsel t3"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
-        <div class="match-row" data-key="3"><span class="mr-l">Select a cold, warm, or hot disaster recovery site</span><select class="exsel t3"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
-        <div class="quiz-actions"><button class="btn primary" data-grade="3">Grade Task 3</button></div>
+        <div class="match-row" data-key="1"><span class="mr-l">Compare the OSI reference model layers</span><select class="exsel t3" aria-label="Domain for: Compare the OSI reference model layers"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
+        <div class="match-row" data-key="2"><span class="mr-l">Configure 802.1Q VLAN trunking</span><select class="exsel t3" aria-label="Domain for: Configure 802.1Q VLAN trunking"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
+        <div class="match-row" data-key="1"><span class="mr-l">Subnet an IPv4 network using VLSM</span><select class="exsel t3" aria-label="Domain for: Subnet an IPv4 network using VLSM"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
+        <div class="match-row" data-key="3"><span class="mr-l">Interpret NetFlow data and SNMP traps</span><select class="exsel t3" aria-label="Domain for: Interpret NetFlow data and SNMP traps"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
+        <div class="match-row" data-key="4"><span class="mr-l">Implement 802.1X network access control</span><select class="exsel t3" aria-label="Domain for: Implement 802.1X network access control"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
+        <div class="match-row" data-key="5"><span class="mr-l">Diagnose climbing CRC errors on an interface</span><select class="exsel t3" aria-label="Domain for: Diagnose climbing CRC errors on an interface"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
+        <div class="match-row" data-key="2"><span class="mr-l">Configure OSPF dynamic routing</span><select class="exsel t3" aria-label="Domain for: Configure OSPF dynamic routing"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
+        <div class="match-row" data-key="3"><span class="mr-l">Select a cold, warm, or hot disaster recovery site</span><select class="exsel t3" aria-label="Domain for: Select a cold, warm, or hot disaster recovery site"><option value="">— domain —</option><option value="1">1.0 Concepts</option><option value="2">2.0 Implementations</option><option value="3">3.0 Operations</option><option value="4">4.0 Security</option><option value="5">5.0 Troubleshooting</option></select></div>
+        <div class="quiz-actions"><button class="btn primary" type="button" data-grade="3">Grade Task 3</button></div>
       </div>
     </div>
 
     <!-- TASK 4 -->
     <div class="acc open" id="task4">
-      <button class="acc-btn" aria-expanded="true">
+      <button class="acc-btn" type="button" aria-expanded="true">
         <span class="aic">🔬</span>
-        <span class="at"><h3>Task 4 — Anatomy of an Exam Question</h3><span class="asub">3 POINTS · DISSECT A REALISTIC N10-009 ITEM</span></span>
+        <span class="at"><h3>Task 4 — Anatomy of an Exam Question</h3><span class="asub">7 POINTS · KNOWLEDGE CHECK · DISSECT A REALISTIC N10-009 ITEM</span></span>
         <span class="chev">▼</span>
       </button>
       <div class="acc-body">
-        <div class="task-head"><span class="pts">3 PTS</span><span class="task-status none" id="st4">NOT GRADED</span></div>
+        <div class="task-head"><span class="pts">7 PTS</span><span class="task-status none" id="st4" aria-live="polite">NOT CHECKED</span></div>
         <p>Read this exam-style item like a test designer, then answer the three analysis questions.</p>
         <div class="callout tip"><span class="cic">🧪</span><span><strong>SAMPLE ITEM:</strong> "A technician replaces a switch. Afterward, a server's link shows up/up, but users report the connection is extremely slow, and the interface counters show increasing late collisions and CRC errors. Which of the following is the <em>MOST likely</em> cause? &nbsp;(A) DNS misconfiguration &nbsp;(B) Duplex mismatch &nbsp;(C) DHCP scope exhaustion &nbsp;(D) Invalid SSL certificate"</span></div>
         <div class="q" data-answer="b"><div class="qt"><span class="qnum">4.1</span> What is the correct answer to the sample item?</div>
@@ -405,44 +532,44 @@
           <label><input type="radio" name="t4q3" value="d"> They are all deprecated protocols</label>
           <div class="rat"><strong>Answer:</strong> Good distractors are real and familiar — DNS, DHCP, SSL — but their failure modes (name resolution, addressing, certificates) can't produce these Layer 1/2 counters. Match SYMPTOMS to failure modes, not vocabulary to vocabulary. Also notice the qualifier "MOST likely": several answers may be possible; one best fits the evidence.</div>
         </div>
-        <div class="quiz-actions"><button class="btn primary" data-grade="4">Grade Task 4</button></div>
+        <div class="quiz-actions"><button class="btn primary" type="button" data-grade="4">Grade Task 4</button></div>
       </div>
     </div>
 
     <!-- TASK 5 -->
     <div class="acc open" id="task5">
-      <button class="acc-btn" aria-expanded="true">
+      <button class="acc-btn" type="button" aria-expanded="true">
         <span class="aic">📐</span>
-        <span class="at"><h3>Task 5 — Build a Weight-Proportional Study Plan</h3><span class="asub">5 POINTS · ALLOCATE EXACTLY 24 HOURS ACROSS THE FIVE DOMAINS</span></span>
+        <span class="at"><h3>Task 5 — Build a Weight-Proportional Study Plan</h3><span class="asub">16 POINTS · PRACTICE · ALLOCATE EXACTLY 24 HOURS ACROSS THE FIVE DOMAINS</span></span>
         <span class="chev">▼</span>
       </button>
       <div class="acc-body">
-        <div class="task-head"><span class="pts">5 PTS</span><span class="task-status none" id="st5">NOT GRADED</span></div>
+        <div class="task-head"><span class="pts">16 PTS</span><span class="task-status none" id="st5" aria-live="polite">NOT CHECKED</span></div>
         <p>You have <strong>24 study hours</strong> before a practice exam. Distribute them (whole or half hours) in proportion to each domain's official weight — within ±1.5 hours of the mathematically proportional value. Your Task 1 answers are the input: <em>weight% × 24 hours</em>.</p>
-        <div class="alloc-row" data-w="23"><span class="mr-l"><span class="dnum">DOMAIN 1.0 · 23%</span>Networking Concepts</span><span><input type="number" class="t5" min="0" max="24" step="0.5" value="0"> hrs</span></div>
-        <div class="alloc-row" data-w="20"><span class="mr-l"><span class="dnum">DOMAIN 2.0 · 20%</span>Network Implementations</span><span><input type="number" class="t5" min="0" max="24" step="0.5" value="0"> hrs</span></div>
-        <div class="alloc-row" data-w="19"><span class="mr-l"><span class="dnum">DOMAIN 3.0 · 19%</span>Network Operations</span><span><input type="number" class="t5" min="0" max="24" step="0.5" value="0"> hrs</span></div>
-        <div class="alloc-row" data-w="14"><span class="mr-l"><span class="dnum">DOMAIN 4.0 · 14%</span>Network Security</span><span><input type="number" class="t5" min="0" max="24" step="0.5" value="0"> hrs</span></div>
-        <div class="alloc-row" data-w="24"><span class="mr-l"><span class="dnum">DOMAIN 5.0 · 24%</span>Network Troubleshooting</span><span><input type="number" class="t5" min="0" max="24" step="0.5" value="0"> hrs</span></div>
-        <div class="alloc-total" id="allocTotal">TOTAL: 0 / 24 hours</div>
-        <div class="quiz-actions"><button class="btn primary" data-grade="5">Grade Task 5</button></div>
+        <div class="alloc-row" data-w="23"><span class="mr-l"><span class="dnum">DOMAIN 1.0 · 23%</span>Networking Concepts</span><span><input type="number" class="t5" min="0" max="24" step="0.5" value="0" aria-label="Hours for Domain 1.0 Networking Concepts"> hrs</span></div>
+        <div class="alloc-row" data-w="20"><span class="mr-l"><span class="dnum">DOMAIN 2.0 · 20%</span>Network Implementations</span><span><input type="number" class="t5" min="0" max="24" step="0.5" value="0" aria-label="Hours for Domain 2.0 Network Implementations"> hrs</span></div>
+        <div class="alloc-row" data-w="19"><span class="mr-l"><span class="dnum">DOMAIN 3.0 · 19%</span>Network Operations</span><span><input type="number" class="t5" min="0" max="24" step="0.5" value="0" aria-label="Hours for Domain 3.0 Network Operations"> hrs</span></div>
+        <div class="alloc-row" data-w="14"><span class="mr-l"><span class="dnum">DOMAIN 4.0 · 14%</span>Network Security</span><span><input type="number" class="t5" min="0" max="24" step="0.5" value="0" aria-label="Hours for Domain 4.0 Network Security"> hrs</span></div>
+        <div class="alloc-row" data-w="24"><span class="mr-l"><span class="dnum">DOMAIN 5.0 · 24%</span>Network Troubleshooting</span><span><input type="number" class="t5" min="0" max="24" step="0.5" value="0" aria-label="Hours for Domain 5.0 Network Troubleshooting"> hrs</span></div>
+        <div class="alloc-total" id="allocTotal" aria-live="polite">TOTAL: 0 / 24 hours</div>
+        <div class="quiz-actions"><button class="btn primary" type="button" data-grade="5">Grade Task 5</button></div>
         <div class="rat" id="t5rat" style="display:none"><strong>Proportional targets:</strong> D1 ≈ 5.5 h · D2 ≈ 4.8 h · D3 ≈ 4.6 h · D4 ≈ 3.4 h · D5 ≈ 5.8 h. The lesson inside the math: troubleshooting deserves your single biggest block, and security — critical as it is — is the exam's smallest slice.</div>
       </div>
     </div>
 
     <!-- TASK 6 -->
     <div class="acc open" id="task6">
-      <button class="acc-btn" aria-expanded="true">
+      <button class="acc-btn" type="button" aria-expanded="true">
         <span class="aic">🗺️</span>
-        <span class="at"><h3>Task 6 — The Certification Pathway &amp; Staying Certified</h3><span class="asub">4 POINTS · WHERE NETWORK+ FITS, AND HOW LONG IT LASTS</span></span>
+        <span class="at"><h3>Task 6 — The Certification Pathway &amp; Staying Certified</h3><span class="asub">14 POINTS · PRACTICE + KNOWLEDGE CHECK · WHERE NETWORK+ FITS, AND HOW LONG IT LASTS</span></span>
         <span class="chev">▼</span>
       </button>
       <div class="acc-body">
-        <div class="task-head"><span class="pts">4 PTS</span><span class="task-status none" id="st6">NOT GRADED</span></div>
+        <div class="task-head"><span class="pts">14 PTS</span><span class="task-status none" id="st6" aria-live="polite">NOT CHECKED</span></div>
         <p>Order CompTIA's classic "core" certification sequence, then answer the renewal questions.</p>
-        <div class="match-row" data-key="A+"><span class="mr-l"><span class="dnum">STEP 1 — hardware &amp; support foundation</span>Which certification?</span><select class="exsel t6"><option value="">— select —</option><option>A+</option><option>Network+</option><option>Security+</option></select></div>
-        <div class="match-row" data-key="Network+"><span class="mr-l"><span class="dnum">STEP 2 — networking (this course!)</span>Which certification?</span><select class="exsel t6"><option value="">— select —</option><option>A+</option><option>Network+</option><option>Security+</option></select></div>
-        <div class="match-row" data-key="Security+"><span class="mr-l"><span class="dnum">STEP 3 — security baseline</span>Which certification?</span><select class="exsel t6"><option value="">— select —</option><option>A+</option><option>Network+</option><option>Security+</option></select></div>
+        <div class="match-row" data-key="A+"><span class="mr-l"><span class="dnum">STEP 1 — hardware &amp; support foundation</span>Which certification?</span><select class="exsel t6" aria-label="Step 1 certification"><option value="">— select —</option><option>A+</option><option>Network+</option><option>Security+</option></select></div>
+        <div class="match-row" data-key="Network+"><span class="mr-l"><span class="dnum">STEP 2 — networking (this course!)</span>Which certification?</span><select class="exsel t6" aria-label="Step 2 certification"><option value="">— select —</option><option>A+</option><option>Network+</option><option>Security+</option></select></div>
+        <div class="match-row" data-key="Security+"><span class="mr-l"><span class="dnum">STEP 3 — security baseline</span>Which certification?</span><select class="exsel t6" aria-label="Step 3 certification"><option value="">— select —</option><option>A+</option><option>Network+</option><option>Security+</option></select></div>
         <div class="q" data-answer="b"><div class="qt"><span class="qnum">6.1</span> How long is Network+ valid, and how is it kept current?</div>
           <label><input type="radio" name="t6q1" value="a"> Valid forever once earned</label>
           <label><input type="radio" name="t6q1" value="b"> Three years — renewed through Continuing Education Units (CEUs) or by passing a newer/higher exam</label>
@@ -450,25 +577,46 @@
           <label><input type="radio" name="t6q1" value="d"> Five years, no renewal option</label>
           <div class="rat"><strong>Answer:</strong> Three years under CompTIA's Continuing Education program — earn CEUs (training, teaching, higher certs) or renew automatically by passing a higher-level exam like Security+.</div>
         </div>
-        <div class="quiz-actions"><button class="btn primary" data-grade="6">Grade Task 6</button></div>
+        <div class="quiz-actions"><button class="btn primary" type="button" data-grade="6">Grade Task 6</button></div>
       </div>
     </div>
   </section>
 
-  <!-- ================= MASTER SCORE ================= -->
-  <div class="score-panel" id="scorePanel">
-    <h2>📊 Exercise Score</h2>
-    <div class="big" id="masterScore">— / 30</div>
-    <div class="brk" id="masterBreakdown">Grade each task above, then press the button to compute your final score. Record it in the LMS.</div>
-    <div style="margin-top:16px">
-      <label for="studentName" style="font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;display:block;margin-bottom:6px;opacity:.92">STUDENT NAME (appears on the PDF summary)</label>
-      <input type="text" id="studentName" placeholder="Your name…" style="width:min(340px,100%);padding:10px 14px;border-radius:9px;border:none;font-size:.9rem;font-family:var(--sans)">
+  <!-- ================= RESULTS ================= -->
+  <section id="results" aria-labelledby="resultsHead">
+    <div class="sec-head"><span class="ic" aria-hidden="true">📊</span><h2 id="resultsHead" tabindex="-1">Your Grade</h2></div>
+    <div class="panel results-panel">
+      <p id="gradeEmpty">Check each task above, then press <strong>Grade it</strong> in the bar at the top. Your grade appears here; <strong>Download PDF</strong> creates the record you submit to Canvas. Passing is 77%.</p>
+      <div id="gradeOut" hidden>
+        <div class="gbox" id="gBox">
+          <div class="gpct" id="gPct">0%</div>
+          <div class="gmeta">
+            <div class="gverdict" id="gVerdict"></div>
+            <div id="gPts"></div>
+            <div id="gWho"></div>
+          </div>
+        </div>
+        <div class="tbl-scroll">
+          <table class="rtbl">
+            <caption class="sr-only">Your score by rubric item</caption>
+            <thead><tr><th scope="col">Task</th><th scope="col" class="num">Earned</th><th scope="col" class="num">Possible</th></tr></thead>
+            <tbody id="gRows"></tbody>
+          </table>
+        </div>
+        <h3>How to raise your score</h3>
+        <ul class="raise" id="gRaise"></ul>
+      </div>
+      <h3>How this exercise is graded</h3>
+      <div class="tbl-scroll">
+        <table class="rtbl">
+          <caption class="sr-only">Grading rubric</caption>
+          <thead><tr><th scope="col">Category / task</th><th scope="col">How points are earned</th><th scope="col" class="num">Points</th></tr></thead>
+          <tbody id="rubricRows"></tbody>
+        </table>
+      </div>
+      <p class="gnote">Quizzes count your best checked attempt. If a wrong answer causes the correct answer to be shown, that question can no longer earn credit. Practice tasks count what is on the page now.</p>
     </div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <button class="btn primary" id="masterGrade" style="background:#fff;color:var(--blue)">✅ Grade Entire Exercise</button>
-      <button class="btn primary" id="pdfBtn" style="background:var(--amber);color:#fff">📄 Download Grade Summary (PDF)</button>
-    </div>
-  </div>
+  </section>
 
   <div class="navrow">
     <a href="lesson01.html">← Back to Lesson 1</a>
@@ -484,16 +632,76 @@
   </div>
 </footer>
 
+<div id="printReport" aria-hidden="true"></div>
+
 <script>
 (function(){
+  'use strict';
+
+  /* =====================================================================
+     RUBRIC CONFIGURATION — edit points here. Total must equal 100.
+     Practice >= 50, Quizzes = 20, Other = remainder.
+     ===================================================================== */
+  var ACTIVITY = {
+    slug: 'exercise01',
+    title: 'Exercise 1: Exploring the CompTIA Network+ Exam (N10-009)',
+    passing: 77,
+    salt: 'LAN121|MVCC|verify|v1'
+  };
+  var RUBRIC = [
+    { id:'practice', label:'Practice and simulator use', items:[
+      { id:'t1',      task:1, label:'Task 1 - Domain-weight matcher',          points:12, how:'5 domain weights; each correct = 1/5 of the points' },
+      { id:'t3',      task:3, label:'Task 3 - Topic-to-domain classifier',     points:20, how:'8 topics; each correct = 1/8 of the points' },
+      { id:'t5',      task:5, label:'Task 5 - Weight-proportional study plan', points:16, how:'Hours total 24 (+/-0.5) and each domain within 1.5 h of target; 1/5 per domain' },
+      { id:'t6order', task:6, label:'Task 6 - Certification pathway order',    points:12, how:'3 steps; each correct = 1/3 of the points' }
+    ]},
+    { id:'quiz', label:'Quizzes / knowledge checks', items:[
+      { id:'q2', task:2, label:'Task 2 - Exam facts scavenger hunt (5 questions)', points:11, how:'Best checked attempt, proportional; revealed answers earn no credit' },
+      { id:'q4', task:4, label:'Task 4 - Anatomy of an exam question (3 questions)', points:7, how:'Best checked attempt, proportional; revealed answers earn no credit' },
+      { id:'q6', task:6, label:'Task 6.1 - Certification renewal (1 question)',  points:2, how:'Best checked attempt; a revealed answer earns no credit' }
+    ]},
+    { id:'other', label:'Other tasks', items:[
+      { id:'res',     label:'Explore the four exam resources',       points:8,  how:'Open each resource card; 1/4 of the points per resource' },
+      { id:'checked', label:'Check all six tasks with Grade Task',   points:12, how:'Press each task’s Grade Task button at least once; 1/6 per task' }
+    ]}
+  ];
+
+  var SECTIONS = ['100','101','300','301','350','351'];
+  var STORE_PREFIX = 'lan121:' + ACTIVITY.slug + ':';
+  var STORE_KEY = STORE_PREFIX + 'state';
+  var SCHEMA = 1;
+  var RESOURCES = { comptia:'Official CompTIA Network+ page', objectives:'N10-009 exam objectives', messer:'Professor Messer N10-009 course', lesson:'LAN 121 Lesson 1' };
+  var TASK_NAMES = {
+    1: 'Match Each Domain to Its Exam Weight',
+    2: 'Exam Facts Scavenger Hunt',
+    3: 'Classify Topics into Their Domains',
+    4: 'Anatomy of an Exam Question',
+    5: 'Build a Weight-Proportional Study Plan',
+    6: 'Certification Pathway & Renewal'
+  };
+  var QUIZ_TASKS = [2, 4, 6];
+
+  function $(id){ return document.getElementById(id); }
+  function round1(x){ return Math.round(x * 10) / 10; }
+  function fmt(x){ return (Math.round(x * 10) / 10).toString(); }
+
+  /* ---------- Safe storage ---------- */
+  function sGet(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } }
+  function sSet(k, v){ try { window.localStorage.setItem(k, v); return true; } catch(e){ return false; } }
+  function sDel(k){ try { window.localStorage.removeItem(k); return true; } catch(e){ return false; } }
+
   /* ---------- Theme toggle (shared key with course index) ---------- */
-  var btn = document.getElementById('themeBtn');
-  var saved = localStorage.getItem('lan121-theme');
-  if (saved === 'dark') { document.documentElement.setAttribute('data-theme','dark'); btn.textContent = '☀️ Light'; }
+  var btn = $('themeBtn');
+  function applyTheme(dark){
+    if (dark) { document.documentElement.setAttribute('data-theme','dark'); btn.textContent = '☀️ Light'; }
+    else { document.documentElement.removeAttribute('data-theme'); btn.textContent = '🌙 Dark'; }
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+  }
+  applyTheme(sGet('lan121-theme') === 'dark');
   btn.addEventListener('click', function(){
-    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    if (dark) { document.documentElement.removeAttribute('data-theme'); localStorage.setItem('lan121-theme','light'); btn.textContent = '🌙 Dark'; }
-    else { document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('lan121-theme','dark'); btn.textContent = '☀️ Light'; }
+    var dark = document.documentElement.getAttribute('data-theme') !== 'dark';
+    applyTheme(dark);
+    sSet('lan121-theme', dark ? 'dark' : 'light');
   });
 
   /* ---------- Accordions ---------- */
@@ -505,211 +713,769 @@
     });
   });
 
-  /* ================= TASK GRADING ================= */
-  var TOTAL = { 1:5, 2:5, 3:8, 4:3, 5:5, 6:4 };
-  var earned = { 1:null, 2:null, 3:null, 4:null, 5:null, 6:null };
+  /* =====================================================================
+     PROGRESS STATE (everything the student does that counts)
+     ===================================================================== */
+  var progress = {
+    quiz: {},              /* task -> {attempts, best, last} */
+    revealed: new Set(),   /* question names whose answer has been shown */
+    checked: new Set(),    /* task numbers checked with Grade Task */
+    resources: new Set(),  /* resource keys opened */
+    t5shown: false
+  };
+  var dirty = false;
+  var studentId = '';       /* memory only — never stored */
 
-  function setStatus(n, pts){
-    var el = document.getElementById('st' + n);
-    el.textContent = pts + '/' + TOTAL[n] + ' PTS';
-    el.className = 'task-status ' + (pts === TOTAL[n] ? 'good' : pts > 0 ? 'part' : 'none');
-    if (pts === 0) el.textContent += ' — TRY AGAIN';
+  /* Add per-question notes (unanswered / no-credit) */
+  document.querySelectorAll('#tasks .q').forEach(function(q){
+    var skip = document.createElement('div');
+    skip.className = 'qnote skip';
+    skip.textContent = 'Not answered — this question was not graded.';
+    var nc = document.createElement('div');
+    nc.className = 'qnote nc';
+    nc.textContent = 'Correct now, but this answer was shown after an earlier wrong try, so it earns no credit.';
+    q.appendChild(skip); q.appendChild(nc);
+  });
+
+  /* =====================================================================
+     TASK CHECKING (per-task buttons; gives feedback and records attempts)
+     ===================================================================== */
+  function matchCount(taskEl){
+    var right = 0, total = 0;
+    taskEl.querySelectorAll('.match-row').forEach(function(row){
+      var sel = row.querySelector('select');
+      if (!sel) return;
+      total++;
+      if (sel.value === row.getAttribute('data-key')) right++;
+    });
+    return { right: right, total: total };
   }
 
-  /* Match-row graders (tasks 1, 6-selects, and 3) */
-  function gradeMatches(taskEl, selClass){
-    var pts = 0;
+  /* visual feedback for match rows */
+  function showMatches(taskEl){
     taskEl.querySelectorAll('.match-row').forEach(function(row){
       var sel = row.querySelector('select');
       if (!sel) return;
       row.classList.remove('right','wrong');
-      var ok = sel.value === row.getAttribute('data-key');
-      row.classList.add(ok ? 'right' : 'wrong');
-      if (ok) pts++;
+      row.classList.add(sel.value === row.getAttribute('data-key') ? 'right' : 'wrong');
     });
-    return pts;
   }
 
-  /* Radio-question grader — reveals rationale + correct answer like the lesson quizzes */
-  function gradeRadios(taskEl){
-    var pts = 0;
-    taskEl.querySelectorAll('.q').forEach(function(q){
-      q.classList.remove('correct','wrong');
-      q.querySelectorAll('label').forEach(function(l){ l.classList.remove('ans','picked'); });
-      var key = q.getAttribute('data-answer');
-      var picked = q.querySelector('input:checked');
-      q.querySelectorAll('label').forEach(function(l){
-        if (l.querySelector('input').value === key) l.classList.add('ans');
-      });
-      if (picked && picked.value === key) { pts++; q.classList.add('correct'); }
-      else { q.classList.add('wrong'); if (picked) picked.closest('label').classList.add('picked'); }
+  function qName(q){ return q.querySelector('input').name; }
+  function clearQ(q){
+    q.classList.remove('correct','wrong','revealed','skipped','nocredit');
+    q.querySelectorAll('label').forEach(function(l){ l.classList.remove('ans','picked'); });
+  }
+  function markAns(q){
+    var key = q.getAttribute('data-answer');
+    q.querySelectorAll('label').forEach(function(l){
+      if (l.querySelector('input').value === key) l.classList.add('ans');
     });
-    return pts;
+  }
+
+  /* Radio questions: grade, reveal rationale for answered items, record attempt */
+  function checkQuiz(taskEl, n){
+    var score = 0, total = 0;
+    taskEl.querySelectorAll('.q').forEach(function(q){
+      total++;
+      clearQ(q);
+      var name = qName(q), key = q.getAttribute('data-answer');
+      var picked = q.querySelector('input:checked');
+      if (!picked) { q.classList.add('skipped'); return; }
+      markAns(q);
+      if (picked.value === key) {
+        q.classList.add('correct');
+        if (progress.revealed.has(name)) q.classList.add('nocredit'); else score++;
+      } else {
+        q.classList.add('wrong');
+        picked.closest('label').classList.add('picked');
+        progress.revealed.add(name);
+      }
+    });
+    var rec = progress.quiz[n] || (progress.quiz[n] = { attempts:0, best:0, last:0 });
+    rec.attempts++; rec.last = score; if (score > rec.best) rec.best = score;
+    return { score: score, total: total };
+  }
+
+  /* Restore view: show answers that were already revealed */
+  function showRevealed(){
+    document.querySelectorAll('#tasks .q').forEach(function(q){
+      clearQ(q);
+      if (progress.revealed.has(qName(q))) { q.classList.add('revealed'); markAns(q); }
+    });
   }
 
   /* Task 5 — study plan allocation */
   var t5inputs = document.querySelectorAll('#task5 input.t5');
-  var totalEl = document.getElementById('allocTotal');
+  var totalEl = $('allocTotal');
   function allocTotal(){
     var t = 0;
     t5inputs.forEach(function(i){ t += parseFloat(i.value) || 0; });
     return Math.round(t * 2) / 2;
   }
-  t5inputs.forEach(function(i){ i.addEventListener('input', function(){
-    totalEl.textContent = 'TOTAL: ' + allocTotal() + ' / 24 hours';
-  }); });
+  function updateAllocTotal(){ totalEl.textContent = 'TOTAL: ' + allocTotal() + ' / 24 hours'; }
+  t5inputs.forEach(function(i){ i.addEventListener('input', updateAllocTotal); });
 
-  function gradeTask5(){
-    var pts = 0;
+  function t5Eval(){
     var total = allocTotal();
     var totalOk = Math.abs(total - 24) <= 0.5;
+    var rows = [], right = 0;
     document.querySelectorAll('#task5 .alloc-row').forEach(function(row){
-      row.classList.remove('right','wrong');
       var w = parseFloat(row.getAttribute('data-w'));
       var target = w / 100 * 24;
       var val = parseFloat(row.querySelector('input').value) || 0;
       var ok = totalOk && Math.abs(val - target) <= 1.5;
-      row.classList.add(ok ? 'right' : 'wrong');
-      if (ok) pts++;
+      rows.push({ row: row, ok: ok });
+      if (ok) right++;
     });
-    totalEl.textContent = 'TOTAL: ' + total + ' / 24 hours' + (totalOk ? '' : '  ⚠ must total 24 (±0.5)');
-    document.getElementById('t5rat').style.display = 'block';
-    return pts;
+    return { right: right, total: rows.length, rows: rows, sum: total, totalOk: totalOk };
+  }
+  function showTask5(){
+    var e = t5Eval();
+    e.rows.forEach(function(r){ r.row.classList.remove('right','wrong'); r.row.classList.add(r.ok ? 'right' : 'wrong'); });
+    totalEl.textContent = 'TOTAL: ' + e.sum + ' / 24 hours' + (e.totalOk ? '' : '  ⚠ must total 24 (±0.5)');
+    $('t5rat').style.display = 'block';
+    return e;
   }
 
-  function gradeTask(n){
-    var taskEl = document.getElementById('task' + n);
-    var pts = 0;
-    if (n === 1 || n === 6) {
-      pts = gradeMatches(taskEl);
-      if (n === 6) pts += gradeRadios(taskEl);
-    } else if (n === 3) {
-      pts = gradeMatches(taskEl);
+  function chip(n, text, cls){
+    var el = $('st' + n);
+    el.textContent = text;
+    el.className = 'task-status ' + cls;
+  }
+  function clsFor(r, t){ return r === t ? 'good' : r > 0 ? 'part' : 'none'; }
+
+  function statusFor(n){
+    var taskEl = $('task' + n);
+    if (n === 1 || n === 3) {
+      var m = matchCount(taskEl);
+      chip(n, m.right + '/' + m.total + ' CORRECT' + (m.right === 0 ? ' — TRY AGAIN' : ''), clsFor(m.right, m.total));
     } else if (n === 5) {
-      pts = gradeTask5();
+      var e = t5Eval();
+      chip(n, e.right + '/' + e.total + ' CORRECT' + (e.right === 0 ? ' — TRY AGAIN' : ''), clsFor(e.right, e.total));
     } else {
-      pts = gradeRadios(taskEl);
+      var qt = taskEl.querySelectorAll('.q').length;
+      var rec = progress.quiz[n] || { attempts:0, best:0, last:0 };
+      var txt = 'THIS TRY ' + rec.last + '/' + qt + ' · BEST ' + rec.best + '/' + qt + ' · TRIES ' + rec.attempts;
+      var good = rec.best, of = qt;
+      if (n === 6) {
+        var o = matchCount(taskEl);
+        txt = 'ORDER ' + o.right + '/' + o.total + ' · QUIZ BEST ' + rec.best + '/' + qt + ' · TRIES ' + rec.attempts;
+        good = o.right + rec.best; of = o.total + qt;
+      }
+      chip(n, txt, clsFor(good, of));
     }
-    earned[n] = pts;
-    setStatus(n, pts);
-    return pts;
+  }
+
+  function checkTask(n){
+    var taskEl = $('task' + n);
+    if (n === 1 || n === 3) showMatches(taskEl);
+    else if (n === 5) { showTask5(); progress.t5shown = true; }
+    else if (n === 2 || n === 4) checkQuiz(taskEl, n);
+    else if (n === 6) { showMatches(taskEl); checkQuiz(taskEl, n); }
+    progress.checked.add(n);
+    statusFor(n);
+    /* attempts and revealed answers are recorded automatically so a reload can't erase them */
+    saveWork('auto', 'Task ' + n + ' checked');
   }
 
   document.querySelectorAll('[data-grade]').forEach(function(b){
-    b.addEventListener('click', function(){ gradeTask(parseInt(b.getAttribute('data-grade'), 10)); });
+    b.addEventListener('click', function(){ checkTask(parseInt(b.getAttribute('data-grade'), 10)); });
   });
 
-  /* ---------- Master grade ---------- */
-  function gradeAll(){
-    var sum = 0, max = 0, lines = [];
-    for (var n = 1; n <= 6; n++) {
-      gradeTask(n);
-      sum += earned[n]; max += TOTAL[n];
-      lines.push('Task ' + n + ': ' + earned[n] + '/' + TOTAL[n]);
+  /* ---------- Resource tracking ---------- */
+  document.querySelectorAll('.tool-card[data-res]').forEach(function(a){
+    function mark(){
+      var k = a.getAttribute('data-res');
+      if (!progress.resources.has(k)) { progress.resources.add(k); a.classList.add('visited'); markDirty(); }
     }
-    var pct = Math.round(sum / max * 100);
-    var emoji = pct >= 92 ? '🏆' : pct >= 77 ? '👍' : '📚';
-    document.getElementById('masterScore').textContent = sum + ' / ' + max + '  (' + pct + '%) ' + emoji;
-    document.getElementById('masterBreakdown').innerHTML = lines.join(' &nbsp;·&nbsp; ') +
-      '<br>' + (pct === 100 ? 'Perfect — you know this exam better than most people who\u2019ve taken it. Record your score in the LMS.' :
-      'Review the highlighted items, adjust your answers, and regrade — mastery beats first attempts. Record your final score in the LMS.');
-    return { sum: sum, max: max, pct: pct };
+    a.addEventListener('click', mark);
+    a.addEventListener('auxclick', function(e){ if (e.button === 1) mark(); });
+  });
+
+  /* =====================================================================
+     STUDENT INFORMATION
+     ===================================================================== */
+  var nameEl = $('stuName'), idEl = $('stuId'), secEl = $('stuSection');
+  var touched = { name:false, id:false, sec:false };
+  function cleanName(){ return nameEl.value.trim().replace(/\s+/g, ' '); }
+  function nameOk(){ return cleanName().length >= 2; }
+  function idOk(){ return /^\d+$/.test(idEl.value.trim()); }
+  function secOk(){ return SECTIONS.indexOf(secEl.value) >= 0; }
+  function studentValid(){ return nameOk() && idOk() && secOk(); }
+
+  function setErr(input, errId, ok, msg, show){
+    var bad = !ok && show;
+    $(errId).textContent = bad ? msg : '';
+    input.setAttribute('aria-invalid', bad ? 'true' : 'false');
   }
-  document.getElementById('masterGrade').addEventListener('click', gradeAll);
+  function refreshStudent(){
+    setErr(nameEl, 'stuNameErr', nameOk(), 'Enter your full name (at least 2 characters).', touched.name);
+    var idMsg = idEl.value.trim() === '' ? 'Enter your student ID number.' : 'Student ID must contain digits only (no spaces, letters, or dashes).';
+    setErr(idEl, 'stuIdErr', idOk(), idMsg, touched.id);
+    setErr(secEl, 'stuSectionErr', secOk(), 'Select your class section.', touched.sec);
+    studentId = idOk() ? idEl.value.trim() : '';
+    var valid = studentValid();
+    $('gradeBtn').disabled = !valid;
+    $('pdfBtn').disabled = !valid;
+    var missing = [];
+    if (!nameOk()) missing.push('full name');
+    if (!idOk()) missing.push('student ID (digits only)');
+    if (!secOk()) missing.push('section');
+    $('gateNote').textContent = valid ? '' : 'Grade it and Download PDF unlock after Student information is complete. Still needed: ' + missing.join(', ') + '.';
+  }
+  nameEl.addEventListener('input', function(){ markDirty(); refreshStudent(); });
+  nameEl.addEventListener('blur', function(){ touched.name = true; refreshStudent(); });
+  idEl.addEventListener('input', function(){ if (idEl.value.trim() !== '') touched.id = true; refreshStudent(); });
+  idEl.addEventListener('blur', function(){ touched.id = true; refreshStudent(); });
+  secEl.addEventListener('change', function(){ touched.sec = true; markDirty(); refreshStudent(); });
+  secEl.addEventListener('blur', function(){ touched.sec = true; refreshStudent(); });
 
-  /* ---------- PDF grade summary ---------- */
-  var TASK_NAMES = {
-    1: 'Match Each Domain to Its Exam Weight',
-    2: 'Exam Facts Scavenger Hunt',
-    3: 'Classify Topics into Their Domains',
-    4: 'Anatomy of an Exam Question',
-    5: 'Build a Weight-Proportional Study Plan',
-    6: 'Certification Pathway & Renewal'
-  };
+  /* =====================================================================
+     SAVE / RESTORE / CLEAR
+     ===================================================================== */
+  function markDirty(){ dirty = true; }
+  document.getElementById('tasks').addEventListener('change', markDirty);
+  document.getElementById('tasks').addEventListener('input', markDirty);
 
-  function buildPdf(jsPDF, result){
-    var doc = new jsPDF({ unit: 'pt', format: 'letter' });
-    var W = doc.internal.pageSize.getWidth();
-    var name = (document.getElementById('studentName').value || 'Name not entered').trim() || 'Name not entered';
-    var now = new Date();
-    var stamp = now.toLocaleDateString() + ' ' + now.toLocaleTimeString();
+  function timeStr(d){ return d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); }
+  function dateTimeStr(d){ return d.toLocaleDateString() + ' ' + timeStr(d); }
+  function setSaveStatus(t){ $('saveStatus').textContent = t; }
+
+  function collect(){
+    var sel = {};
+    ['t1','t3','t6'].forEach(function(c){
+      sel[c] = Array.prototype.map.call(document.querySelectorAll('select.' + c), function(s){ return s.value; });
+    });
+    var radios = {};
+    document.querySelectorAll('#tasks input[type=radio]:checked').forEach(function(r){ radios[r.name] = r.value; });
+    return {
+      v: SCHEMA,
+      savedAt: new Date().toISOString(),
+      name: nameEl.value,
+      section: secEl.value,
+      sel: sel,
+      radios: radios,
+      t5: Array.prototype.map.call(t5inputs, function(i){ return i.value; }),
+      quiz: progress.quiz,
+      revealed: Array.from(progress.revealed),
+      checked: Array.from(progress.checked),
+      resources: Array.from(progress.resources),
+      t5shown: progress.t5shown
+    };
+  }
+
+  function saveWork(mode, why){
+    var ok = sSet(STORE_KEY, JSON.stringify(collect()));
+    if (ok) {
+      dirty = false;
+      setSaveStatus((mode === 'auto' ? 'Saved automatically (' + why + ') at ' : 'Last saved ') + timeStr(new Date()));
+    } else {
+      setSaveStatus('Could not save — this browser is blocking storage. Download your PDF before closing.');
+    }
+    return ok;
+  }
+
+  function restore(){
+    var raw = sGet(STORE_KEY);
+    if (!raw) return false;
+    var d;
+    try { d = JSON.parse(raw); } catch(e){ return false; }
+    if (!d || d.v !== SCHEMA) return false;
+    try {
+      if (typeof d.name === 'string') nameEl.value = d.name;
+      if (SECTIONS.indexOf(d.section) >= 0) secEl.value = d.section;
+      ['t1','t3','t6'].forEach(function(c){
+        var vals = (d.sel && d.sel[c]) || [];
+        document.querySelectorAll('select.' + c).forEach(function(s, i){
+          if (vals[i] != null && Array.prototype.some.call(s.options, function(o){ return o.value === vals[i]; })) s.value = vals[i];
+        });
+      });
+      Object.keys(d.radios || {}).forEach(function(name){
+        var r = document.querySelector('#tasks input[type=radio][name="' + name.replace(/[^a-z0-9]/gi,'') + '"][value="' + String(d.radios[name]).replace(/[^a-z0-9]/gi,'') + '"]');
+        if (r) r.checked = true;
+      });
+      (d.t5 || []).forEach(function(v, i){ if (t5inputs[i] && !isNaN(parseFloat(v))) t5inputs[i].value = v; });
+      progress.quiz = {};
+      QUIZ_TASKS.forEach(function(n){
+        var r = d.quiz && d.quiz[n];
+        if (r) progress.quiz[n] = { attempts: +r.attempts || 0, best: +r.best || 0, last: +r.last || 0 };
+      });
+      progress.revealed = new Set(Array.isArray(d.revealed) ? d.revealed : []);
+      progress.checked = new Set((Array.isArray(d.checked) ? d.checked : []).map(Number).filter(function(n){ return n >= 1 && n <= 6; }));
+      progress.resources = new Set((Array.isArray(d.resources) ? d.resources : []).filter(function(k){ return RESOURCES[k]; }));
+      progress.t5shown = !!d.t5shown;
+    } catch(e){ return false; }
+
+    /* re-apply visuals without recording attempts */
+    updateAllocTotal();
+    showRevealed();
+    progress.checked.forEach(function(n){
+      if (n === 1 || n === 3 || n === 6) showMatches($('task' + n));
+      if (n === 5 && progress.t5shown) showTask5();
+      statusFor(n);
+    });
+    document.querySelectorAll('.tool-card[data-res]').forEach(function(a){
+      if (progress.resources.has(a.getAttribute('data-res'))) a.classList.add('visited');
+    });
+    if (d.name) touched.name = true;
+    if (d.section) touched.sec = true;
+    var when = new Date(d.savedAt);
+    var whenTxt = isNaN(when) ? 'earlier' : dateTimeStr(when);
+    setSaveStatus('Restored work saved on ' + whenTxt);
+    $('stuMsg').textContent = 'Restored work saved on ' + whenTxt + '. For privacy, your student ID is never saved — please re-enter it.';
+    return true;
+  }
+
+  $('saveBtn').addEventListener('click', function(){ saveWork('manual'); });
+
+  $('clearBtn').addEventListener('click', function(){
+    $('clearConfirm').hidden = false;
+    $('clearBtn').hidden = true;
+    $('clearNo').focus();
+  });
+  $('clearNo').addEventListener('click', function(){
+    $('clearConfirm').hidden = true;
+    $('clearBtn').hidden = false;
+    $('clearBtn').focus();
+  });
+  $('clearYes').addEventListener('click', function(){
+    sDel(STORE_KEY);
+    dirty = false;
+    window.location.reload();
+  });
+
+  window.addEventListener('beforeunload', function(e){
+    if (!dirty) return;
+    e.preventDefault();
+    e.returnValue = '';
+    return '';
+  });
+
+  /* =====================================================================
+     GRADING — reads current state only; never changes progress
+     ===================================================================== */
+  function evalItem(it){
+    var c = 0, of = 1, extra = '';
+    switch (it.id) {
+      case 't1': var a = matchCount($('task1')); c = a.right; of = a.total; break;
+      case 't3': var b = matchCount($('task3')); c = b.right; of = b.total; break;
+      case 't6order': var o = matchCount($('task6')); c = o.right; of = o.total; break;
+      case 't5': var e = t5Eval(); c = e.right; of = e.total; extra = e.totalOk ? '' : 'total'; break;
+      case 'q2': case 'q4': case 'q6':
+        var n = it.task;
+        var qs = $('task' + n).querySelectorAll('.q');
+        of = qs.length;
+        c = (progress.quiz[n] && progress.quiz[n].best) || 0;
+        var locked = 0;
+        qs.forEach(function(q){ if (progress.revealed.has(qName(q))) locked++; });
+        extra = { tries: (progress.quiz[n] && progress.quiz[n].attempts) || 0, locked: locked };
+        break;
+      case 'res': c = progress.resources.size; of = 4; break;
+      case 'checked': c = progress.checked.size; of = 6; break;
+    }
+    c = Math.max(0, Math.min(c, of));
+    return { correct: c, of: of, earned: round1(it.points * c / of), extra: extra };
+  }
+
+  function computeGrade(){
+    var rows = [], total = 0, possible = 0;
+    RUBRIC.forEach(function(cat){
+      var catE = 0, catP = 0, items = [];
+      cat.items.forEach(function(it){
+        var r = evalItem(it);
+        items.push({ item: it, r: r });
+        catE += r.earned; catP += it.points;
+      });
+      rows.push({ cat: cat, items: items, earned: round1(catE), possible: catP });
+      total += catE; possible += it_sum(cat);
+    });
+    function it_sum(cat){ return cat.items.reduce(function(s, i){ return s + i.points; }, 0); }
+    total = round1(Math.min(total, possible));
+    var pct = possible ? Math.min(100, round1(total / possible * 100)) : 0;
+    return { rows: rows, total: total, possible: possible, pct: pct, pass: pct >= ACTIVITY.passing };
+  }
+
+  function raiseTips(g){
+    var tips = [];
+    g.rows.forEach(function(cr){
+      cr.items.forEach(function(x){
+        var it = x.item, r = x.r;
+        if (r.earned >= it.points) return;
+        var t = it.label + ' (' + fmt(r.earned) + '/' + it.points + '): ';
+        switch (it.id) {
+          case 't1': case 't3': case 't6order':
+            t += r.correct + ' of ' + r.of + ' correct. Fix the red rows, then press Grade Task ' + it.task + ' to confirm.'; break;
+          case 't5':
+            t += r.extra === 'total' ? 'your hours must total 24 (±0.5) before any domain counts.' : r.correct + ' of 5 domains are within 1.5 h of the proportional target (weight% × 24).'; break;
+          case 'q2': case 'q4': case 'q6':
+            var remaining = r.of - r.extra.locked;
+            if (r.extra.tries === 0) t += 'not checked yet — answer every question and press Grade Task ' + it.task + '.';
+            else if (r.correct < remaining) t += 'best try ' + r.correct + '/' + r.of + '. Re-check the unrevealed questions and grade again.';
+            else t += 'best try ' + r.correct + '/' + r.of + '. The rest were revealed after wrong tries and can no longer earn credit.';
+            break;
+          case 'res':
+            var miss = Object.keys(RESOURCES).filter(function(k){ return !progress.resources.has(k); }).map(function(k){ return RESOURCES[k]; });
+            t += 'open ' + miss.join(', ') + ' in the Exam Resources section.'; break;
+          case 'checked':
+            var notC = [1,2,3,4,5,6].filter(function(n){ return !progress.checked.has(n); });
+            t += 'press Grade Task for Task ' + notC.join(', Task ') + '.'; break;
+        }
+        tips.push(t);
+      });
+    });
+    return tips;
+  }
+
+  function td(text, cls){ var c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; }
+
+  function renderRubric(){
+    var body = $('rubricRows');
+    RUBRIC.forEach(function(cat){
+      var sum = cat.items.reduce(function(s, i){ return s + i.points; }, 0);
+      var tr = document.createElement('tr'); tr.className = 'cat';
+      tr.appendChild(td(cat.label)); tr.appendChild(td('')); tr.appendChild(td(sum + '%', 'num'));
+      body.appendChild(tr);
+      cat.items.forEach(function(it){
+        var r = document.createElement('tr');
+        r.appendChild(td(it.label)); r.appendChild(td(it.how)); r.appendChild(td(String(it.points), 'num'));
+        body.appendChild(r);
+      });
+    });
+  }
+
+  function renderGrade(g, stamp){
+    $('gradeEmpty').hidden = true;
+    $('gradeOut').hidden = false;
+    $('gBox').className = 'gbox ' + (g.pass ? 'pass' : 'fail');
+    $('gPct').textContent = fmt(g.pct) + '%';
+    $('gVerdict').textContent = g.pass ? 'PASSING (77% OR HIGHER)' : 'BELOW 77% — NOT YET PASSING';
+    $('gPts').textContent = fmt(g.total) + ' / ' + g.possible + ' points';
+    $('gWho').textContent = cleanName() + ' · Section ' + secEl.value + ' · graded ' + dateTimeStr(stamp);
+    var body = $('gRows'); body.innerHTML = '';
+    g.rows.forEach(function(cr){
+      var tr = document.createElement('tr'); tr.className = 'cat';
+      tr.appendChild(td(cr.cat.label)); tr.appendChild(td(fmt(cr.earned), 'num')); tr.appendChild(td(String(cr.possible), 'num'));
+      body.appendChild(tr);
+      cr.items.forEach(function(x){
+        var r = document.createElement('tr');
+        var c = td(x.item.label);
+        var how = document.createElement('span'); how.className = 'how';
+        how.textContent = x.r.correct + ' of ' + x.r.of + (x.item.id === 'res' ? ' opened' : x.item.id === 'checked' ? ' checked' : ' correct');
+        c.appendChild(how);
+        r.appendChild(c); r.appendChild(td(fmt(x.r.earned), 'num')); r.appendChild(td(String(x.item.points), 'num'));
+        body.appendChild(r);
+      });
+    });
+    var tot = document.createElement('tr'); tot.className = 'tot';
+    tot.appendChild(td('TOTAL')); tot.appendChild(td(fmt(g.total), 'num')); tot.appendChild(td(String(g.possible), 'num'));
+    body.appendChild(tot);
+    var ul = $('gRaise'); ul.innerHTML = '';
+    var tips = raiseTips(g);
+    if (!tips.length) { var li = document.createElement('li'); li.textContent = 'Everything is complete — full marks. Download your PDF and submit it to Canvas.'; ul.appendChild(li); }
+    tips.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+  }
+
+  function gradeNow(focus){
+    var stamp = new Date();
+    var g = computeGrade();
+    renderGrade(g, stamp);
+    if (focus) $('resultsHead').focus();
+    return { g: g, stamp: stamp };
+  }
+
+  $('gradeBtn').addEventListener('click', function(){
+    if (!studentValid()) { refreshStudent(); return; }
+    gradeNow(true);
+  });
+
+  /* =====================================================================
+     PDF
+     ===================================================================== */
+  function sha256Fallback(ascii){
+    function rr(v, a){ return (v >>> a) | (v << (32 - a)); }
+    var maxWord = Math.pow(2, 32), result = '', words = [], bitLen = ascii.length * 8;
+    var hash = [], k = [], pc = 0, isComp = {}, i, j;
+    for (var cand = 2; pc < 64; cand++) {
+      if (!isComp[cand]) {
+        for (i = 0; i < 313; i += cand) isComp[i] = cand;
+        hash[pc] = (Math.pow(cand, .5) * maxWord) | 0;
+        k[pc++] = (Math.pow(cand, 1/3) * maxWord) | 0;
+      }
+    }
+    ascii += '\x80';
+    while (ascii.length % 64 - 56) ascii += '\x00';
+    for (i = 0; i < ascii.length; i++) {
+      j = ascii.charCodeAt(i);
+      words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words.length] = ((bitLen / maxWord) | 0);
+    words[words.length] = (bitLen);
+    for (j = 0; j < words.length;) {
+      var w = words.slice(j, j += 16), old = hash;
+      hash = hash.slice(0, 8);
+      for (i = 0; i < 64; i++) {
+        var w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+        var t1 = hash[7] + (rr(e,6) ^ rr(e,11) ^ rr(e,25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
+          (w[i] = (i < 16) ? w[i] : (w[i-16] + (rr(w15,7) ^ rr(w15,18) ^ (w15 >>> 3)) + w[i-7] + (rr(w2,17) ^ rr(w2,19) ^ (w2 >>> 10))) | 0);
+        var t2 = (rr(a,2) ^ rr(a,13) ^ rr(a,22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(t1 + t2) | 0].concat(hash);
+        hash[4] = (hash[4] + t1) | 0;
+      }
+      for (i = 0; i < 8; i++) hash[i] = (hash[i] + old[i]) | 0;
+    }
+    for (i = 0; i < 8; i++) for (j = 3; j + 1; j--) { var bt = (hash[i] >> (j * 8)) & 255; result += ((bt < 16) ? 0 : '') + bt.toString(16); }
+    return result;
+  }
+  function sha256Hex(str){
+    var utf8 = unescape(encodeURIComponent(str));
+    try {
+      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(buf){
+          return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+        }).catch(function(){ return sha256Fallback(utf8); });
+      }
+    } catch(e){}
+    return Promise.resolve(sha256Fallback(utf8));
+  }
+
+  function asciiFold(s){
+    s = String(s);
+    try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch(e){}
+    return s;
+  }
+  function fileNamePart(s){ return asciiFold(s).replace(/\s+/g, '-').replace(/[^A-Za-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, ''); }
+  function nameParts(full){
+    var first = '', last = '';
+    if (full.indexOf(',') > -1) {
+      var p = full.split(','); last = p[0].trim(); first = p.slice(1).join(' ').trim();
+    } else {
+      var t = full.split(' ');
+      last = t.length > 1 ? t.pop() : t[0];
+      first = t.join(' ');
+    }
+    return { first: fileNamePart(first), last: fileNamePart(last) };
+  }
+  function pdfFileName(){
+    var np = nameParts(cleanName());
+    var parts = ['LAN121-' + secEl.value];
+    if (np.last) parts.push(np.last);
+    if (np.first) parts.push(np.first);
+    parts.push(ACTIVITY.slug);
+    return parts.join('_') + '.pdf';
+  }
+  function pdfSafe(s){
+    return String(s).replace(/[—–]/g, '-').replace(/·/g, '-').replace(/±/g, '+/-')
+      .replace(/≈/g, '~').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+      .replace(/[^\x20-\x7E\xA0-\xFF]/g, '');
+  }
+
+  function completionLines(){
+    var lines = [];
+    for (var n = 1; n <= 6; n++) {
+      var extra = '';
+      if (QUIZ_TASKS.indexOf(n) > -1 && progress.quiz[n]) extra = ' - quiz tries: ' + progress.quiz[n].attempts + ', best ' + progress.quiz[n].best + '/' + $('task' + n).querySelectorAll('.q').length;
+      lines.push((progress.checked.has(n) ? '[x] ' : '[ ] ') + 'Task ' + n + ': ' + TASK_NAMES[n] + (progress.checked.has(n) ? ' - checked' : ' - not checked') + extra);
+    }
+    Object.keys(RESOURCES).forEach(function(k){
+      lines.push((progress.resources.has(k) ? '[x] ' : '[ ] ') + 'Resource opened: ' + RESOURCES[k]);
+    });
+    return lines;
+  }
+
+  function buildPdf(jsPDF, rep){
+    var doc = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'portrait' });
+    var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 48;
+    var g = rep.g, y;
+    function need(h){ if (y + h > H - 70) { doc.addPage(); y = 56; } }
 
     /* header band */
     doc.setFillColor(31, 78, 121);
-    doc.rect(0, 0, W, 92, 'F');
+    doc.rect(0, 0, W, 84, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(19);
-    doc.text('LAN 121 — Network Essentials', 48, 40);
-    doc.setFontSize(12); doc.setFont('helvetica', 'normal');
-    doc.text('Exercise 1: Exploring the CompTIA Network+ Exam (N10-009) — Grade Summary', 48, 62);
+    doc.text('LAN121 Network Essentials', M, 36);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(12);
+    doc.text(pdfSafe(ACTIVITY.title), M, 58);
+    doc.setFontSize(9);
+    doc.text('Graded activity record', M, 74);
 
     /* student block */
-    doc.setTextColor(30, 30, 30);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
-    doc.text('Student:', 48, 128); doc.text('Generated:', 48, 148);
-    doc.setFont('helvetica', 'normal');
-    doc.text(name, 118, 128); doc.text(stamp, 118, 148);
-
-    /* score box */
-    var pct = result.pct;
-    doc.setFillColor(pct >= 77 ? 76 : 224, pct >= 77 ? 175 : 101, pct >= 77 ? 80 : 92);
-    doc.roundedRect(W - 220, 108, 172, 56, 8, 8, 'F');
-    doc.setTextColor(255, 255, 255);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
-    doc.text(result.sum + ' / ' + result.max + '  (' + pct + '%)', W - 134, 142, { align: 'center' });
-
-    /* task table */
-    var y = 200;
-    doc.setTextColor(30, 30, 30);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
-    doc.text('Task', 48, y); doc.text('Score', W - 110, y);
-    doc.setDrawColor(180); doc.line(48, y + 8, W - 48, y + 8);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
-    y += 30;
-    for (var n = 1; n <= 6; n++) {
-      doc.text('Task ' + n + ' — ' + TASK_NAMES[n], 48, y);
-      doc.text(earned[n] + ' / ' + TOTAL[n], W - 110, y);
-      doc.setDrawColor(230); doc.line(48, y + 9, W - 48, y + 9);
-      y += 26;
+    var labels = ['Name:', 'Student ID:', 'Section:', 'Date/time:'];
+    var vals = [rep.name, rep.id, rep.section, rep.local];
+    doc.setTextColor(30, 30, 30); doc.setFontSize(11);
+    for (var i = 0; i < 4; i++) {
+      doc.setFont('helvetica', 'bold'); doc.text(labels[i], M, 114 + i * 18);
+      doc.setFont('helvetica', 'normal'); doc.text(pdfSafe(vals[i]).slice(0, 60), M + 74, 114 + i * 18);
     }
 
-    /* totals + note */
-    y += 8;
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
-    doc.text('TOTAL', 48, y); doc.text(result.sum + ' / ' + result.max + '   (' + pct + '%)', W - 158, y);
-    y += 34;
-    doc.setFont('helvetica', 'italic'); doc.setFontSize(9.5); doc.setTextColor(90, 90, 90);
-    var note = 'Scores are computed in the browser at the time of download. Submit this summary to the LMS as directed by your instructor. Regrading before download is permitted — mastery is the goal.';
-    doc.text(doc.splitTextToSize(note, W - 96), 48, y);
+    /* score box */
+    var bx = W - M - 176, by = 98;
+    if (g.pass) doc.setFillColor(21, 122, 75); else doc.setFillColor(179, 64, 58);
+    doc.roundedRect(bx, by, 176, 76, 8, 8, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(28);
+    doc.text(fmt(g.pct) + '%', bx + 88, by + 34, { align: 'center' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+    doc.text(fmt(g.total) + ' / ' + g.possible + ' points', bx + 88, by + 52, { align: 'center' });
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+    doc.text(g.pass ? 'PASSING (77% or higher)' : 'BELOW 77% - NOT PASSING', bx + 88, by + 67, { align: 'center' });
+
+    /* rubric table */
+    y = 200;
+    var cCat = M, cTask = M + 128, cEarn = W - M - 66, cPoss = W - M;
+    doc.setFillColor(227, 238, 248); doc.rect(M, y - 13, W - 2 * M, 19, 'F');
+    doc.setTextColor(30, 30, 30); doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
+    doc.text('Category', cCat + 4, y); doc.text('Task', cTask, y);
+    doc.text('Earned', cEarn, y, { align: 'right' }); doc.text('Possible', cPoss - 4, y, { align: 'right' });
+    y += 18;
+    g.rows.forEach(function(cr){
+      cr.items.forEach(function(x, idx){
+        var lines = doc.splitTextToSize(pdfSafe(x.item.label), cEarn - cTask - 40);
+        var catLines = idx === 0 ? doc.splitTextToSize(pdfSafe(cr.cat.label), cTask - cCat - 10) : [];
+        var h = Math.max(lines.length, catLines.length) * 12 + 4;
+        need(h);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
+        if (catLines.length) doc.text(catLines, cCat + 4, y);
+        doc.setFont('helvetica', 'normal');
+        doc.text(lines, cTask, y);
+        doc.text(fmt(x.r.earned), cEarn, y, { align: 'right' });
+        doc.text(String(x.item.points), cPoss - 4, y, { align: 'right' });
+        y += h;
+        doc.setDrawColor(225); doc.line(M, y - 9, W - M, y - 9);
+      });
+      need(16);
+      doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(9.5);
+      doc.text('Subtotal - ' + pdfSafe(cr.cat.label), cTask, y);
+      doc.text(fmt(cr.earned), cEarn, y, { align: 'right' });
+      doc.text(String(cr.possible), cPoss - 4, y, { align: 'right' });
+      y += 8; doc.setDrawColor(170); doc.line(M, y, W - M, y); y += 14;
+    });
+    need(18);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+    doc.text('TOTAL', cTask, y);
+    doc.text(fmt(g.total), cEarn, y, { align: 'right' });
+    doc.text(String(g.possible), cPoss - 4, y, { align: 'right' });
+    y += 26;
+
+    /* completion list */
+    need(30);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+    doc.text('Completion and milestones', M, y); y += 15;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+    completionLines().forEach(function(l){
+      var ls = doc.splitTextToSize(pdfSafe(l), W - 2 * M);
+      need(ls.length * 11);
+      doc.text(ls, M + 6, y); y += ls.length * 11 + 1;
+    });
+    y += 12;
+
+    /* verification */
+    need(40);
+    doc.setFillColor(244, 247, 249); doc.rect(M, y - 12, W - 2 * M, 34, 'F');
+    doc.setFont('courier', 'bold'); doc.setFontSize(10.5);
+    doc.text('Verification code: ' + rep.code, M + 8, y + 2);
+    doc.setFont('courier', 'normal'); doc.setFontSize(8.5);
+    doc.text('Timestamp: ' + rep.iso + '   Activity: ' + ACTIVITY.slug, M + 8, y + 15);
+    y += 46;
 
     /* signature line */
-    y += 58;
-    doc.setDrawColor(120); doc.line(48, y, 280, y);
-    doc.setFont('helvetica', 'normal'); doc.setTextColor(30, 30, 30); doc.setFontSize(10);
-    doc.text('Student signature', 48, y + 14);
+    need(34);
+    doc.setDrawColor(120); doc.line(M, y + 10, M + 240, y + 10);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(30, 30, 30);
+    doc.text('Student signature', M, y + 22);
+    doc.line(M + 290, y + 10, W - M, y + 10);
+    doc.text('Date', M + 290, y + 22);
 
-    /* footer */
-    doc.setFontSize(8.5); doc.setTextColor(130, 130, 130);
-    doc.text('Moraine Valley Community College · Computer Integrated Technologies Department · LAN 121 Exercise 1', 48, 760);
-
-    var fname = 'LAN121_Exercise1_' + name.replace(/[^a-z0-9]+/gi, '_') + '.pdf';
-    doc.save(fname);
+    /* footer on every page */
+    var pages = doc.internal.getNumberOfPages();
+    for (var p = 1; p <= pages; p++) {
+      doc.setPage(p);
+      doc.setDrawColor(200); doc.line(M, H - 48, W - M, H - 48);
+      doc.setFont('helvetica', 'italic'); doc.setFontSize(8.5); doc.setTextColor(110, 110, 110);
+      doc.text('Generated by the LAN121 activity page. Submit this PDF to Canvas.', M, H - 34);
+      doc.text('Moraine Valley Community College - Page ' + p + ' of ' + pages, W - M, H - 34, { align: 'right' });
+    }
+    doc.save(pdfFileName());
   }
 
-  document.getElementById('pdfBtn').addEventListener('click', function(){
-    var result = gradeAll(); /* always grade fresh so the PDF matches the page */
-    function go(){ buildPdf(window.jspdf.jsPDF, result); }
-    if (window.jspdf && window.jspdf.jsPDF) return go();
-    /* lazy-load jsPDF from CDN on first use */
-    var s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-    s.onload = go;
-    s.onerror = function(){
-      alert('The PDF library could not be loaded (no internet connection?). Your graded page will open the print dialog instead — choose "Save as PDF".');
-      window.print();
+  /* print-formatted fallback with the same content */
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function printReport(rep){
+    var g = rep.g;
+    var h = '<div class="pr-band"><div style="font-size:16pt;font-weight:bold">LAN121 Network Essentials</div><div>' + esc(ACTIVITY.title) + ' &mdash; Graded activity record</div></div>';
+    h += '<table style="margin:12px 0"><tr><th>Name</th><td>' + esc(rep.name) + '</td><th>Student ID</th><td>' + esc(rep.id) + '</td></tr>' +
+         '<tr><th>Section</th><td>' + esc(rep.section) + '</td><th>Date/time</th><td>' + esc(rep.local) + '</td></tr></table>';
+    h += '<div class="pr-box" style="background:' + (g.pass ? '#157A4B' : '#B3403A') + '">' + fmt(g.pct) + '% &nbsp; (' + fmt(g.total) + ' / ' + g.possible + ' points) &mdash; ' + (g.pass ? 'PASSING' : 'BELOW 77%') + '</div>';
+    h += '<table style="margin-top:12px"><thead><tr><th>Category</th><th>Task</th><th>Earned</th><th>Possible</th></tr></thead><tbody>';
+    g.rows.forEach(function(cr){
+      cr.items.forEach(function(x, i){ h += '<tr><td>' + (i === 0 ? esc(cr.cat.label) : '') + '</td><td>' + esc(x.item.label) + '</td><td>' + fmt(x.r.earned) + '</td><td>' + x.item.points + '</td></tr>'; });
+      h += '<tr><td></td><td><i>Subtotal</i></td><td><b>' + fmt(cr.earned) + '</b></td><td><b>' + cr.possible + '</b></td></tr>';
+    });
+    h += '<tr><td></td><td><b>TOTAL</b></td><td><b>' + fmt(g.total) + '</b></td><td><b>' + g.possible + '</b></td></tr></tbody></table>';
+    h += '<h3 style="margin-top:12px;font-size:11pt">Completion and milestones</h3><ul style="list-style:none;font-size:9.5pt">';
+    completionLines().forEach(function(l){ h += '<li>' + esc(l) + '</li>'; });
+    h += '</ul><p style="font-family:Courier New,monospace;margin-top:10px"><b>Verification code: ' + esc(rep.code) + '</b><br>Timestamp: ' + esc(rep.iso) + ' &nbsp; Activity: ' + ACTIVITY.slug + '</p>';
+    h += '<p style="margin-top:30px">______________________________ Student signature &nbsp;&nbsp;&nbsp; ______________ Date</p>';
+    h += '<p style="margin-top:20px;font-size:8.5pt;font-style:italic">Generated by the LAN121 activity page. Submit this PDF to Canvas. (Save as: ' + esc(pdfFileName()) + ')</p>';
+    var box = $('printReport');
+    box.innerHTML = h;
+    document.body.classList.add('printing-report');
+    function done(){ document.body.classList.remove('printing-report'); window.removeEventListener('afterprint', done); }
+    window.addEventListener('afterprint', done);
+    window.print();
+    setTimeout(done, 1500);
+  }
+
+  var jsPdfPromise = null;
+  function loadJsPdf(){
+    if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+    if (jsPdfPromise) return jsPdfPromise;
+    jsPdfPromise = new Promise(function(resolve, reject){
+      var s = document.createElement('script');
+      var timer = setTimeout(function(){ reject(new Error('timeout')); }, 12000);
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+      s.onload = function(){ clearTimeout(timer); (window.jspdf && window.jspdf.jsPDF) ? resolve(window.jspdf.jsPDF) : reject(new Error('missing')); };
+      s.onerror = function(){ clearTimeout(timer); reject(new Error('load')); };
+      document.head.appendChild(s);
+    }).catch(function(err){ jsPdfPromise = null; throw err; });
+    return jsPdfPromise;
+  }
+
+  $('pdfBtn').addEventListener('click', function(){
+    if (!studentValid()) { refreshStudent(); return; }
+    var pdfBtn = $('pdfBtn');
+    pdfBtn.disabled = true;
+    var res = gradeNow(false);   /* always grade fresh so the PDF matches the page */
+    var g = res.g, stamp = res.stamp;
+    var rep = {
+      g: g, name: cleanName(), id: idEl.value.trim(), section: secEl.value,
+      iso: stamp.toISOString(), local: dateTimeStr(stamp), code: ''
     };
-    document.head.appendChild(s);
+    var payload = [rep.name, rep.id, rep.section, ACTIVITY.slug, fmt(g.pct), rep.iso, ACTIVITY.salt].join('|');
+    setSaveStatus('Building your PDF…');
+    sha256Hex(payload).then(function(hex){
+      rep.code = hex.slice(0, 12).toUpperCase();
+      return loadJsPdf().then(function(J){
+        buildPdf(J, rep);
+        setSaveStatus('PDF downloaded: ' + pdfFileName() + ' — submit it to Canvas.');
+      }, function(){
+        setSaveStatus('The PDF library could not load (offline?). Opening the print dialog — choose "Save as PDF".');
+        printReport(rep);
+      });
+    }).catch(function(){
+      setSaveStatus('Something went wrong building the PDF. Opening the print dialog instead.');
+      if (!rep.code) rep.code = sha256Fallback(unescape(encodeURIComponent(payload))).slice(0, 12).toUpperCase();
+      printReport(rep);
+    }).then(function(){ pdfBtn.disabled = !studentValid(); });
   });
+
+  /* =====================================================================
+     STARTUP
+     ===================================================================== */
+  renderRubric();
+  restore();
+  refreshStudent();
 })();
 </script>
 
