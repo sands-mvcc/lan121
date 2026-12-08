@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Static &amp; RIPv2 Routing Lab: Cisco IOS Simulator</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>
+  try { var t0 = localStorage.getItem('lan121-theme') || localStorage.getItem('lan121-routing-lab-v1-theme'); if (t0) document.documentElement.setAttribute('data-theme', t0); } catch (e) {}
+</script>
 <style>
 :root{
   --navy:#0047AB; --green:#00a86b; --brand-ink:#0047AB; --ok-ink:#007a4e;
   --bg:#F2F5F9; --surface:#FFFFFF; --ink:#16202D; --muted:#566377; --rule:#D3DBE6;
   --soft:#E7EEF9; --ok-soft:#E1F5EC; --hint:#8A5F00; --hint-bg:#FFF4D6; --err:#C02C38; --err-soft:#FCE8EA;
-  --console:#0D1828; --console-ink:#D2DDEB; --console-dim:#7E93AE;
+  --console:#0D1828; --on-accent:#FFFFFF; --console-ink:#D2DDEB; --console-dim:#7E93AE;
   --font:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
   --mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   box-sizing:border-box;
@@ -24,14 +24,14 @@
     --brand-ink:#86AEF5; --ok-ink:#3CCB93;
     --bg:#0E1520; --surface:#162030; --ink:#E3E9F1; --muted:#9BA9BC; --rule:#283548;
     --soft:#1B2C47; --ok-soft:#123326; --hint:#F2C55C; --hint-bg:#2D2614; --err:#F06A74; --err-soft:#3A1B20;
-    --console:#070D16;
+    --console:#070D16; --on-accent:#04170F;
   }
 }
 :root[data-theme="dark"]{
   --brand-ink:#86AEF5; --ok-ink:#3CCB93;
   --bg:#0E1520; --surface:#162030; --ink:#E3E9F1; --muted:#9BA9BC; --rule:#283548;
   --soft:#1B2C47; --ok-soft:#123326; --hint:#F2C55C; --hint-bg:#2D2614; --err:#F06A74; --err-soft:#3A1B20;
-  --console:#070D16;
+  --console:#070D16; --on-accent:#04170F;
 }
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -89,7 +89,7 @@ td code{white-space:nowrap}
 .skills li{break-inside:avoid;margin-bottom:6px}
 .flip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:10px}
 .flip{perspective:800px;height:130px;background:none;border:0;padding:0;text-align:left;color:inherit}
-.flip-in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip-in{display:block;position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
 .flip.on .flip-in{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:9px;padding:12px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--rule)}
 .face.front{background:var(--surface);font-weight:700;color:var(--brand-ink);font-size:1.02rem}
@@ -109,7 +109,7 @@ td code{white-space:nowrap}
 .part{padding:12px 18px 4px;font-weight:700;color:var(--brand-ink);font-size:.95rem}
 .task{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:9px 18px;border-left:4px solid transparent}
 .task .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;border:1.5px solid var(--rule);color:var(--muted);margin-top:1px}
-.task.done .n{background:var(--green);border-color:var(--green);color:#fff}
+.task.done .n{background:var(--ok-ink);border-color:var(--ok-ink);color:var(--on-accent)}
 .task.locked{opacity:.55}
 .task.cur{background:var(--soft);border-left-color:var(--navy)}
 .task.cur .n{border-color:var(--navy);color:var(--brand-ink)}
@@ -163,6 +163,51 @@ td code{white-space:nowrap}
 .stat b{display:block;font-size:1.6rem;color:var(--brand-ink);line-height:1.1}
 .stat span{font-size:.88rem;color:var(--muted)}
 
+
+/* ---------- action bar (Save / Grade / PDF) ---------- */
+.abar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--rule);box-shadow:0 6px 14px -12px rgba(5,20,50,.5)}
+.abar-in{max-width:1320px;margin:0 auto;padding:8px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.btn.go{background:var(--ok-ink);border-color:var(--ok-ink);color:var(--on-accent)}
+.btn.pdf{background:var(--hint);border-color:var(--hint);color:var(--on-accent)}
+.btn.danger{background:var(--err);border-color:var(--err);color:var(--on-accent)}
+.ab-status{font-family:var(--mono);font-size:.76rem;color:var(--muted);flex:1 1 220px;min-width:0}
+.ab-gate{font-family:var(--mono);font-size:.76rem;color:var(--err);width:100%}
+.ab-gate:empty{display:none}
+.clear-confirm{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.86rem;font-weight:700;color:var(--err)}
+.clear-confirm[hidden]{display:none}
+
+/* ---------- student information ---------- */
+.stu{margin:0 0 18px}
+.stu h2{font-size:1.1rem}
+.stu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.field label{display:block;font-size:.88rem;font-weight:700;margin-bottom:4px}
+.field .req{color:var(--err)}
+.field input,.field select{width:100%;border:1.5px solid var(--rule);border-radius:7px;padding:7px 10px;background:var(--bg);color:var(--ink);font:inherit;font-size:1rem}
+.field [aria-invalid="true"]{border-color:var(--err)}
+.field .fhint{font-size:.8rem;color:var(--muted);margin-top:4px}
+.field .ferr{font-size:.85rem;color:var(--err);font-weight:700;margin-top:4px}
+.field .ferr:empty{display:none}
+.stu-msg{font-size:.9rem;margin:12px 0 0;padding:8px 12px;border-radius:7px;background:var(--soft)}
+.stu-msg:empty{display:none}
+
+/* ---------- grade ---------- */
+#gHead:focus{outline:none}
+#gHead:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.gbox{display:flex;align-items:center;gap:22px;flex-wrap:wrap;border-radius:10px;padding:14px 18px;border:2px solid;margin:10px 0 14px}
+.gbox.pass{background:var(--ok-soft);border-color:var(--ok-ink)}
+.gbox.fail{background:var(--err-soft);border-color:var(--err)}
+.gbox .gpct{font-family:var(--mono);font-size:2.4rem;font-weight:600;line-height:1}
+.gbox.pass .gpct,.gbox.pass .gverdict{color:var(--ok-ink)}
+.gbox.fail .gpct,.gbox.fail .gverdict{color:var(--err)}
+.gverdict{font-family:var(--mono);font-weight:600;font-size:.8rem;letter-spacing:.04em}
+.rtbl td.num,.rtbl th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.rtbl tr.cat td{font-weight:700;background:var(--bg)}
+.rtbl tr.tot td{font-weight:700;border-top:2px solid var(--rule)}
+.rtbl .how{display:block;font-size:.8rem;color:var(--muted)}
+.raise{padding-left:22px;margin:6px 0 0}
+.raise li{margin:4px 0}
+.locknote{display:block;font-size:.82rem;font-weight:400;color:var(--err);margin-top:2px}
+#report{display:none}
 @media (max-width:960px){
   .learn-grid,.lab{grid-template-columns:1fr}
   .tasks{position:static;max-height:none}
@@ -172,7 +217,13 @@ td code{white-space:nowrap}
   *{transition:none!important;animation:none!important}
 }
 @media print{
-  .top,.no-print,.panel:not(#p-results){display:none!important}
+  body.printing-report>*:not(#report){display:none!important}
+  body.printing-report #report{display:block!important;color:#000;background:#fff;font:11pt/1.45 Arial,Helvetica,sans-serif}
+  body.printing-report #report table{border-collapse:collapse;width:100%}
+  body.printing-report #report td,body.printing-report #report th{border:1px solid #999;padding:4px 7px;text-align:left;color:#000}
+  body.printing-report #report .band{background:#1F4E79!important;color:#fff!important;padding:10px 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing-report #report .box{display:inline-block;color:#fff!important;padding:8px 14px;font-weight:700;font-size:16pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .top,.abar,.stu,.no-print,.panel:not(#p-results){display:none!important}
   #p-results{display:block!important}
   body{background:#fff;color:#000}
   .card,.stat{border-color:#999}
@@ -195,8 +246,50 @@ td code{white-space:nowrap}
     </nav>
   </div>
 </header>
+<div class="abar">
+  <div class="abar-in" role="group" aria-label="Save, grade, and download your work">
+    <button type="button" class="btn go" id="saveWorkBtn">Save my work</button>
+    <button type="button" class="btn" id="gradeBtn" disabled aria-describedby="gateNote">Grade it</button>
+    <button type="button" class="btn pdf" id="pdfBtn" disabled aria-describedby="gateNote">Download PDF</button>
+    <button type="button" class="btn ghost small" id="clearWorkBtn">Clear my work</button>
+    <span class="clear-confirm" id="clearConfirm" hidden>
+      <span id="clearQ">Erase all saved work for this lab, including quiz answers?</span>
+      <button type="button" class="btn small danger" id="clearYes" aria-describedby="clearQ">Yes, clear it</button>
+      <button type="button" class="btn ghost small" id="clearNo">Cancel</button>
+    </span>
+    <span class="ab-status"><span id="saveStatus" role="status" aria-live="polite">Your work saves automatically as you go.</span> <span id="autoStatus"></span></span>
+    <span class="ab-gate" id="gateNote" aria-live="polite"></span>
+  </div>
+</div>
 
 <main>
+<section class="card stu" id="student" aria-labelledby="stuHead">
+  <h2 id="stuHead">Student information</h2>
+  <div class="stu-grid">
+    <div class="field">
+      <label for="stuName">Full name <span class="req" aria-hidden="true">*</span></label>
+      <input type="text" id="stuName" autocomplete="name" maxlength="80" required aria-required="true" aria-describedby="stuNameHint stuNameErr" placeholder="First Last">
+      <div class="fhint" id="stuNameHint">As it appears in Canvas.</div>
+      <div class="ferr" id="stuNameErr"></div>
+    </div>
+    <div class="field">
+      <label for="stuId">Student ID number <span class="req" aria-hidden="true">*</span></label>
+      <input type="text" id="stuId" inputmode="numeric" autocomplete="off" maxlength="15" required aria-required="true" aria-describedby="stuIdHint stuIdErr" placeholder="Digits only">
+      <div class="fhint" id="stuIdHint">Digits only. Never saved on this computer, so re-enter it after a reload.</div>
+      <div class="ferr" id="stuIdErr"></div>
+    </div>
+    <div class="field">
+      <label for="stuSection">Class section <span class="req" aria-hidden="true">*</span></label>
+      <select id="stuSection" required aria-required="true" aria-describedby="stuSectionErr">
+        <option value="">Select section</option>
+        <option value="100">100</option><option value="101">101</option><option value="300">300</option>
+        <option value="301">301</option><option value="350">350</option><option value="351">351</option>
+      </select>
+      <div class="ferr" id="stuSectionErr"></div>
+    </div>
+  </div>
+  <p class="stu-msg" id="stuMsg" role="status" aria-live="polite"></p>
+</section>
 <!-- ============ LEARN ============ -->
 <section class="panel on" id="p-learn" role="tabpanel">
   <p class="lead">Three routers, five networks, and no way for PC1 to reach PC3 until you build the routes. First you will do it by hand with static routes, then let RIPv2 do it for you, and compare the routing tables both times.</p>
@@ -381,30 +474,45 @@ td code{white-space:nowrap}
 <section class="panel" id="p-quiz" role="tabpanel">
   <div class="card quiz">
     <h2>Knowledge check</h2>
-    <p class="muted" style="margin-top:0">One attempt per question. The explanation appears after you answer.</p>
+    <p class="muted" style="margin-top:0">One attempt per question. The explanation appears after you answer. Your best attempt counts toward your grade, and a question you miss can't earn credit on a retake because its answer has been shown.</p>
     <div id="quiz"></div>
     <p class="score" id="qScore"></p>
+    <p class="muted" id="qCredit"></p>
     <button class="btn ghost small no-print" type="button" id="qReset">Retake quiz</button>
   </div>
 </section>
 
 <!-- ============ RESULTS ============ -->
 <section class="panel" id="p-results" role="tabpanel">
+  <div class="card" style="margin-bottom:20px">
+    <h2 id="gHead" tabindex="-1">Your grade</h2>
+    <p class="muted" id="gEmpty" style="margin:0">Work through the Learn, Lab, and Quiz tabs, then press <b>Grade it</b> in the bar at the top. <b>Download PDF</b> creates the record you submit to Canvas. Passing is 77%.</p>
+    <div id="gOut" hidden>
+      <div class="gbox" id="gBox">
+        <div class="gpct" id="gPct">0%</div>
+        <div><div class="gverdict" id="gVerdict"></div><div id="gPts"></div><div class="muted" id="gWho"></div></div>
+      </div>
+      <div class="tbl-wrap"><table class="rtbl"><thead><tr><th scope="col">Task</th><th scope="col" class="num">Earned</th><th scope="col" class="num">Possible</th></tr></thead><tbody id="gRows"></tbody></table></div>
+      <h3 style="margin-top:16px">How to raise your score</h3>
+      <ul class="raise" id="gRaise"></ul>
+    </div>
+    <h3 style="margin-top:16px">How this lab is graded</h3>
+    <div class="tbl-wrap"><table class="rtbl"><thead><tr><th scope="col">Category / task</th><th scope="col">How points are earned</th><th scope="col" class="num">Points</th></tr></thead><tbody id="rubricRows"></tbody></table></div>
+  </div>
   <div class="card">
     <h2>Lab results</h2>
-    <div class="row no-print" style="margin:8px 0"><label for="stuName">Student name</label><input class="qin" id="stuName" style="max-width:320px"><button class="btn" type="button" id="printBtn">Print or save as PDF</button></div>
-    <p id="stuShow" style="display:none;font-weight:700"></p>
     <div class="res-grid" id="stats"></div>
     <div class="tbl-wrap"><table id="resTable"></table></div>
   </div>
 </section>
 </main>
+<div id="report"></div>
 
 <script>
 (function(){
 'use strict';
 var IDS=['R1','R2','R3'];
-var STORE='lan121-routing-lab-v1';
+var STORE='lan121:activity04:state',OLD_STORE='lan121-routing-lab-v1',SCHEMA=1,RESTORED=null,saveDirty=false,migrated=false;
 var SEGMENTS=[[['R1','Serial0/0/0'],['R2','Serial0/0/0']],[['R2','Serial0/0/1'],['R3','Serial0/0/1']]];
 var HOSTS={PC1:{ip:'192.168.1.10',gw:['R1','GigabitEthernet0/0']},PC2:{ip:'192.168.2.10',gw:['R2','GigabitEthernet0/0']},PC3:{ip:'192.168.3.10',gw:['R3','GigabitEthernet0/0']}};
 
@@ -433,13 +541,39 @@ function banner(id){return '\n*** LAN121 routing lab: authorized students only *
 function freshState(){
   return {r:freshRouters(),ev:[],seq:0,task:0,activeSince:0,done:{},hints:{},sols:{},qTries:{},cur:'R1',
     modes:{R1:{m:'user',ifn:null},R2:{m:'user',ifn:null},R3:{m:'user',ifn:null}},
-    term:{R1:banner('R1'),R2:banner('R2'),R3:banner('R3')},quiz:{},name:''};
+    term:{R1:banner('R1'),R2:banner('R2'),R3:banner('R3')},quiz:{},name:'',
+    v:SCHEMA,savedAt:null,section:'',learn:{},gloss:{},fx:{},chal:{},solSeen:{},qa:{attempts:1,best:0,revealed:[],locked:[]}};
 }
 var S;
-try{var raw=localStorage.getItem(STORE);S=raw?JSON.parse(raw):null;}catch(e){S=null;}
-if(!S||!S.r||!S.modes)S=freshState();
+/* Load saved work (new key first, then the pre-upgrade key), keeping only fields with the expected shape. */
+function mergeState(d){
+  var f=freshState();
+  if(!d||typeof d!=='object'||!d.r||!d.modes)return f;
+  if(d.v!==undefined&&d.v!==SCHEMA)return f;
+  Object.keys(f).forEach(function(k){
+    if(!(k in d)||d[k]===null&&f[k]!==null)return;
+    if(Array.isArray(f[k])!==Array.isArray(d[k]))return;
+    if(f[k]!==null&&typeof f[k]!==typeof d[k])return;
+    f[k]=d[k];
+  });
+  IDS.forEach(function(id){
+    var R=f.r[id];if(!R||typeof R!=='object'||!R.ifs||!Array.isArray(R.statics))f.r[id]=freshRouters()[id];
+    var m=f.modes[id];if(!m||['user','priv','config','if','router'].indexOf(m.m)<0||(m.m==='if'&&!f.r[id].ifs[m.ifn])||(m.m==='router'&&!f.r[id].rip))f.modes[id]={m:'user',ifn:null};
+    if(typeof f.term[id]!=='string')f.term[id]=banner(id);
+  });
+  if(IDS.indexOf(f.cur)<0)f.cur='R1';
+  var q=f.qa;if(!q||!Array.isArray(q.revealed)||!Array.isArray(q.locked))f.qa={attempts:1,best:0,revealed:[],locked:[]};
+  f.task=Math.max(0,Math.floor(+f.task)||0);
+  return f;
+}
+(function(){
+  var raw=null,d=null;
+  try{raw=localStorage.getItem(STORE);if(!raw){raw=localStorage.getItem(OLD_STORE);migrated=!!raw;}d=raw?JSON.parse(raw):null;}catch(e){d=null;}
+  try{S=mergeState(d);}catch(e){S=freshState();d=null;}
+  if(d&&d.r&&d.modes)RESTORED=d.savedAt||'';
+})();
 var hist={R1:[],R2:[],R3:[]},hidx={R1:0,R2:0,R3:0};
-function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+function save(manual){S.v=SCHEMA;S.savedAt=new Date().toISOString();var ok=true;try{localStorage.setItem(STORE,JSON.stringify(S));if(migrated){localStorage.removeItem(OLD_STORE);migrated=false;}}catch(e){ok=false;}saveDirty=!ok;onSaved(ok,manual);return ok;}
 
 /* ---------- topology engine ---------- */
 function segOf(id,ifn){for(var i=0;i<SEGMENTS.length;i++){var s=SEGMENTS[i];if(s[0][0]===id&&s[0][1]===ifn)return {me:s[0],other:s[1]};if(s[1][0]===id&&s[1][1]===ifn)return {me:s[1],other:s[0]};}return null;}
@@ -557,7 +691,7 @@ function doSave(id){S.r[id].startup=runningConfig(id);ev(id,'saved');}
 
 function showCmd(id,toks,priv){
   var a=toks[1];if(!a)throw INC;
-  if(kw(a,'running-config',3)){if(!priv)bad(a);ev(id,'run');return runningConfig(id);}
+  if(kw(a,'running-config',3)){if(!priv)bad(a);ev(id,'run');fxMark('run');return runningConfig(id);}
   if(kw(a,'startup-config',3)){if(!priv)bad(a);return S.r[id].startup||'startup-config is not present\n';}
   if(kw(a,'history',2)){return hist[id].map(function(h){return '  '+h;}).join('\n')+'\n';}
   if(kw(a,'ip',2)){var b=toks[2];if(!b)throw INC;
@@ -788,12 +922,12 @@ function execLine(id,line){
   var pr=promptOf(id);print(id,pr+line+'\n');
   var t=line.trim();if(!t){save();return;}
   hist[id].push(t);if(hist[id].length>60)hist[id].shift();hidx[id]=hist[id].length;
-  if(/\?$/.test(t)){print(id,help(id,line.replace(/\s+$/,'')));return;}
+  if(/\?$/.test(t)){fxMark('help');print(id,help(id,line.replace(/\s+$/,'')));return;}
   var pipe=null,body=line,pi=line.indexOf('|');
   if(pi>=0){var pt=line.slice(pi+1).trim().split(/\s+/);body=line.slice(0,pi);
     if(pt[0]&&'include'.indexOf(pt[0].toLowerCase())===0&&pt[1])pipe={kind:'i',s:pt.slice(1).join(' ').toLowerCase()};
     else if(pt[0]&&'section'.indexOf(pt[0].toLowerCase())===0&&pt[1])pipe={kind:'s',s:pt.slice(1).join(' ').toLowerCase()};
-    else{print(id,'% Invalid input detected after the | character.\n');return;}}
+    else{print(id,'% Invalid input detected after the | character.\n');return;}fxMark('pipe');}
   var toks=tokenize(body),out='';
   if(!toks.length){print(id,'% Incomplete command.\n');return;}
   try{out=run(id,toks)||'';}
@@ -807,15 +941,15 @@ function execLine(id,line){
 cmdEl.addEventListener('keydown',function(e){
   var id=S.cur;
   if(e.key==='Enter'){var v=cmdEl.value;cmdEl.value='';execLine(id,v);}
-  else if(e.key==='Tab'){e.preventDefault();cmdEl.value=complete(id,cmdEl.value);}
+  else if(e.key==='Tab'){e.preventDefault();var nv=complete(id,cmdEl.value);if(nv!==cmdEl.value)fxMark('tab');cmdEl.value=nv;}
   else if(e.key==='ArrowUp'){e.preventDefault();if(hidx[id]>0){hidx[id]--;cmdEl.value=hist[id][hidx[id]];}}
   else if(e.key==='ArrowDown'){e.preventDefault();if(hidx[id]<hist[id].length-1){hidx[id]++;cmdEl.value=hist[id][hidx[id]];}else{hidx[id]=hist[id].length;cmdEl.value='';}}
-  else if(e.key==='?'){e.preventDefault();var v2=cmdEl.value+'?';print(id,promptOf(id)+v2+'\n'+help(id,v2));cmdEl.value=cmdEl.value;}
-  else if((e.key==='z'||e.key==='Z')&&e.ctrlKey){e.preventDefault();var m=S.modes[id];if(m.m!=='user'&&m.m!=='priv'){m.m='priv';m.ifn=null;print(id,promptOf(id).replace('#','')+'(config)#^Z\n');renderTerm();save();}}
+  else if(e.key==='?'){e.preventDefault();fxMark('help');var v2=cmdEl.value+'?';print(id,promptOf(id)+v2+'\n'+help(id,v2));cmdEl.value=cmdEl.value;}
+  else if((e.key==='z'||e.key==='Z')&&e.ctrlKey){e.preventDefault();var m=S.modes[id];if(m.m!=='user'&&m.m!=='priv'){var pz=promptOf(id);m.m='priv';m.ifn=null;print(id,pz+cmdEl.value+'^Z\n');cmdEl.value='';renderTerm();save();}}
 });
 scr.addEventListener('click',function(){if(!window.getSelection().toString())cmdEl.focus();});
-document.getElementById('keyHelp').addEventListener('click',function(){var v=cmdEl.value+'?';print(S.cur,promptOf(S.cur)+v+'\n'+help(S.cur,v));cmdEl.focus();});
-document.getElementById('keyTab').addEventListener('click',function(){cmdEl.value=complete(S.cur,cmdEl.value);cmdEl.focus();});
+document.getElementById('keyHelp').addEventListener('click',function(){fxMark('help');var v=cmdEl.value+'?';print(S.cur,promptOf(S.cur)+v+'\n'+help(S.cur,v));cmdEl.focus();});
+document.getElementById('keyTab').addEventListener('click',function(){var nv=complete(S.cur,cmdEl.value);if(nv!==cmdEl.value)fxMark('tab');cmdEl.value=nv;cmdEl.focus();});
 document.getElementById('keyClear').addEventListener('click',function(){S.term[S.cur]='';renderTerm();save();cmdEl.focus();});
 document.querySelectorAll('.con-tab').forEach(function(b){b.addEventListener('click',function(){selectRouter(b.dataset.r);});});
 function selectRouter(id){S.cur=id;renderTerm();drawTopo();save();cmdEl.focus({preventScroll:true});}
@@ -946,15 +1080,15 @@ function renderTasks(){
   var n=Object.keys(S.done).length;document.getElementById('progTxt').textContent=n+' of '+TASKS.length+' complete';document.getElementById('progBar').style.width=(100*n/TASKS.length)+'%';
   var T=TASKS[S.task];if(!T)return;
   var hb=document.getElementById('hintBtn');if(hb)hb.onclick=function(){S.hints[T.id]=(S.hints[T.id]||0)+1;save();renderTasks();};
-  var sb=document.getElementById('solBtn');if(sb)sb.onclick=function(){S.sols[T.id]=true;save();renderTasks();};
+  var sb=document.getElementById('solBtn');if(sb)sb.onclick=function(){S.sols[T.id]=true;S.solSeen[T.id]=true;save();renderTasks();};
   taskList.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){selectRouter(b.dataset.go);};});
   var qc=document.getElementById('qcheck');
   if(qc){var qa=document.getElementById('qa');
     var go=function(){var v=qa.value.trim().toLowerCase().replace(/[.\s]+$/,'');if(!v)return;
-      if(T.ans.indexOf(v)>=0){S.done[T.id]=true;S.qFirst=S.qFirst||{};S.qFirst[T.id]=!(S.qTries[T.id]);finishQ(T,true);}
-      else{S.qTries[T.id]=(S.qTries[T.id]||0)+1;save();renderTasks();}};
+      if(T.ans.indexOf(v)>=0){S.done[T.id]=true;S.qFirst=S.qFirst||{};S.qFirst[T.id]=!(S.qTries[T.id]);if(!S.chal[T.id])S.chal[T.id]='first';else if(S.chal[T.id]==='tried')S.chal[T.id]='later';finishQ(T,true);}
+      else{S.qTries[T.id]=(S.qTries[T.id]||0)+1;if(!S.chal[T.id])S.chal[T.id]='tried';save();renderTasks();}};
     qc.onclick=go;qa.onkeydown=function(e){if(e.key==='Enter')go();};
-    var qr=document.getElementById('qreveal');if(qr)qr.onclick=function(){S.done[T.id]=true;S.qFirst=S.qFirst||{};S.qFirst[T.id]=false;S.sols[T.id]=true;finishQ(T,false);};
+    var qr=document.getElementById('qreveal');if(qr)qr.onclick=function(){S.done[T.id]=true;S.qFirst=S.qFirst||{};S.qFirst[T.id]=false;S.sols[T.id]=true;if(S.chal[T.id]!=='first'&&S.chal[T.id]!=='later')S.chal[T.id]='shown';finishQ(T,false);};
   }
 }
 function finishQ(T,ok){
@@ -963,12 +1097,12 @@ function finishQ(T,ok){
   progress();
 }
 function afterChange(){progress();drawTopo();renderTerm();save();}
-document.getElementById('resetBtn').addEventListener('click',function(){if(confirm('Reset all routers and lab progress? Quiz answers are kept.')){var q=S.quiz,nm=S.name;S=freshState();S.quiz=q;S.name=nm;hist={R1:[],R2:[],R3:[]};save();renderTasks();drawTopo();renderTerm();}});
+document.getElementById('resetBtn').addEventListener('click',function(){if(confirm('Reset all routers and lab progress? Lab tasks will need to be completed again. Quiz answers are kept.')){var keep={};['quiz','name','section','learn','gloss','fx','chal','solSeen','qa'].forEach(function(k){keep[k]=S[k];});S=freshState();Object.keys(keep).forEach(function(k){S[k]=keep[k];});hist={R1:[],R2:[],R3:[]};save();renderTasks();drawTopo();renderTerm();}});
 
 /* ---------- glossary ---------- */
 var GLOSS=[['Routing table','The list of networks a router knows and how to reach each one.'],['Static route','A route an administrator enters by hand with ip route.'],['Default route','0.0.0.0/0. Matches any destination that has no more specific route.'],['Next hop','The IP address of the neighbor router a packet is sent to.'],['Administrative distance','Trust rating for a route source. Lower wins. Static 1, RIP 120.'],['Metric','Cost within one protocol. RIP counts hops; 16 is unreachable.'],['RIPv2','Classless distance-vector protocol. Multicasts updates to 224.0.0.9 every 30 seconds.'],['Passive interface','Advertises the network but sends no routing updates out that port.'],['Split horizon','Never advertise a route back out the interface it was learned on.'],['Stub network','A network with only one way in or out.']];
-document.getElementById('flips').innerHTML=GLOSS.map(function(g){return '<button class="flip" type="button" aria-label="'+g[0]+'. Select to see the definition."><div class="flip-in"><div class="face front">'+g[0]+'</div><div class="face back">'+g[1]+'</div></div></button>';}).join('');
-document.querySelectorAll('.flip').forEach(function(f){f.addEventListener('click',function(){f.classList.toggle('on');});});
+document.getElementById('flips').innerHTML=GLOSS.map(function(g){return '<button class="flip" type="button" aria-label="'+g[0]+'. Select to see the definition."><span class="flip-in"><span class="face front">'+g[0]+'</span><span class="face back">'+g[1]+'</span></span></button>';}).join('');
+document.querySelectorAll('.flip').forEach(function(f,i){f.addEventListener('click',function(){f.classList.toggle('on');if(!S.gloss[i]){S.gloss[i]=true;save();}});});
 
 /* ---------- quiz ---------- */
 var QUIZ=[
@@ -984,16 +1118,17 @@ var QUIZ=[
  ['A ping from R1 shows U.U.U. What does that tell you?',['The destination is down','A router along the path reported it has no route to the destination','The link to R2 is shut down','The ping succeeded'],1,'U means a router sent back an ICMP unreachable message. Dots mean a timeout with no reply at all.']
 ];
 function renderQuiz(){
-  var h='';QUIZ.forEach(function(q,i){var a=S.quiz[i];h+='<div class="qq"><h3>'+(i+1)+'. '+esc(q[0])+'</h3>';
+  var h='';QUIZ.forEach(function(q,i){var a=S.quiz[i];h+='<div class="qq"><h3>'+(i+1)+'. '+esc(q[0])+(S.qa.locked.indexOf(i)>=0?'<span class="locknote">Missed on an earlier attempt: no credit for this one.</span>':'')+'</h3>';
     q[1].forEach(function(o,j){var cls='';if(a!==undefined){if(j===q[2])cls=' right';else if(j===a)cls=' wrong';}h+='<button class="opt'+cls+'" type="button" data-q="'+i+'" data-o="'+j+'"'+(a!==undefined?' disabled':'')+'>'+esc(o)+'</button>';});
     if(a!==undefined)h+='<div class="fb '+(a===q[2]?'ok':'no')+'"><b>'+(a===q[2]?'Correct.':'Not quite.')+'</b> '+esc(q[3])+'</div>';
     h+='</div>';});
   document.getElementById('quiz').innerHTML=h;
-  document.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){S.quiz[+b.dataset.q]=+b.dataset.o;save();renderQuiz();};});
+  document.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){var qi=+b.dataset.q,oi=+b.dataset.o;if(S.quiz[qi]!==undefined)return;S.quiz[qi]=oi;quizRecord(qi,oi);save();renderQuiz();};});
   var n=Object.keys(S.quiz).length,c=quizScore();document.getElementById('qScore').textContent=n?'Score: '+c+' of '+QUIZ.length+(n<QUIZ.length?' ('+(QUIZ.length-n)+' left)':''):'';
+  document.getElementById('qCredit').textContent=S.qa.attempts>1||n?'Attempt '+S.qa.attempts+' \u00b7 counted toward your grade this attempt: '+quizCredit()+' of '+QUIZ.length+' \u00b7 best: '+quizBest()+' of '+QUIZ.length:'';
 }
 function quizScore(){var c=0;Object.keys(S.quiz).forEach(function(k){if(S.quiz[k]===QUIZ[k][2])c++;});return c;}
-document.getElementById('qReset').onclick=function(){S.quiz={};save();renderQuiz();};
+document.getElementById('qReset').onclick=function(){S.quiz={};S.qa.attempts++;S.qa.locked=S.qa.revealed.slice();save();renderQuiz();};
 
 /* ---------- results ---------- */
 function renderResults(){
@@ -1006,10 +1141,7 @@ function renderResults(){
   var h='<thead><tr><th>#</th><th>Task</th><th>Status</th><th>Hints</th><th>Solution viewed</th></tr></thead><tbody>';
   TASKS.forEach(function(t,i){h+='<tr><td>'+(i+1)+'</td><td>'+(t.type==='q'||t.chal?'Challenge: ':'')+t.title+'</td><td>'+(S.done[t.id]?(t.type==='q'?(qf[t.id]?'Correct first try':'Completed'):'Complete'):'Not done')+'</td><td>'+(S.hints[t.id]||0)+'</td><td>'+(S.sols[t.id]?'Yes':'No')+'</td></tr>';});
   document.getElementById('resTable').innerHTML=h+'</tbody>';
-  var sn=document.getElementById('stuName');sn.value=S.name||'';var ss=document.getElementById('stuShow');ss.textContent=S.name?'Student: '+S.name+'   Date: '+new Date().toLocaleDateString():'';ss.style.display=S.name?'block':'none';
 }
-document.getElementById('stuName').addEventListener('input',function(e){S.name=e.target.value;save();var ss=document.getElementById('stuShow');ss.textContent='Student: '+S.name+'   Date: '+new Date().toLocaleDateString();ss.style.display=S.name?'block':'none';});
-document.getElementById('printBtn').onclick=function(){renderResults();window.print();};
 
 /* ---------- tabs & theme ---------- */
 function showPanel(p){document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.p===p?'true':'false');});document.querySelectorAll('.panel').forEach(function(x){x.classList.toggle('on',x.id==='p-'+p);});if(p==='results')renderResults();if(p==='lab')setTimeout(function(){renderTerm();cmdEl.focus({preventScroll:true});},30);}
@@ -1018,12 +1150,337 @@ document.getElementById('goLab').onclick=function(){showPanel('lab');window.scro
 var root=document.documentElement,tb=document.getElementById('themeBtn');
 function isDark(){var t=root.getAttribute('data-theme');if(t)return t==='dark';return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;}
 function syncTheme(){tb.textContent=isDark()?'Light mode':'Dark mode';}
-try{var th=localStorage.getItem(STORE+'-theme');if(th)root.setAttribute('data-theme',th);}catch(e){}
-tb.onclick=function(){var n=isDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem(STORE+'-theme',n);}catch(e){}syncTheme();};
+try{var th=localStorage.getItem('lan121-theme')||localStorage.getItem(OLD_STORE+'-theme');if(th)root.setAttribute('data-theme',th);}catch(e){}
+tb.onclick=function(){var n=isDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('lan121-theme',n);}catch(e){}syncTheme();};
 syncTheme();
 
 /* ---------- init ---------- */
+document.querySelectorAll('details.acc').forEach(function(d,i){if(d.open&&!S.learn[i])S.learn[i]=true;d.addEventListener('toggle',function(){if(d.open&&!S.learn[i]){S.learn[i]=true;save();}});});
 renderTasks();drawTopo();renderTerm();renderQuiz();progress();
+
+/* =====================================================================
+   RUBRIC CONFIGURATION — edit points here. Total must equal 100.
+   Practice and simulator use >= 50, Quizzes = 20, Other = remainder.
+   "full" is the count that earns full credit; less earns proportional credit.
+   ===================================================================== */
+var ACT={slug:'activity04',title:'Static and RIPv2 Routing Lab',passing:77,salt:'LAN121|MVCC|verify|v1'};
+var RUBRIC=[
+ {id:'practice',label:'Practice and simulator use',items:[
+  {id:'part1',label:'Lab Part 1: static routing (10 tasks)',points:30,full:10,unit:'task credits',how:'Each task completed on the routers = 1/10 of the points; half credit if you opened "Show solution" for it'},
+  {id:'part2',label:'Lab Part 2: RIPv2 (9 tasks)',          points:30,full:9, unit:'task credits',how:'Each task completed on the routers = 1/9 of the points; half credit if you opened "Show solution" for it'}
+ ]},
+ {id:'quiz',label:'Quizzes / knowledge checks',items:[
+  {id:'quiz',label:'Quiz tab (10 questions)',               points:14,full:10,unit:'questions counted',how:'Best attempt; a question missed on an earlier attempt earns no credit on a retake'},
+  {id:'chal',label:'Lab check questions (4)',               points:6, full:4, unit:'question credits',how:'Correct on the first try = full; correct after a wrong try = half; "Show the answer" = none'}
+ ]},
+ {id:'other',label:'Other tasks',items:[
+  {id:'learn',label:'Read the Learn sections',              points:7, full:5, unit:'sections opened',how:'Open all 5 sections under "What you need to know"'},
+  {id:'gloss',label:'Review the glossary',                  points:7, full:6, unit:'cards flipped',  how:'Flip 6 different glossary cards'},
+  {id:'fx',   label:'Use the console tools',                points:6, full:4, unit:'tools used',     how:'Use ? help, Tab completion, show running-config, and an output filter such as | include'}
+ ]}
+];
+var FX_NAMES={help:'? help',tab:'Tab completion',run:'show running-config',pipe:'an output filter (| include or | section)'};
+var LEARN_NAMES=['How a router picks a path','Static routing','RIPv2','Reading the routing table','Verify and troubleshoot'];
+var SECTIONS=['100','101','300','301','350','351'];
+
+/* ---------- hooks used by the simulator (hoisted; safe during start-up) ---------- */
+function fxMark(k){ if(!S.fx[k]){ S.fx[k]=true; save(); } }
+function quizCredit(){ var c=0; Object.keys(S.quiz).forEach(function(k){ if(S.quiz[k]===QUIZ[k][2]&&S.qa.locked.indexOf(+k)<0)c++; }); return c; }
+function quizBest(){ return Math.max(S.qa.best||0,quizCredit()); }
+function quizRecord(qi,oi){ if(oi!==QUIZ[qi][2]&&S.qa.revealed.indexOf(qi)<0)S.qa.revealed.push(qi); S.qa.best=quizBest(); }
+function aTime(d){ return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}); }
+function aDateTime(d){ return d.toLocaleDateString()+' '+aTime(d); }
+function onSaved(ok,manual){
+  var live=document.getElementById('saveStatus'), auto=document.getElementById('autoStatus');
+  if(!live||!auto)return;
+  if(!ok){ live.textContent='Could not save: this browser is blocking storage. Download your PDF before closing.'; auto.textContent=''; return; }
+  if(manual){ live.textContent='Last saved '+aTime(new Date())+'.'; auto.textContent=''; }
+  else auto.textContent='Auto-saved '+aTime(new Date())+'.';
+}
+
+/* ---------- student information ---------- */
+var nameEl=document.getElementById('stuName'), idEl=document.getElementById('stuId'), secEl=document.getElementById('stuSection');
+var touched={name:false,id:false,sec:false};
+function cleanName(){ return nameEl.value.trim().replace(/\s+/g,' '); }
+function nameOk(){ return cleanName().length>=2; }
+function idOk(){ return /^\d+$/.test(idEl.value.trim()); }
+function secOk(){ return SECTIONS.indexOf(secEl.value)>=0; }
+function studentValid(){ return nameOk()&&idOk()&&secOk(); }
+function setErr(inp,errId,ok,msg,show){ var bad=!ok&&show; document.getElementById(errId).textContent=bad?msg:''; inp.setAttribute('aria-invalid',bad?'true':'false'); }
+function refreshStudent(){
+  setErr(nameEl,'stuNameErr',nameOk(),'Enter your full name (at least 2 characters).',touched.name);
+  setErr(idEl,'stuIdErr',idOk(),idEl.value.trim()===''?'Enter your student ID number.':'Student ID must contain digits only (no spaces, letters, or dashes).',touched.id);
+  setErr(secEl,'stuSectionErr',secOk(),'Select your class section.',touched.sec);
+  var valid=studentValid();
+  document.getElementById('gradeBtn').disabled=!valid; document.getElementById('pdfBtn').disabled=!valid;
+  var miss=[]; if(!nameOk())miss.push('full name'); if(!idOk())miss.push('student ID (digits only)'); if(!secOk())miss.push('section');
+  document.getElementById('gateNote').textContent=valid?'':'Grade it and Download PDF unlock after Student information is complete. Still needed: '+miss.join(', ')+'.';
+}
+nameEl.value=typeof S.name==='string'?S.name:'';
+if(SECTIONS.indexOf(S.section)>=0)secEl.value=S.section;
+if(nameEl.value)touched.name=true; if(secEl.value)touched.sec=true;
+nameEl.addEventListener('input',function(){ S.name=nameEl.value; save(); refreshStudent(); });
+nameEl.addEventListener('blur',function(){ touched.name=true; refreshStudent(); });
+idEl.addEventListener('input',function(){ if(idEl.value.trim()!=='')touched.id=true; refreshStudent(); });
+idEl.addEventListener('blur',function(){ touched.id=true; refreshStudent(); });
+secEl.addEventListener('change',function(){ touched.sec=true; S.section=secEl.value; save(); refreshStudent(); });
+secEl.addEventListener('blur',function(){ touched.sec=true; refreshStudent(); });
+
+/* ---------- save / clear ---------- */
+document.getElementById('saveWorkBtn').onclick=function(){ save(true); };
+document.getElementById('clearWorkBtn').onclick=function(){ document.getElementById('clearConfirm').hidden=false; this.hidden=true; document.getElementById('clearNo').focus(); };
+document.getElementById('clearNo').onclick=function(){ document.getElementById('clearConfirm').hidden=true; var b=document.getElementById('clearWorkBtn'); b.hidden=false; b.focus(); };
+document.getElementById('clearYes').onclick=function(){ try{ localStorage.removeItem(STORE); localStorage.removeItem(OLD_STORE); }catch(e){} saveDirty=false; location.reload(); };
+window.addEventListener('beforeunload',function(e){ if(!saveDirty)return; e.preventDefault(); e.returnValue=''; return ''; });
+
+/* ---------- grading: reads current state only ---------- */
+function taskCredit(ph){ var c=0; TASKS.forEach(function(t){ if(t.ph===ph&&t.type!=='q'&&S.done[t.id])c+=S.solSeen[t.id]?0.5:1; }); return c; }
+function chalCredit(){ var c=0; TASKS.forEach(function(t){ if(t.type==='q'){ var s=S.chal[t.id]; c+=s==='first'?1:s==='later'?0.5:0; } }); return c; }
+function gCount(id){
+  switch(id){
+    case 'part1': return taskCredit(1);
+    case 'part2': return taskCredit(2);
+    case 'quiz': return quizBest();
+    case 'chal': return chalCredit();
+    case 'learn': return Object.keys(S.learn).length;
+    case 'gloss': return Object.keys(S.gloss).length;
+    case 'fx': return Object.keys(FX_NAMES).filter(function(k){ return S.fx[k]; }).length;
+  }
+  return 0;
+}
+function r1(x){ return Math.round(x*10)/10; }
+function fmtN(x){ return String(Math.round(x*10)/10); }
+function computeGrade(){
+  var total=0, possible=0;
+  var rows=RUBRIC.map(function(cat){
+    var e=0,p=0;
+    var items=cat.items.map(function(it){ var c=Math.max(0,Math.min(gCount(it.id),it.full)); var earned=r1(it.points*c/it.full); e+=earned; p+=it.points; return {item:it,count:c,earned:earned}; });
+    total+=e; possible+=p; return {cat:cat,items:items,earned:r1(e),possible:p};
+  });
+  total=r1(Math.min(total,possible));
+  var pct=possible?Math.min(100,r1(total/possible*100)):0;
+  return {rows:rows,total:total,possible:possible,pct:pct,pass:pct>=ACT.passing};
+}
+function plainTitle(t){ return t.title.replace(/<[^>]+>/g,''); }
+function raiseTips(g){
+  var tips=[];
+  g.rows.forEach(function(cr){ cr.items.forEach(function(x){
+    var it=x.item; if(x.earned>=it.points)return;
+    var t=it.label+' ('+fmtN(x.earned)+'/'+it.points+'): ';
+    if(it.id==='part1'||it.id==='part2'){
+      var ph=it.id==='part1'?1:2;
+      var open=TASKS.filter(function(tk){ return tk.ph===ph&&tk.type!=='q'&&!S.done[tk.id]; }).map(plainTitle);
+      var half=TASKS.filter(function(tk){ return tk.ph===ph&&tk.type!=='q'&&S.done[tk.id]&&S.solSeen[tk.id]; }).length;
+      t+=(open.length?'still to complete: '+open.join('; ')+'.':'')+(half?' '+half+' task'+(half>1?'s':'')+' earned half credit because the solution was shown.':'');
+    } else if(it.id==='quiz'){
+      var n=Object.keys(S.quiz).length, open2=QUIZ.length-S.qa.revealed.length;
+      t+=n<QUIZ.length&&S.qa.attempts===1?'answer the remaining '+(QUIZ.length-n)+' quiz question'+(QUIZ.length-n>1?'s':'')+'.':quizBest()<open2?'retake the quiz: '+open2+' question'+(open2!==1?'s':'')+' can still earn credit.':'the remaining questions were missed earlier and can no longer earn credit.';
+    } else if(it.id==='chal'){
+      var pend=TASKS.filter(function(tk){ return tk.type==='q'&&!S.chal[tk.id]; }).map(plainTitle);
+      t+=pend.length?'answer the lab check question'+(pend.length>1?'s':'')+' "'+pend.join('", "')+'" when you reach '+(pend.length>1?'them':'it')+' in the Lab tab.':'the rest were answered after a wrong try or shown, so they earn partial or no credit.';
+    } else if(it.id==='learn'){
+      t+='open: '+LEARN_NAMES.filter(function(_,i){ return !S.learn[i]; }).join(', ')+'.';
+    } else if(it.id==='gloss'){
+      var need=it.full-x.count; t+='flip '+need+' more glossary card'+(need>1?'s':'')+' on the Learn tab.';
+    } else if(it.id==='fx'){
+      t+='still to try: '+Object.keys(FX_NAMES).filter(function(k){ return !S.fx[k]; }).map(function(k){ return FX_NAMES[k]; }).join(', ')+'.';
+    }
+    tips.push(t);
+  }); });
+  return tips;
+}
+function gTd(text,cls){ var c=document.createElement('td'); c.textContent=text; if(cls)c.className=cls; return c; }
+function renderRubric(){
+  var body=document.getElementById('rubricRows');
+  RUBRIC.forEach(function(cat){
+    var tr=document.createElement('tr'); tr.className='cat'; tr.appendChild(gTd(cat.label)); tr.appendChild(gTd('')); tr.appendChild(gTd(cat.items.reduce(function(s,i){ return s+i.points; },0)+'%','num')); body.appendChild(tr);
+    cat.items.forEach(function(it){ var r=document.createElement('tr'); r.appendChild(gTd(it.label)); r.appendChild(gTd(it.how)); r.appendChild(gTd(String(it.points),'num')); body.appendChild(r); });
+  });
+}
+function renderGrade(g,stamp){
+  document.getElementById('gEmpty').hidden=true; document.getElementById('gOut').hidden=false;
+  document.getElementById('gBox').className='gbox '+(g.pass?'pass':'fail');
+  document.getElementById('gPct').textContent=fmtN(g.pct)+'%';
+  document.getElementById('gVerdict').textContent=g.pass?'PASSING (77% OR HIGHER)':'BELOW 77%: NOT YET PASSING';
+  document.getElementById('gPts').textContent=fmtN(g.total)+' / '+g.possible+' points';
+  document.getElementById('gWho').textContent=cleanName()+' · Section '+secEl.value+' · graded '+aDateTime(stamp);
+  var body=document.getElementById('gRows'); body.innerHTML='';
+  g.rows.forEach(function(cr){
+    var tr=document.createElement('tr'); tr.className='cat'; tr.appendChild(gTd(cr.cat.label)); tr.appendChild(gTd(fmtN(cr.earned),'num')); tr.appendChild(gTd(String(cr.possible),'num')); body.appendChild(tr);
+    cr.items.forEach(function(x){ var r=document.createElement('tr'); var c=gTd(x.item.label); var h=document.createElement('span'); h.className='how'; h.textContent=fmtN(x.count)+' of '+x.item.full+' '+x.item.unit; c.appendChild(h); r.appendChild(c); r.appendChild(gTd(fmtN(x.earned),'num')); r.appendChild(gTd(String(x.item.points),'num')); body.appendChild(r); });
+  });
+  var tot=document.createElement('tr'); tot.className='tot'; tot.appendChild(gTd('TOTAL')); tot.appendChild(gTd(fmtN(g.total),'num')); tot.appendChild(gTd(String(g.possible),'num')); body.appendChild(tot);
+  var ul=document.getElementById('gRaise'); ul.innerHTML=''; var tips=raiseTips(g);
+  if(!tips.length)tips.push('Everything is complete: full marks. Download your PDF and submit it to Canvas.');
+  tips.forEach(function(t){ var li=document.createElement('li'); li.textContent=t; ul.appendChild(li); });
+}
+function gradeNow(show){
+  var stamp=new Date(), g=computeGrade(); renderGrade(g,stamp);
+  if(show){ showPanel('results'); document.getElementById('gHead').focus(); }
+  return {g:g,stamp:stamp};
+}
+document.getElementById('gradeBtn').onclick=function(){ if(!studentValid()){ refreshStudent(); return; } gradeNow(true); };
+
+/* ---------- PDF ---------- */
+function sha256Fallback(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a))}
+  var maxWord=Math.pow(2,32),result='',words=[],bitLen=ascii.length*8,hash=[],k=[],pc=0,isComp={},i,j;
+  for(var cand=2;pc<64;cand++){if(!isComp[cand]){for(i=0;i<313;i+=cand)isComp[i]=cand;hash[pc]=(Math.pow(cand,.5)*maxWord)|0;k[pc++]=(Math.pow(cand,1/3)*maxWord)|0}}
+  ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';
+  for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);words[i>>2]|=j<<((3-i)%4)*8}
+  words[words.length]=((bitLen/maxWord)|0);words[words.length]=bitLen;
+  for(j=0;j<words.length;){
+    var w=words.slice(j,j+=16),old=hash;hash=hash.slice(0,8);
+    for(i=0;i<64;i++){
+      var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+      var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;
+    }
+    for(i=0;i<8;i++)hash[i]=(hash[i]+old[i])|0;
+  }
+  for(i=0;i<8;i++)for(j=3;j+1;j--){var bt=(hash[i]>>(j*8))&255;result+=((bt<16)?0:'')+bt.toString(16)}
+  return result;
+}
+function sha256Hex(str){
+  var utf8=unescape(encodeURIComponent(str));
+  try{ if(window.crypto&&crypto.subtle&&window.TextEncoder) return crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf),function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }).catch(function(){ return sha256Fallback(utf8); }); }catch(e){}
+  return Promise.resolve(sha256Fallback(utf8));
+}
+function fold(s){ try{ return String(s).normalize('NFD').replace(/[̀-ͯ]/g,''); }catch(e){ return String(s); } }
+function filePart(s){ return fold(s).replace(/\s+/g,'-').replace(/[^A-Za-z0-9-]/g,'').replace(/-+/g,'-').replace(/^-|-$/g,''); }
+function pdfFileName(){
+  var full=cleanName(), first='', last='';
+  if(full.indexOf(',')>=0){ var p=full.split(','); last=p[0].trim(); first=p.slice(1).join(' ').trim(); }
+  else { var t=full.split(' '); last=t.length>1?t.pop():t[0]; first=t.join(' '); }
+  var parts=['LAN121-'+secEl.value]; if(filePart(last))parts.push(filePart(last)); if(filePart(first))parts.push(filePart(first)); parts.push(ACT.slug);
+  return parts.join('_')+'.pdf';
+}
+function pdfSafe(s){ return String(s).replace(/[—–]/g,'-').replace(/·/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7E\xA0-\xFF]/g,''); }
+function checkItems(){
+  var L=[];
+  TASKS.forEach(function(t,i){ if(t.type==='q')return; L.push((S.done[t.id]?'[x] ':'[ ] ')+(i+1)+'. '+plainTitle(t)+(S.solSeen[t.id]?' (solution shown)':'')); });
+  return L;
+}
+function statLines(){
+  var chal=TASKS.filter(function(t){ return t.type==='q'; }).map(function(t){ var s=S.chal[t.id]; return plainTitle(t)+': '+(s==='first'?'correct first try':s==='later'?'correct after a retry':s==='shown'?'answer shown':s==='tried'?'not yet correct':'not answered'); });
+  return [
+    'Lab check questions - '+chal.join('; '),
+    'Quiz tab: '+S.qa.attempts+' attempt'+(S.qa.attempts===1?'':'s')+', best counted '+quizBest()+' of '+QUIZ.length+'; hints used in the lab: '+Object.keys(S.hints).reduce(function(a,k){ return a+S.hints[k]; },0),
+    'Learn sections opened '+Object.keys(S.learn).length+'/5 - glossary cards '+Object.keys(S.gloss).length+'/'+GLOSS.length+' - console tools: '+(Object.keys(FX_NAMES).filter(function(k){ return S.fx[k]; }).map(function(k){ return FX_NAMES[k]; }).join(', ')||'none')
+  ];
+}
+function buildPdf(jsPDF,rep){
+  var doc=new jsPDF({unit:'pt',format:'letter',orientation:'portrait'});
+  var W=doc.internal.pageSize.getWidth(), Hh=doc.internal.pageSize.getHeight(), M=48, g=rep.g, y;
+  function need(h){ if(y+h>Hh-70){ doc.addPage(); y=56; } }
+  doc.setFillColor(31,78,121); doc.rect(0,0,W,84,'F'); doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold'); doc.setFontSize(19); doc.text('LAN121 Network Essentials',M,36);
+  doc.setFont('helvetica','normal'); doc.setFontSize(12); doc.text(pdfSafe(ACT.title),M,58);
+  doc.setFontSize(9); doc.text('Graded activity record',M,74);
+  var labels=['Name:','Student ID:','Section:','Date/time:'], vals=[rep.name,rep.id,rep.section,rep.local];
+  doc.setTextColor(30,30,30); doc.setFontSize(11);
+  labels.forEach(function(l,i){ doc.setFont('helvetica','bold'); doc.text(l,M,114+i*18); doc.setFont('helvetica','normal'); doc.text(pdfSafe(vals[i]).slice(0,60),M+74,114+i*18); });
+  var bx=W-M-176, by=98;
+  if(g.pass)doc.setFillColor(21,122,75); else doc.setFillColor(192,44,56);
+  doc.roundedRect(bx,by,176,76,8,8,'F'); doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold'); doc.setFontSize(28); doc.text(fmtN(g.pct)+'%',bx+88,by+34,{align:'center'});
+  doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.text(fmtN(g.total)+' / '+g.possible+' points',bx+88,by+52,{align:'center'});
+  doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text(g.pass?'PASSING (77% or higher)':'BELOW 77% - NOT PASSING',bx+88,by+67,{align:'center'});
+  y=196; var cCat=M, cTask=M+128, cEarn=W-M-66, cPoss=W-M;
+  doc.setFillColor(227,238,248); doc.rect(M,y-13,W-2*M,19,'F'); doc.setTextColor(30,30,30); doc.setFont('helvetica','bold'); doc.setFontSize(10);
+  doc.text('Category',cCat+4,y); doc.text('Task',cTask,y); doc.text('Earned',cEarn,y,{align:'right'}); doc.text('Possible',cPoss-4,y,{align:'right'}); y+=18;
+  g.rows.forEach(function(cr){
+    cr.items.forEach(function(x,idx){
+      var lines=doc.splitTextToSize(pdfSafe(x.item.label+' ('+fmtN(x.count)+'/'+x.item.full+' '+x.item.unit+')'),cEarn-cTask-40);
+      var catLines=idx===0?doc.splitTextToSize(pdfSafe(cr.cat.label),cTask-cCat-10):[];
+      var h=Math.max(lines.length,catLines.length)*12+3; need(h);
+      doc.setFont('helvetica','bold'); doc.setFontSize(9.5); if(catLines.length)doc.text(catLines,cCat+4,y);
+      doc.setFont('helvetica','normal'); doc.text(lines,cTask,y);
+      doc.text(fmtN(x.earned),cEarn,y,{align:'right'}); doc.text(String(x.item.points),cPoss-4,y,{align:'right'});
+      y+=h; doc.setDrawColor(225); doc.line(M,y-9,W-M,y-9);
+    });
+    need(16); doc.setFont('helvetica','bolditalic'); doc.setFontSize(9.5);
+    doc.text('Subtotal - '+pdfSafe(cr.cat.label),cTask,y); doc.text(fmtN(cr.earned),cEarn,y,{align:'right'}); doc.text(String(cr.possible),cPoss-4,y,{align:'right'});
+    y+=7; doc.setDrawColor(170); doc.line(M,y,W-M,y); y+=13;
+  });
+  need(18); doc.setFont('helvetica','bold'); doc.setFontSize(11);
+  doc.text('TOTAL',cTask,y); doc.text(fmtN(g.total),cEarn,y,{align:'right'}); doc.text(String(g.possible),cPoss-4,y,{align:'right'}); y+=22;
+  need(30); doc.text('Completion and milestones',M,y); y+=13; doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+  var ci=checkItems(), half=Math.ceil(ci.length/2), colW=(W-2*M)/2-8;
+  for(var r=0;r<half;r++){ need(10.5); doc.text(doc.splitTextToSize(pdfSafe(ci[r]),colW)[0],M+4,y); if(ci[r+half])doc.text(doc.splitTextToSize(pdfSafe(ci[r+half]),colW)[0],M+(W-2*M)/2,y); y+=10.5; }
+  y+=3;
+  statLines().forEach(function(l){ var ls=doc.splitTextToSize(pdfSafe(l),W-2*M-6); need(ls.length*10.5); doc.text(ls,M+4,y); y+=ls.length*10.5+2; });
+  y+=10; need(40);
+  doc.setFillColor(244,247,249); doc.rect(M,y-12,W-2*M,34,'F');
+  doc.setFont('courier','bold'); doc.setFontSize(10.5); doc.text('Verification code: '+rep.code,M+8,y+2);
+  doc.setFont('courier','normal'); doc.setFontSize(8.5); doc.text('Timestamp: '+rep.iso+'   Activity: '+ACT.slug,M+8,y+15);
+  y+=42; need(34);
+  doc.setDrawColor(120); doc.line(M,y+10,M+240,y+10); doc.line(M+290,y+10,W-M,y+10);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(30,30,30); doc.text('Student signature',M,y+22); doc.text('Date',M+290,y+22);
+  var pages=doc.internal.getNumberOfPages();
+  for(var p=1;p<=pages;p++){ doc.setPage(p); doc.setDrawColor(200); doc.line(M,Hh-48,W-M,Hh-48); doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(110,110,110);
+    doc.text('Generated by the LAN121 activity page. Submit this PDF to Canvas.',M,Hh-34); doc.text('Moraine Valley Community College - Page '+p+' of '+pages,W-M,Hh-34,{align:'right'}); }
+  doc.save(pdfFileName());
+}
+function escAll(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function printReportA(rep){
+  var g=rep.g;
+  var h='<div class="band"><div style="font-size:16pt;font-weight:bold">LAN121 Network Essentials</div><div>'+escAll(ACT.title)+': graded activity record</div></div>';
+  h+='<table style="margin:12px 0"><tr><th>Name</th><td>'+escAll(rep.name)+'</td><th>Student ID</th><td>'+escAll(rep.id)+'</td></tr><tr><th>Section</th><td>'+escAll(rep.section)+'</td><th>Date/time</th><td>'+escAll(rep.local)+'</td></tr></table>';
+  h+='<div class="box" style="background:'+(g.pass?'#157A4B':'#C02C38')+'">'+fmtN(g.pct)+'% ('+fmtN(g.total)+' / '+g.possible+' points): '+(g.pass?'PASSING':'BELOW 77%')+'</div>';
+  h+='<table style="margin-top:12px"><thead><tr><th>Category</th><th>Task</th><th>Earned</th><th>Possible</th></tr></thead><tbody>';
+  g.rows.forEach(function(cr){ cr.items.forEach(function(x,i){ h+='<tr><td>'+(i===0?escAll(cr.cat.label):'')+'</td><td>'+escAll(x.item.label)+' ('+fmtN(x.count)+'/'+x.item.full+')</td><td>'+fmtN(x.earned)+'</td><td>'+x.item.points+'</td></tr>'; }); h+='<tr><td></td><td><i>Subtotal</i></td><td><b>'+fmtN(cr.earned)+'</b></td><td><b>'+cr.possible+'</b></td></tr>'; });
+  h+='<tr><td></td><td><b>TOTAL</b></td><td><b>'+fmtN(g.total)+'</b></td><td><b>'+g.possible+'</b></td></tr></tbody></table>';
+  h+='<h2 style="font-size:12pt;margin-top:12px">Completion and milestones</h2><ul style="list-style:none;padding:0;font-size:9.5pt">'+checkItems().concat(statLines()).map(function(l){ return '<li>'+escAll(l)+'</li>'; }).join('')+'</ul>';
+  h+='<p style="font-family:\'Courier New\',monospace"><b>Verification code: '+escAll(rep.code)+'</b><br>Timestamp: '+escAll(rep.iso)+' &nbsp; Activity: '+ACT.slug+'</p>';
+  h+='<p style="margin-top:28px">______________________________ Student signature &nbsp;&nbsp; ______________ Date</p>';
+  h+='<p style="font-size:8.5pt;font-style:italic">Generated by the LAN121 activity page. Submit this PDF to Canvas. (Save as: '+escAll(pdfFileName())+')</p>';
+  document.getElementById('report').innerHTML=h;
+  document.body.classList.add('printing-report');
+  function done(){ document.body.classList.remove('printing-report'); window.removeEventListener('afterprint',done); }
+  window.addEventListener('afterprint',done); window.print(); setTimeout(done,1500);
+}
+var jsPdfP=null;
+function loadJsPdf(){
+  if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve(window.jspdf.jsPDF);
+  if(jsPdfP)return jsPdfP;
+  jsPdfP=new Promise(function(res,rej){
+    var s=document.createElement('script'); var tm=setTimeout(function(){ rej(new Error('timeout')); },12000);
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    s.onload=function(){ clearTimeout(tm); (window.jspdf&&window.jspdf.jsPDF)?res(window.jspdf.jsPDF):rej(new Error('missing')); };
+    s.onerror=function(){ clearTimeout(tm); rej(new Error('load')); };
+    document.head.appendChild(s);
+  }).catch(function(err){ jsPdfP=null; throw err; });
+  return jsPdfP;
+}
+document.getElementById('pdfBtn').onclick=function(){
+  if(!studentValid()){ refreshStudent(); return; }
+  var pb=this, live=document.getElementById('saveStatus'); pb.disabled=true;
+  var res=gradeNow(false);   /* always grade fresh so the PDF matches the page */
+  var g=res.g, stamp=res.stamp;
+  var rep={g:g,name:cleanName(),id:idEl.value.trim(),section:secEl.value,iso:stamp.toISOString(),local:aDateTime(stamp),code:''};
+  var payload=[rep.name,rep.id,rep.section,ACT.slug,fmtN(g.pct),rep.iso,ACT.salt].join('|');
+  live.textContent='Building your PDF…';
+  sha256Hex(payload).then(function(hex){
+    rep.code=hex.slice(0,12).toUpperCase();
+    return loadJsPdf().then(function(J){ buildPdf(J,rep); live.textContent='PDF downloaded: '+pdfFileName()+'. Submit it to Canvas.'; },
+      function(){ live.textContent='The PDF library could not load (offline?). Opening the print dialog: choose "Save as PDF".'; printReportA(rep); });
+  }).catch(function(){
+    live.textContent='Something went wrong building the PDF. Opening the print dialog instead.';
+    if(!rep.code)rep.code=sha256Fallback(unescape(encodeURIComponent(payload))).slice(0,12).toUpperCase();
+    printReportA(rep);
+  }).then(function(){ pb.disabled=!studentValid(); });
+};
+
+/* ---------- startup ---------- */
+renderRubric();
+if(RESTORED!==null){
+  var rd=new Date(RESTORED), rmsg=RESTORED&&!isNaN(rd)?'Restored work saved on '+aDateTime(rd)+'.':'Restored your earlier work on this lab.';
+  document.getElementById('saveStatus').textContent=rmsg;
+  document.getElementById('stuMsg').textContent=rmsg+' For privacy, your student ID is never saved, so please re-enter it.';
+}
+refreshStudent();
 })();
 </script>
 </body>
