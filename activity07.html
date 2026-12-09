@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Threat Hunt | LAN121 Activity 7</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  try { var t0 = localStorage.getItem('lan121-theme'); if (t0) document.documentElement.setAttribute('data-theme', t0); } catch (e) {}
+</script>
 <style>
 :root{
   --bg:#E8EEF5; --paper:#F7FAFD; --surface:#FFFFFF; --ink:#0E2340; --ink-2:#4A5D78; --line:#C7D4E5;
   --navy:#0047AB; --on-navy:#FFFFFF; --navy-soft:#DCE7F7;
   --green:#00A86B; --green-ink:#007A4E; --green-soft:#D5F2E5;
-  --amber:#B86E00; --amber-soft:#FBEACB; --red:#C2303A; --red-soft:#F8DCDE;
+  --amber:#8F5600; --amber-soft:#FBEACB; --red:#A8262F; --red-soft:#F8DCDE; --on-accent:#FFFFFF;
   --console:#0E2340; --console-ink:#CFE0F5; --console-dim:#7F97B8; --console-hi:#FFD27A;
   --shadow:0 1px 2px rgba(14,35,64,.08),0 6px 18px rgba(14,35,64,.06);
   --sans:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
@@ -26,7 +26,7 @@
     --bg:#071326; --paper:#0B1C36; --surface:#102644; --ink:#E4ECF7; --ink-2:#9DB0CB; --line:#264268;
     --navy:#6AA2FF; --on-navy:#061428; --navy-soft:#16325E;
     --green:#2FD08F; --green-ink:#5BE0A8; --green-soft:#0E3A2B;
-    --amber:#F2B24C; --amber-soft:#3A2C12; --red:#FF6B74; --red-soft:#3D1A21;
+    --amber:#F2B24C; --amber-soft:#3A2C12; --red:#FF6B74; --red-soft:#3D1A21; --on-accent:#061428;
     --console:#030B18; --console-ink:#CFE0F5; --console-dim:#6F87A8; --console-hi:#FFD27A;
     --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
   }
@@ -35,7 +35,7 @@
   --bg:#071326; --paper:#0B1C36; --surface:#102644; --ink:#E4ECF7; --ink-2:#9DB0CB; --line:#264268;
   --navy:#6AA2FF; --on-navy:#061428; --navy-soft:#16325E;
   --green:#2FD08F; --green-ink:#5BE0A8; --green-soft:#0E3A2B;
-  --amber:#F2B24C; --amber-soft:#3A2C12; --red:#FF6B74; --red-soft:#3D1A21;
+  --amber:#F2B24C; --amber-soft:#3A2C12; --red:#FF6B74; --red-soft:#3D1A21; --on-accent:#061428;
   --console:#030B18; --console-ink:#CFE0F5; --console-dim:#6F87A8; --console-hi:#FFD27A;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
 }
@@ -111,7 +111,7 @@ details.guide[open] summary::after{content:"\2212"}
 /* Workspace */
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
-.side{position:sticky;top:calc(12px + env(safe-area-inset-top,0px));max-height:calc(100vh - 24px);overflow:auto}
+.side{position:sticky;top:calc(var(--abar-h,0px) + 12px + env(safe-area-inset-top,0px));max-height:calc(100vh - var(--abar-h,0px) - 24px);overflow:auto}
 .side h2,.results h2{font-family:var(--cond);font-weight:600;font-size:1.25rem;margin:0 0 8px}
 
 /* Case files */
@@ -200,8 +200,8 @@ details.guide[open] summary::after{content:"\2212"}
 .armed .slot{animation:pulse 1.4s ease-in-out infinite}
 .slot.r-ok{border-color:var(--green);background:var(--green-soft)}
 .slot.r-bad{border-color:var(--red);background:var(--red-soft)}
-.slot .mark{margin-left:auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.8rem;font-weight:700;flex:none}
-.slot.r-ok .mark{background:var(--green)} .slot.r-bad .mark{background:var(--red)}
+.slot .mark{margin-left:auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--on-accent);font-size:.8rem;font-weight:700;flex:none}
+.slot.r-ok .mark{background:var(--green-ink)} .slot.r-bad .mark{background:var(--red)}
 .tcard .why{font-size:.84rem;color:var(--ink-2);margin:0}
 .tcard .why b{color:var(--ink)}
 .locked{padding:28px;text-align:center;color:var(--ink-2)}
@@ -236,6 +236,53 @@ details.guide[open] summary::after{content:"\2212"}
 .bar span{display:block;height:100%;background:var(--green)}
 .print-only{display:none}
 
+
+/* ---------- action bar (Save / Grade / PDF) ---------- */
+.abar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.abar-in{max-width:1320px;margin:0 auto;padding:8px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.btn.pdf{background:var(--amber);border-color:var(--amber);color:var(--on-accent)}
+.btn.danger{background:var(--red);border-color:var(--red);color:var(--on-accent)}
+.ab-status{font-family:var(--mono);font-size:.76rem;color:var(--ink-2);flex:1 1 220px;min-width:0}
+.ab-gate{font-family:var(--mono);font-size:.76rem;color:var(--red);width:100%}
+.ab-gate:empty{display:none}
+.clear-confirm{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.88rem;font-weight:600;color:var(--red)}
+.clear-confirm[hidden]{display:none}
+@media (max-width:640px){.abar-in{padding:6px 12px}.abar .btn{padding:6px 10px;font-size:.85rem}}
+
+/* ---------- student information ---------- */
+.stu{padding:16px 18px;margin-bottom:14px}
+.stu h2{font-family:var(--cond);font-weight:600;font-size:1.3rem;margin:0 0 10px}
+.stu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+.field .req{color:var(--red)}
+.field input,.field select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.field [aria-invalid="true"]{border-color:var(--red)}
+.field .fhint{font-size:.82rem;color:var(--ink-2);margin-top:3px}
+.field .ferr{font-size:.86rem;color:var(--red);font-weight:600;margin-top:3px}
+.field .ferr:empty{display:none}
+.stu-msg{font-size:.9rem;margin:12px 0 0;padding:8px 12px;border-radius:8px;background:var(--navy-soft)}
+.stu-msg:empty{display:none}
+
+/* ---------- grade ---------- */
+.results{scroll-margin-top:calc(var(--abar-h,0px) + 12px)}
+#gHead:focus{outline:none}
+#gHead:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+.gcard{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;background:var(--paper)}
+.gbox{display:flex;align-items:center;gap:22px;flex-wrap:wrap;border-radius:10px;padding:12px 16px;border:2px solid;margin:8px 0 12px}
+.gbox.pass{background:var(--green-soft);border-color:var(--green-ink)}
+.gbox.fail{background:var(--red-soft);border-color:var(--red)}
+.gbox .gpct{font-family:var(--cond);font-size:2.8rem;font-weight:700;line-height:1}
+.gbox.pass .gpct,.gbox.pass .gverdict{color:var(--green-ink)}
+.gbox.fail .gpct,.gbox.fail .gverdict{color:var(--red)}
+.gverdict{font-family:var(--mono);font-weight:600;font-size:.8rem;letter-spacing:.04em}
+.rtbl td.num,.rtbl th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.rtbl tr.cat td{font-weight:700;background:var(--surface)}
+.rtbl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.rtbl .how{display:block;font-size:.82rem;color:var(--ink-2)}
+.raise{padding-left:20px;margin:6px 0 0}
+.raise li{margin:4px 0;max-width:85ch}
+.gcard h3{font-family:var(--cond);font-weight:600;font-size:1.1rem;margin:14px 0 4px}
+#printReport{display:none}
 @media (max-width:980px){
   .workspace{grid-template-columns:1fr}
   .side{position:static;max-height:none}
@@ -250,6 +297,13 @@ details.guide[open] summary::after{content:"\2212"}
   .stamp.anim{animation:none}
 }
 @media print{
+  body.printing-report>*:not(#printReport){display:none!important}
+  body.printing-report #printReport{display:block!important;color:#000;background:#fff;font:11pt/1.45 Arial,Helvetica,sans-serif}
+  body.printing-report #printReport table{border-collapse:collapse;width:100%}
+  body.printing-report #printReport td,body.printing-report #printReport th{border:1px solid #999;padding:4px 7px;text-align:left;color:#000;background:#fff}
+  body.printing-report #printReport .band{background:#1F4E79!important;color:#fff!important;padding:10px 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing-report #printReport .box{display:inline-block;color:#fff!important;padding:8px 14px;font-weight:700;font-size:16pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .abar,.stu,.gcard{display:none!important}
   body{background:#fff;color:#000}
   .no-print{display:none!important}
   .print-only{display:block}
@@ -280,6 +334,21 @@ details.guide[open] summary::after{content:"\2212"}
   </defs>
 </svg>
 
+<div class="abar no-print" id="abar">
+  <div class="abar-in" role="group" aria-label="Save, grade, and download your work">
+    <button type="button" class="btn go" id="saveWorkBtn">Save my work</button>
+    <button type="button" class="btn primary" id="gradeBtn" disabled aria-describedby="gateNote">Grade it</button>
+    <button type="button" class="btn pdf" id="pdfBtn" disabled aria-describedby="gateNote">Download PDF</button>
+    <button type="button" class="btn small" id="clearWorkBtn">Clear my work</button>
+    <span class="clear-confirm" id="clearConfirm" hidden>
+      <span id="clearQ">Erase all work for this activity, including both submissions?</span>
+      <button type="button" class="btn small danger" id="clearYes" aria-describedby="clearQ">Yes, clear it</button>
+      <button type="button" class="btn small" id="clearNo">Cancel</button>
+    </span>
+    <span class="ab-status"><span id="saveStatus" role="status" aria-live="polite">Your work saves automatically as you go.</span> <span id="autoStatus"></span></span>
+    <span class="ab-gate" id="gateNote" aria-live="polite"></span>
+  </div>
+</div>
 <div class="app">
   <header class="top no-print">
     <div>
@@ -289,6 +358,34 @@ details.guide[open] summary::after{content:"\2212"}
     </div>
     <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch color theme"></button>
   </header>
+
+  <section class="panel stu no-print" id="student" aria-labelledby="stuHead">
+    <h2 id="stuHead">Student information</h2>
+    <div class="stu-grid">
+      <div class="field">
+        <label for="stuName">Full name <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="stuName" autocomplete="name" maxlength="80" required aria-required="true" aria-describedby="stuNameHint stuNameErr" placeholder="First Last">
+        <div class="fhint" id="stuNameHint">As it appears in Canvas.</div>
+        <div class="ferr" id="stuNameErr"></div>
+      </div>
+      <div class="field">
+        <label for="stuId">Student ID number <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="stuId" inputmode="numeric" autocomplete="off" maxlength="15" required aria-required="true" aria-describedby="stuIdHint stuIdErr" placeholder="Digits only">
+        <div class="fhint" id="stuIdHint">Digits only. Never saved on this computer, so re-enter it after a reload.</div>
+        <div class="ferr" id="stuIdErr"></div>
+      </div>
+      <div class="field">
+        <label for="stuSection">Class section <span class="req" aria-hidden="true">*</span></label>
+        <select id="stuSection" required aria-required="true" aria-describedby="stuSectionErr">
+          <option value="">Select section</option>
+          <option value="100">100</option><option value="101">101</option><option value="300">300</option>
+          <option value="301">301</option><option value="350">350</option><option value="351">351</option>
+        </select>
+        <div class="ferr" id="stuSectionErr"></div>
+      </div>
+    </div>
+    <p class="stu-msg" id="stuMsg" role="status" aria-live="polite"></p>
+  </section>
 
   <nav class="steps no-print" id="steps" aria-label="Activity phases"></nav>
 
@@ -383,19 +480,31 @@ details.guide[open] summary::after{content:"\2212"}
 
   <section class="panel results" id="results">
     <h2>Activity summary</h2>
-    <div class="name-row no-print">
-      <label for="stuName">Student name</label>
-      <input id="stuName" type="text" autocomplete="name" placeholder="First and last name">
-      <button class="btn small" id="printBtn" type="button">Print summary</button>
-      <button class="btn small" id="resetAll" type="button">Start over</button>
+    <div class="gcard">
+      <h3 id="gHead" tabindex="-1" style="margin-top:0">Your grade</h3>
+      <p class="meta" id="gEmpty" style="margin:0">Submit both phases, then press <b>Grade it</b> in the bar at the top. <b>Download PDF</b> creates the record you submit to Canvas. Passing is 77%.</p>
+      <div id="gOut" hidden>
+        <div class="gbox" id="gBox">
+          <div class="gpct" id="gPct">0%</div>
+          <div><div class="gverdict" id="gVerdict"></div><div id="gPts"></div><div class="meta" id="gWho"></div></div>
+        </div>
+        <div class="tbl"><table class="rtbl"><thead><tr><th scope="col">Task</th><th scope="col" class="num">Earned</th><th scope="col" class="num">Possible</th></tr></thead><tbody id="gRows"></tbody></table></div>
+        <h3>How to raise your score</h3>
+        <ul class="raise" id="gRaise"></ul>
+      </div>
+      <h3>How this activity is graded</h3>
+      <div class="tbl"><table class="rtbl"><thead><tr><th scope="col">Category / task</th><th scope="col">How points are earned</th><th scope="col" class="num">Points</th></tr></thead><tbody id="rubricRows"></tbody></table></div>
     </div>
-    <p class="print-only" id="printName"></p>
     <div id="resultsBody"></div>
   </section>
   <p class="sr" id="live" aria-live="assertive"></p>
 </div>
+<div id="printReport"></div>
 
 <script>
+(function(){
+"use strict";
+const SMOOTH=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
 const THREATS={
   ddos:{name:"DDoS attack",cat:"Availability",def:"Many compromised systems (a botnet) flood a target with traffic or requests until it can’t serve legitimate users."},
   vlanhop:{name:"VLAN hopping",cat:"Layer 2",def:"Reaching a VLAN you aren’t assigned to, by tricking a port into trunking (switch spoofing with DTP) or by sending double-tagged 802.1Q frames that ride the native VLAN."},
@@ -494,11 +603,31 @@ const CM={
 const CM_GROUPS=[["sw","Switch and Layer 2","#0047AB"],["edge","Edge and network services","#7A4FD0"],["wifi","Wireless","#0089A8"],["id","Identity, endpoint, and data","#00A86B"],["ppl","People and physical","#B86E00"]];
 const GCOLOR=Object.fromEntries(CM_GROUPS.map(g=>[g[0],g[2]]));
 
-const KEY="lan121-activity-7-threathunt-v1";
-const blank=()=>({phase:0,studied:false,p1:{},p2:{},r1:null,r2:null,hints:[],name:"",theme:null});
-let store=blank();
-try{const raw=localStorage.getItem(KEY); if(raw) store=Object.assign(blank(),JSON.parse(raw));}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+const KEY="lan121:activity07:state", OLD_KEY="lan121-activity-7-threathunt-v1", SCHEMA=1;
+const blank=()=>({v:SCHEMA,savedAt:null,phase:0,studied:false,p1:{},p2:{},r1:null,r2:null,hints:[],name:"",section:"",theme:null,guide:false,seen:[]});
+let store=blank(), RESTORED=null, saveDirty=false, migrated=false;
+/* load saved work (new key, then the pre-upgrade key), keeping only values of the expected shape */
+function cleanStore(d){
+  const s=blank(); if(!d||typeof d!=="object"||(d.v!==undefined&&d.v!==SCHEMA)) return s;
+  const n=(x,max)=>{x=Math.floor(+x);return isFinite(x)?Math.max(0,Math.min(max,x)):0;};
+  const res=(r,max)=>r&&typeof r==="object"?{first:n(r.first,max),latest:n(r.latest,max),attempts:Math.max(1,n(r.attempts,9999))}:null;
+  s.phase=n(d.phase,3); s.studied=!!d.studied; s.guide=!!d.guide;
+  if(typeof d.name==="string") s.name=d.name.slice(0,80);
+  if(typeof d.section==="string") s.section=d.section;
+  if(d.theme==="dark"||d.theme==="light") s.theme=d.theme;
+  if(d.p1&&typeof d.p1==="object") CASES.forEach(c=>{const t=d.p1[c.id]; if(THREATS[t]) s.p1[c.id]=t;});
+  if(d.p2&&typeof d.p2==="object") Object.keys(THREATS).forEach(t=>{const a=d.p2[t]; if(Array.isArray(a)) s.p2[t]=[0,1].map(k=>CM[a[k]]?a[k]:null);});
+  s.r1=res(d.r1,10); s.r2=res(d.r2,20);
+  s.hints=(Array.isArray(d.hints)?d.hints:[]).filter(h=>CASES.some(c=>c.id===h));
+  s.seen=(Array.isArray(d.seen)?d.seen:[]).filter(t=>THREATS[t]);
+  s.savedAt=typeof d.savedAt==="string"?d.savedAt:null;
+  return s;
+}
+try{let raw=localStorage.getItem(KEY); if(!raw){raw=localStorage.getItem(OLD_KEY); migrated=!!raw;} if(raw){store=cleanStore(JSON.parse(raw)); RESTORED=store.savedAt||"";}}catch(e){store=blank();}
+try{const th=localStorage.getItem("lan121-theme"); if(th==="dark"||th==="light") store.theme=th;}catch(e){}
+function save(manual){store.v=SCHEMA;store.savedAt=new Date().toISOString();let ok=true;
+  try{localStorage.setItem(KEY,JSON.stringify(store)); if(migrated){localStorage.removeItem(OLD_KEY); migrated=false;}}catch(e){ok=false;}
+  saveDirty=!ok; onSaved(ok,manual); return ok;}
 const state={sel:null,focus:null,preview:null,shown1:false,shown2:false,hintOpen:{},stampAnim:false};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -516,7 +645,7 @@ function applyTheme(){
 }
 $("#themeBtn").onclick=()=>{
   const dark=store.theme?store.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
-  store.theme=dark?"light":"dark"; save(); applyTheme();
+  store.theme=dark?"light":"dark"; try{localStorage.setItem("lan121-theme",store.theme);}catch(e){} save(); applyTheme();
 };
 
 /* Grading */
@@ -532,7 +661,7 @@ function renderSteps(){
   const st=[
     [1,"Identify","Name the attack behind 10 tickets",store.r1?`<span class="done">Submitted, ${store.r1.first}/10</span>`:`${filled1()}/10 assigned`],
     [2,"Defend","Match two countermeasures to each threat",store.r2?`<span class="done">Submitted, ${store.r2.first}/20</span>`:(store.r1?`${filled2()}/20 placed`:"Unlocks after phase 1")],
-    [3,"Summary","Review and print for grading",store.r1&&store.r2?`<span class="done">Ready to print</span>`:"Complete both phases"]
+    [3,"Summary","Grade it and download the PDF",store.r1&&store.r2?`<span class="done">Ready to grade</span>`:"Complete both phases"]
   ];
   $("#steps").innerHTML=`<button class="step" type="button" data-step="0" aria-pressed="${store.phase===0}"><span class="n">${icon("study")}</span><span><strong>Study</strong><small>Review attacks and defenses<br>${store.studied?'<span class="done">Reviewed</span>':"Start here"}</small></span></button>`+st.map(([n,t,d,s])=>`<button class="step" type="button" data-step="${n}" aria-pressed="${store.phase===n}" ${n===2&&!store.r1?"disabled":""}><span class="n">${n}</span><span><strong>${t}</strong><small>${d}<br>${s}</small></span></button>`).join("");
 }
@@ -541,7 +670,7 @@ function renderBrief(){
   if(store.phase===0) b.innerHTML=`<p><strong>Study.</strong> Before you hunt, review the ten attacks you will face and the controls that defend against each one. The table is your reference sheet for both phases.</p><p class="howto">Impact tags show which part of the CIA triad each attack threatens: confidentiality, integrity, or availability.</p>`;
   else if(store.phase===1) b.innerHTML=`<p><strong>Phase 1: Identify.</strong> Each ticket describes symptoms and includes evidence from logs or commands. Decide which attack explains the evidence and assign it to the ticket. The color bar shows severity: red is critical, amber is high, blue is medium.</p><p class="howto">Your first submission is the graded score. You can resubmit afterward to practice, and each hint you open is noted on the summary.</p>`;
   else if(store.phase===2) b.innerHTML=`<p><strong>Phase 2: Defend.</strong> The board shows the correct threat for every ticket. For each one, choose two different countermeasures that directly prevent or limit that attack. Some controls protect against more than one threat.</p><p class="howto">Hover or focus a countermeasure to read what it does. Your first submission is the graded score.</p>`;
-  else b.innerHTML=`<p><strong>Summary.</strong> Enter your name, review your results below, and print or save as PDF to submit.</p>`;
+  else b.innerHTML=`<p><strong>Summary.</strong> Review your results below, then press Grade it and Download PDF in the bar at the top and submit the PDF to Canvas.</p>`;
 }
 
 /* Phase 1 */
@@ -657,27 +786,29 @@ function renderResults(){
   h+=`<tr class="total"><td colspan="3">Current answers (latest)</td><td>${score1()}/10</td><td></td><td>${r1?score2()+"/20":""}</td></tr></tbody></table></div>
   <p class="meta">The table shows the student’s current answers. The graded total uses each phase’s first submission.</p>`;
   $("#resultsBody").innerHTML=h;
-  $("#printName").textContent=`Student: ${store.name||"________________"}   |   LAN121 Activity 7: Threat hunt   |   ${new Date().toLocaleDateString()}`;
 }
 
+const FOCUS_ATTRS=["data-step","data-case","data-threat","data-slot","data-cm","data-hint"];
 function renderAll(){
+  const a=document.activeElement, fk=a&&FOCUS_ATTRS.find(k=>a.hasAttribute&&a.hasAttribute(k)), fv=fk&&a.getAttribute(fk);
   $("#p0").hidden=store.phase!==0; $("#p1").hidden=store.phase!==1; $("#p2").hidden=store.phase!==2;
   renderSteps(); renderBrief(); renderCases(); renderThreatTray(); renderBoard(); renderCmTray(); renderResults();
-  $("#stuName").value=store.name;
   state.stampAnim=false;
+  if(fk){const el=document.querySelector(`[${fk}="${CSS.escape(fv)}"]`); if(el&&el!==document.activeElement) el.focus({preventScroll:true});}
 }
 
 /* Events */
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-step],[data-case],[data-threat],[data-slot],[data-cm],[data-hint],[data-cancel]");
   if(!t) return;
-  if(t.dataset.step){const n=+t.dataset.step; if(n===2&&!store.r1) return; store.phase=n; state.sel=null; state.focus=null; save(); renderAll(); if(n===3) $("#results").scrollIntoView({behavior:"smooth"}); return;}
+  if(t.dataset.step){const n=+t.dataset.step; if(n===2&&!store.r1) return; store.phase=n; state.sel=null; state.focus=null; save(); renderAll(); if(n===3) $("#results").scrollIntoView({behavior:SMOOTH}); return;}
   if(t.dataset.case){
     if(state.sel&&THREATS[state.sel]){assign(t.dataset.case,state.sel); state.sel=null; state.focus=null;}
     else state.focus=state.focus===t.dataset.case?null:t.dataset.case;
     renderAll(); return;
   }
   if(t.dataset.threat){
+    notePreview("data-threat",t.dataset.threat);
     if(state.focus&&CASES.some(c=>c.id===state.focus)){assign(state.focus,t.dataset.threat); state.focus=null; state.sel=null;}
     else state.sel=state.sel===t.dataset.threat?null:t.dataset.threat;
     renderAll(); return;
@@ -700,7 +831,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(state.sel||state.f
 /* Hover previews */
 [["#threatTray","data-threat",renderThreatTray],["#cmTray","data-cm",renderCmTray]].forEach(([sel,attr,fn])=>{
   const el=$(sel);
-  ["mouseover","focusin"].forEach(ev=>el.addEventListener(ev,e=>{const b=e.target.closest(`[${attr}]`); if(b&&state.preview!==b.getAttribute(attr)){state.preview=b.getAttribute(attr); updateAbout(fn===renderThreatTray);}}));
+  ["mouseover","focusin"].forEach(ev=>el.addEventListener(ev,e=>{const b=e.target.closest(`[${attr}]`); if(b&&state.preview!==b.getAttribute(attr)){state.preview=b.getAttribute(attr); notePreview(attr,state.preview); updateAbout(fn===renderThreatTray);}}));
   ["mouseleave","focusout"].forEach(ev=>el.addEventListener(ev,e=>{if(ev==="focusout"&&el.contains(e.relatedTarget))return; if(state.preview){state.preview=null; updateAbout(fn===renderThreatTray);}}));
 });
 function updateAbout(isThreat){
@@ -732,7 +863,7 @@ $("#check1").onclick=()=>{
   $("#verdict1").innerHTML=`<b>${s} of 10 correct.</b> ${store.r1.attempts===1?"This first submission is your graded score.":"Practice resubmission; your graded score stays "+store.r1.first+"/10."} Phase 2 is unlocked.`;
   renderAll(); say(`Identifications submitted. ${s} of 10 correct.`);
 };
-$("#to2").onclick=()=>{store.phase=2; state.sel=null; state.focus=null; save(); renderAll(); window.scrollTo({top:0,behavior:"smooth"});};
+$("#to2").onclick=()=>{store.phase=2; state.sel=null; state.focus=null; save(); renderAll(); window.scrollTo({top:0,behavior:SMOOTH});};
 $("#check2").onclick=()=>{
   const n=filled2();
   if(n<20){$("#verdict2").innerHTML=`Fill all 20 slots before submitting. ${20-n} still empty.`; say(`${20-n} slots still empty.`); return;}
@@ -742,15 +873,7 @@ $("#check2").onclick=()=>{
   $("#verdict2").innerHTML=`<b>${s} of 20 points.</b> ${store.r2.attempts===1?"This first submission is your graded score.":"Practice resubmission; your graded score stays "+store.r2.first+"/20."}`;
   renderAll(); say(`Defenses submitted. ${s} of 20 points.`);
 };
-$("#to3").onclick=()=>{store.phase=3; save(); renderAll(); $("#results").scrollIntoView({behavior:"smooth"});};
-$("#stuName").addEventListener("input",e=>{store.name=e.target.value; save(); $("#printName").textContent=`Student: ${store.name}   |   LAN121 Activity 7: Threat hunt   |   ${new Date().toLocaleDateString()}`;});
-$("#printBtn").onclick=()=>{renderResults(); window.print();};
-let resetArm=false;
-$("#resetAll").onclick=e=>{
-  if(!resetArm){resetArm=true; e.target.textContent="Click again to erase all work"; setTimeout(()=>{resetArm=false; e.target.textContent="Start over";},4000); return;}
-  const th=store.theme; store=blank(); store.theme=th; Object.assign(state,{sel:null,focus:null,preview:null,shown1:false,shown2:false,hintOpen:{}});
-  resetArm=false; e.target.textContent="Start over"; $("#verdict1").innerHTML=""; $("#verdict2").innerHTML=""; save(); renderAll();
-};
+$("#to3").onclick=()=>{store.phase=3; save(); renderAll(); $("#results").scrollIntoView({behavior:SMOOTH});};
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(!store.theme)applyTheme();});
 
 /* Study step */
@@ -776,11 +899,327 @@ function renderStudy(){
   </tr>`).join("");
   $("#weakBox").innerHTML=`<h3>Weak controls that only sound protective</h3><ul>${Object.values(CM).filter(v=>v.weak).map(v=>`<li><b>${esc(v.name)}.</b> ${esc(v.weak)}</li>`).join("")}</ul>`;
 }
-const startId=()=>{store.studied=true; store.phase=1; state.sel=null; state.focus=null; save(); renderAll(); window.scrollTo({top:0,behavior:"smooth"});};
+const startId=()=>{store.studied=true; store.phase=1; state.sel=null; state.focus=null; save(); renderAll(); window.scrollTo({top:0,behavior:SMOOTH});};
 $("#toId").onclick=startId; $("#toId2").onclick=startId;
 
 if(store.phase===3&&!store.r1) store.phase=1;
 renderStudy(); applyTheme(); renderAll();
+
+/* =====================================================================
+   RUBRIC CONFIGURATION — edit points here. Total must equal 100.
+   Practice and simulator use >= 50, Quizzes = 20, Other = remainder.
+   "full" is the count that earns full credit; less earns proportional credit.
+   ===================================================================== */
+const ACT={slug:"activity07",title:"Threat Hunt: Identify Attacks and Build Defenses",passing:77,salt:"LAN121|MVCC|verify|v1"};
+const RUBRIC=[
+ {id:"practice",label:"Practice and simulator use",items:[
+  {id:"p2first",  label:"Phase 2: Defense board, first submission",  points:40,full:20,unit:"slots correct",  how:"Each correct countermeasure slot on your first phase 2 submission = 2 points"},
+  {id:"p2latest", label:"Phase 2: Defense board mastery",            points:10,full:20,unit:"slots correct",  how:"Your latest phase 2 submission; resubmit after reviewing feedback to reach 20/20"},
+  {id:"p1latest", label:"Phase 1: Ticket analysis mastery",          points:10,full:10,unit:"tickets correct",how:"Your latest phase 1 submission; resubmit after reviewing feedback to reach 10/10"}
+ ]},
+ {id:"quiz",label:"Quizzes / knowledge checks",items:[
+  {id:"p1first",  label:"Phase 1: Identify the attack, first submission", points:20,full:10,unit:"tickets correct",how:"First submission only, because the results show which tickets are wrong. Hints are clues, not answers, so they don't reduce your score."}
+ ]},
+ {id:"other",label:"Other tasks",items:[
+  {id:"study",    label:"Study the attacks and countermeasures table",points:8,full:1, unit:"completed",      how:"Review the Study step and start phase 1 from it"},
+  {id:"guide",    label:"Open the field guide",                       points:4,full:1, unit:"opened",         how:"Expand the field guide"},
+  {id:"seen",     label:"Read the threat definitions",                points:8,full:12,unit:"threats previewed",how:"Hover over, focus, or tap all 12 threats in the tray to read their definitions"}
+ ]}
+];
+const SECTIONS=["100","101","300","301","350","351"];
+const gQ=s=>Array.from(document.querySelectorAll(s));
+
+/* ---------- hooks used by the activity (function declarations are safe at start-up) ---------- */
+function notePreview(attr,id){ if(attr==="data-threat"&&THREATS[id]&&store.seen.indexOf(id)<0){ store.seen.push(id); save(); } }
+function tStr(d){ return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}); }
+function dtStr(d){ return d.toLocaleDateString()+" "+tStr(d); }
+function onSaved(ok,manual){
+  const live=document.getElementById("saveStatus"), auto=document.getElementById("autoStatus");
+  if(!live||!auto) return;
+  if(!ok){ live.textContent="Could not save: this browser is blocking storage. Download your PDF before closing."; auto.textContent=""; return; }
+  if(manual){ live.textContent="Last saved "+tStr(new Date())+"."; auto.textContent=""; }
+  else auto.textContent="Auto-saved "+tStr(new Date())+".";
+}
+
+/* ---------- action bar height (keeps the trays below it) ---------- */
+(function(){
+  const ab=document.getElementById("abar");
+  const sync=()=>document.documentElement.style.setProperty("--abar-h",ab.offsetHeight+"px");
+  sync(); window.addEventListener("resize",sync);
+  if(window.ResizeObserver) new ResizeObserver(sync).observe(ab);
+})();
+const guideEl=document.querySelector("details.guide");
+guideEl.addEventListener("toggle",()=>{ if(guideEl.open&&!store.guide){ store.guide=true; save(); } });
+
+/* ---------- student information ---------- */
+const nameEl=$("#stuName"), idEl=$("#stuId"), secEl=$("#stuSection");
+const touched={name:false,id:false,sec:false};
+const cleanName=()=>nameEl.value.trim().replace(/\s+/g," ");
+const nameOk=()=>cleanName().length>=2;
+const idOk=()=>/^\d+$/.test(idEl.value.trim());
+const secOk=()=>SECTIONS.includes(secEl.value);
+const studentValid=()=>nameOk()&&idOk()&&secOk();
+function setErr(inp,errId,ok,msg,show){ const bad=!ok&&show; $("#"+errId).textContent=bad?msg:""; inp.setAttribute("aria-invalid",bad?"true":"false"); }
+function refreshStudent(){
+  setErr(nameEl,"stuNameErr",nameOk(),"Enter your full name (at least 2 characters).",touched.name);
+  setErr(idEl,"stuIdErr",idOk(),idEl.value.trim()===""?"Enter your student ID number.":"Student ID must contain digits only (no spaces, letters, or dashes).",touched.id);
+  setErr(secEl,"stuSectionErr",secOk(),"Select your class section.",touched.sec);
+  const valid=studentValid();
+  $("#gradeBtn").disabled=!valid; $("#pdfBtn").disabled=!valid;
+  const miss=[]; if(!nameOk())miss.push("full name"); if(!idOk())miss.push("student ID (digits only)"); if(!secOk())miss.push("section");
+  $("#gateNote").textContent=valid?"":"Grade it and Download PDF unlock after Student information is complete. Still needed: "+miss.join(", ")+".";
+}
+nameEl.value=store.name; if(SECTIONS.includes(store.section)) secEl.value=store.section;
+if(nameEl.value) touched.name=true; if(secEl.value) touched.sec=true;
+nameEl.addEventListener("input",()=>{ store.name=nameEl.value; save(); refreshStudent(); });
+nameEl.addEventListener("blur",()=>{ touched.name=true; refreshStudent(); });
+idEl.addEventListener("input",()=>{ if(idEl.value.trim()!=="") touched.id=true; refreshStudent(); });
+idEl.addEventListener("blur",()=>{ touched.id=true; refreshStudent(); });
+secEl.addEventListener("change",()=>{ touched.sec=true; store.section=secEl.value; save(); refreshStudent(); });
+secEl.addEventListener("blur",()=>{ touched.sec=true; refreshStudent(); });
+
+/* ---------- save / clear ---------- */
+$("#saveWorkBtn").addEventListener("click",()=>save(true));
+$("#clearWorkBtn").addEventListener("click",()=>{ $("#clearConfirm").hidden=false; $("#clearWorkBtn").hidden=true; $("#clearNo").focus(); });
+$("#clearNo").addEventListener("click",()=>{ $("#clearConfirm").hidden=true; $("#clearWorkBtn").hidden=false; $("#clearWorkBtn").focus(); });
+$("#clearYes").addEventListener("click",()=>{ try{ localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); }catch(e){} saveDirty=false; location.reload(); });
+window.addEventListener("beforeunload",e=>{ if(!saveDirty) return; e.preventDefault(); e.returnValue=""; return ""; });
+
+/* ---------- grading: reads current state only ---------- */
+function gCount(id){
+  switch(id){
+    case "p2first": return store.r2?store.r2.first:0;
+    case "p2latest": return store.r2?store.r2.latest:0;
+    case "p1latest": return store.r1?store.r1.latest:0;
+    case "p1first": return store.r1?store.r1.first:0;
+    case "study": return store.studied?1:0;
+    case "guide": return store.guide?1:0;
+    case "seen": return store.seen.length;
+  }
+  return 0;
+}
+const rnd1=x=>Math.round(x*10)/10, fmtN=x=>String(Math.round(x*10)/10);
+function computeGrade(){
+  let total=0,possible=0;
+  const rows=RUBRIC.map(cat=>{
+    let e=0,p=0;
+    const items=cat.items.map(it=>{ const c=Math.max(0,Math.min(gCount(it.id),it.full)); const earned=rnd1(it.points*c/it.full); e+=earned; p+=it.points; return {item:it,count:c,earned}; });
+    total+=e; possible+=p; return {cat,items,earned:rnd1(e),possible:p};
+  });
+  total=rnd1(Math.min(total,possible));
+  const pct=possible?Math.min(100,rnd1(total/possible*100)):0;
+  return {rows,total,possible,pct,pass:pct>=ACT.passing};
+}
+function raiseTips(g){
+  const tips=[];
+  g.rows.forEach(cr=>cr.items.forEach(x=>{
+    const it=x.item; if(x.earned>=it.points) return;
+    let t=`${it.label} (${fmtN(x.earned)}/${it.points}): `;
+    switch(it.id){
+      case "p1first": t+=store.r1?"your first submission is final for this item. The mastery item below still rewards fixing the rest.":"assign a threat to all 10 tickets and press Submit my identifications."; break;
+      case "p1latest": { const wrong=CASES.filter(c=>store.p1[c.id]!==c.ans).map(c=>caseNo(c.id)); t+=store.r1?`fix ticket${wrong.length>1?"s":""} ${wrong.join(", ")} (look for the Recheck stamp), then submit again.`:"submit phase 1 first."; break; }
+      case "p2first": t+=store.r2?"your first submission is final for this item. The mastery item below still rewards fixing the rest.":store.r1?"fill all 20 slots in phase 2 and press Submit my defenses.":"phase 2 unlocks after you submit phase 1."; break;
+      case "p2latest": t+=store.r2?"fix the slots marked with a red X, then submit again.":"submit phase 2 first."; break;
+      case "study": t+="open the Study step and press Start phase 1: Identify."; break;
+      case "guide": t+="expand the field guide near the top of the page."; break;
+      case "seen": t+="still to read: "+Object.keys(THREATS).filter(k=>store.seen.indexOf(k)<0).map(k=>THREATS[k].name).join(", ")+"."; break;
+    }
+    tips.push(t);
+  }));
+  return tips;
+}
+function gTd(text,cls){ const c=document.createElement("td"); c.textContent=text; if(cls) c.className=cls; return c; }
+function renderRubric(){
+  const body=$("#rubricRows");
+  RUBRIC.forEach(cat=>{
+    const tr=document.createElement("tr"); tr.className="cat"; tr.append(gTd(cat.label),gTd(""),gTd(cat.items.reduce((s,i)=>s+i.points,0)+"%","num")); body.appendChild(tr);
+    cat.items.forEach(it=>{ const r=document.createElement("tr"); r.append(gTd(it.label),gTd(it.how),gTd(String(it.points),"num")); body.appendChild(r); });
+  });
+}
+function renderGrade(g,stamp){
+  $("#gEmpty").hidden=true; $("#gOut").hidden=false;
+  $("#gBox").className="gbox "+(g.pass?"pass":"fail");
+  $("#gPct").textContent=fmtN(g.pct)+"%";
+  $("#gVerdict").textContent=g.pass?"PASSING (77% OR HIGHER)":"BELOW 77%: NOT YET PASSING";
+  $("#gPts").textContent=`${fmtN(g.total)} / ${g.possible} points`;
+  $("#gWho").textContent=`${cleanName()} · Section ${secEl.value} · graded ${dtStr(stamp)}`;
+  const body=$("#gRows"); body.innerHTML="";
+  g.rows.forEach(cr=>{
+    const tr=document.createElement("tr"); tr.className="cat"; tr.append(gTd(cr.cat.label),gTd(fmtN(cr.earned),"num"),gTd(String(cr.possible),"num")); body.appendChild(tr);
+    cr.items.forEach(x=>{ const r=document.createElement("tr"); const c=gTd(x.item.label); const h=document.createElement("span"); h.className="how"; h.textContent=`${fmtN(x.count)} of ${x.item.full} ${x.item.unit}`; c.appendChild(h); r.append(c,gTd(fmtN(x.earned),"num"),gTd(String(x.item.points),"num")); body.appendChild(r); });
+  });
+  const tot=document.createElement("tr"); tot.className="tot"; tot.append(gTd("TOTAL"),gTd(fmtN(g.total),"num"),gTd(String(g.possible),"num")); body.appendChild(tot);
+  const ul=$("#gRaise"); ul.innerHTML=""; const tips=raiseTips(g);
+  if(!tips.length) tips.push("Everything is complete: full marks. Download your PDF and submit it to Canvas.");
+  tips.forEach(t=>{ const li=document.createElement("li"); li.textContent=t; ul.appendChild(li); });
+}
+function gradeNow(focus){
+  const stamp=new Date(), g=computeGrade(); renderGrade(g,stamp);
+  if(focus){ $("#results").scrollIntoView({behavior:SMOOTH,block:"start"}); $("#gHead").focus({preventScroll:true}); }
+  return {g,stamp};
+}
+$("#gradeBtn").addEventListener("click",()=>{ if(!studentValid()){ refreshStudent(); return; } gradeNow(true); });
+
+/* ---------- PDF ---------- */
+function sha256Fallback(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a))}
+  var maxWord=Math.pow(2,32),result="",words=[],bitLen=ascii.length*8,hash=[],k=[],pc=0,isComp={},i,j;
+  for(var cand=2;pc<64;cand++){if(!isComp[cand]){for(i=0;i<313;i+=cand)isComp[i]=cand;hash[pc]=(Math.pow(cand,.5)*maxWord)|0;k[pc++]=(Math.pow(cand,1/3)*maxWord)|0}}
+  ascii+="\x80";while(ascii.length%64-56)ascii+="\x00";
+  for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);words[i>>2]|=j<<((3-i)%4)*8}
+  words[words.length]=((bitLen/maxWord)|0);words[words.length]=bitLen;
+  for(j=0;j<words.length;){
+    var w=words.slice(j,j+=16),old=hash;hash=hash.slice(0,8);
+    for(i=0;i<64;i++){
+      var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+      var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;
+    }
+    for(i=0;i<8;i++)hash[i]=(hash[i]+old[i])|0;
+  }
+  for(i=0;i<8;i++)for(j=3;j+1;j--){var bt=(hash[i]>>(j*8))&255;result+=((bt<16)?0:"")+bt.toString(16)}
+  return result;
+}
+function sha256Hex(str){
+  const utf8=unescape(encodeURIComponent(str));
+  try{ if(window.crypto&&crypto.subtle&&window.TextEncoder) return crypto.subtle.digest("SHA-256",new TextEncoder().encode(str)).then(buf=>Array.from(new Uint8Array(buf)).map(b=>("0"+b.toString(16)).slice(-2)).join("")).catch(()=>sha256Fallback(utf8)); }catch(e){}
+  return Promise.resolve(sha256Fallback(utf8));
+}
+const fold=s=>{ try{ return String(s).normalize("NFD").replace(/[̀-ͯ]/g,""); }catch(e){ return String(s); } };
+const filePart=s=>fold(s).replace(/\s+/g,"-").replace(/[^A-Za-z0-9-]/g,"").replace(/-+/g,"-").replace(/^-|-$/g,"");
+function pdfFileName(){
+  const full=cleanName(); let first="", last="";
+  if(full.includes(",")){ const p=full.split(","); last=p[0].trim(); first=p.slice(1).join(" ").trim(); }
+  else { const t=full.split(" "); last=t.length>1?t.pop():t[0]; first=t.join(" "); }
+  const parts=["LAN121-"+secEl.value]; if(filePart(last)) parts.push(filePart(last)); if(filePart(first)) parts.push(filePart(first)); parts.push(ACT.slug);
+  return parts.join("_")+".pdf";
+}
+const pdfSafe=s=>String(s).replace(/[—–]/g,"-").replace(/·/g,"-").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7E\xA0-\xFF]/g,"");
+function checkItems(){
+  const g1=grade1();
+  return CASES.map((c,i)=>{
+    const a=store.p1[c.id], dp=(slotOk(c.ans,0)?1:0)+(slotOk(c.ans,1)?1:0);
+    return `${g1[c.id]?"[x]":"[ ]"} T${i+1} ${THREATS[c.ans].name}: you chose ${a?THREATS[a].name:"none"}; defenses ${store.r1?dp+"/2":"-"}`+(store.hints.includes(c.id)?" (hint)":"");
+  });
+}
+function statLines(){
+  return [
+    `Phase 1: ${store.r1?`first ${store.r1.first}/10, latest ${store.r1.latest}/10, ${store.r1.attempts} submission${store.r1.attempts>1?"s":""}`:"not submitted"}. Phase 2: ${store.r2?`first ${store.r2.first}/20, latest ${store.r2.latest}/20, ${store.r2.attempts} submission${store.r2.attempts>1?"s":""}`:"not submitted"}.`,
+    `Hints opened: ${store.hints.length?"tickets "+store.hints.map(caseNo).sort((a,b)=>a-b).join(", "):"none"}. Study step ${store.studied?"completed":"not completed"}; field guide ${store.guide?"opened":"not opened"}; threat definitions read ${store.seen.length}/12.`
+  ];
+}
+function buildPdf(jsPDF,rep){
+  const doc=new jsPDF({unit:"pt",format:"letter",orientation:"portrait"});
+  const W=doc.internal.pageSize.getWidth(), Hh=doc.internal.pageSize.getHeight(), M=48, g=rep.g; let y;
+  const need=h=>{ if(y+h>Hh-70){ doc.addPage(); y=56; } };
+  doc.setFillColor(31,78,121); doc.rect(0,0,W,84,"F"); doc.setTextColor(255,255,255);
+  doc.setFont("helvetica","bold"); doc.setFontSize(19); doc.text("LAN121 Network Essentials",M,36);
+  doc.setFont("helvetica","normal"); doc.setFontSize(12); doc.text(pdfSafe(ACT.title),M,58);
+  doc.setFontSize(9); doc.text("Graded activity record",M,74);
+  const labels=["Name:","Student ID:","Section:","Date/time:"], vals=[rep.name,rep.id,rep.section,rep.local];
+  doc.setTextColor(30,30,30); doc.setFontSize(11);
+  labels.forEach((l,i)=>{ doc.setFont("helvetica","bold"); doc.text(l,M,114+i*18); doc.setFont("helvetica","normal"); doc.text(pdfSafe(vals[i]).slice(0,60),M+74,114+i*18); });
+  const bx=W-M-176, by=98;
+  if(g.pass) doc.setFillColor(21,122,75); else doc.setFillColor(168,38,47);
+  doc.roundedRect(bx,by,176,76,8,8,"F"); doc.setTextColor(255,255,255);
+  doc.setFont("helvetica","bold"); doc.setFontSize(28); doc.text(fmtN(g.pct)+"%",bx+88,by+34,{align:"center"});
+  doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.text(`${fmtN(g.total)} / ${g.possible} points`,bx+88,by+52,{align:"center"});
+  doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.text(g.pass?"PASSING (77% or higher)":"BELOW 77% - NOT PASSING",bx+88,by+67,{align:"center"});
+  y=196; const cCat=M, cTask=M+128, cEarn=W-M-66, cPoss=W-M;
+  doc.setFillColor(227,238,248); doc.rect(M,y-13,W-2*M,19,"F"); doc.setTextColor(30,30,30); doc.setFont("helvetica","bold"); doc.setFontSize(10);
+  doc.text("Category",cCat+4,y); doc.text("Task",cTask,y); doc.text("Earned",cEarn,y,{align:"right"}); doc.text("Possible",cPoss-4,y,{align:"right"}); y+=18;
+  g.rows.forEach(cr=>{
+    cr.items.forEach((x,idx)=>{
+      const lines=doc.splitTextToSize(pdfSafe(`${x.item.label} (${fmtN(x.count)}/${x.item.full} ${x.item.unit})`),cEarn-cTask-40);
+      const catLines=idx===0?doc.splitTextToSize(pdfSafe(cr.cat.label),cTask-cCat-10):[];
+      const h=Math.max(lines.length,catLines.length)*11.5+2.5; need(h);
+      doc.setFont("helvetica","bold"); doc.setFontSize(9.5); if(catLines.length) doc.text(catLines,cCat+4,y);
+      doc.setFont("helvetica","normal"); doc.text(lines,cTask,y);
+      doc.text(fmtN(x.earned),cEarn,y,{align:"right"}); doc.text(String(x.item.points),cPoss-4,y,{align:"right"});
+      y+=h; doc.setDrawColor(225); doc.line(M,y-9,W-M,y-9);
+    });
+    need(16); doc.setFont("helvetica","bolditalic"); doc.setFontSize(9.5);
+    doc.text("Subtotal - "+pdfSafe(cr.cat.label),cTask,y); doc.text(fmtN(cr.earned),cEarn,y,{align:"right"}); doc.text(String(cr.possible),cPoss-4,y,{align:"right"});
+    y+=7; doc.setDrawColor(170); doc.line(M,y,W-M,y); y+=13;
+  });
+  need(18); doc.setFont("helvetica","bold"); doc.setFontSize(11);
+  doc.text("TOTAL",cTask,y); doc.text(fmtN(g.total),cEarn,y,{align:"right"}); doc.text(String(g.possible),cPoss-4,y,{align:"right"}); y+=20;
+  need(30); doc.text("Completion: tickets (current answers)",M,y); y+=13; doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
+  checkItems().forEach(l=>{ need(10.5); doc.text(doc.splitTextToSize(pdfSafe(l),W-2*M-8)[0],M+4,y); y+=10.5; });
+  y+=4;
+  statLines().forEach(l=>{ const ls=doc.splitTextToSize(pdfSafe(l),W-2*M-6); need(ls.length*10.5); doc.text(ls,M+4,y); y+=ls.length*10.5+2; });
+  y+=14; if(y+30>Hh-54){ doc.addPage(); y=60; }
+  const half2=(W-2*M)/2;
+  doc.setFillColor(244,247,249); doc.rect(M,y-12,half2-10,40,"F"); doc.setTextColor(30,30,30);
+  doc.setFont("courier","bold"); doc.setFontSize(10); doc.text("Verification code: "+rep.code,M+6,y+2);
+  doc.setFont("courier","normal"); doc.setFontSize(7.5); doc.text("Timestamp: "+rep.iso,M+6,y+14); doc.text("Activity: "+ACT.slug,M+6,y+23);
+  doc.setDrawColor(120); doc.line(M+half2+6,y+12,W-M-80,y+12); doc.line(W-M-70,y+12,W-M,y+12);
+  doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.text("Student signature",M+half2+6,y+24); doc.text("Date",W-M-70,y+24);
+  const pages=doc.internal.getNumberOfPages();
+  for(let p=1;p<=pages;p++){ doc.setPage(p); doc.setDrawColor(200); doc.line(M,Hh-48,W-M,Hh-48); doc.setFont("helvetica","italic"); doc.setFontSize(8.5); doc.setTextColor(110,110,110);
+    doc.text("Generated by the LAN121 activity page. Submit this PDF to Canvas.",M,Hh-34); doc.text("Moraine Valley Community College - Page "+p+" of "+pages,W-M,Hh-34,{align:"right"}); }
+  doc.save(pdfFileName());
+}
+const escAll=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function printReportA(rep){
+  const g=rep.g;
+  let h=`<div class="band"><div style="font-size:16pt;font-weight:bold">LAN121 Network Essentials</div><div>${escAll(ACT.title)}: graded activity record</div></div>`;
+  h+=`<table style="margin:12px 0"><tr><th>Name</th><td>${escAll(rep.name)}</td><th>Student ID</th><td>${escAll(rep.id)}</td></tr><tr><th>Section</th><td>${escAll(rep.section)}</td><th>Date/time</th><td>${escAll(rep.local)}</td></tr></table>`;
+  h+=`<div class="box" style="background:${g.pass?"#157A4B":"#A8262F"}">${fmtN(g.pct)}% (${fmtN(g.total)} / ${g.possible} points): ${g.pass?"PASSING":"BELOW 77%"}</div>`;
+  h+=`<table style="margin-top:12px"><thead><tr><th>Category</th><th>Task</th><th>Earned</th><th>Possible</th></tr></thead><tbody>`;
+  g.rows.forEach(cr=>{ cr.items.forEach((x,i)=>{ h+=`<tr><td>${i===0?escAll(cr.cat.label):""}</td><td>${escAll(x.item.label)} (${fmtN(x.count)}/${x.item.full})</td><td>${fmtN(x.earned)}</td><td>${x.item.points}</td></tr>`; }); h+=`<tr><td></td><td><i>Subtotal</i></td><td><b>${fmtN(cr.earned)}</b></td><td><b>${cr.possible}</b></td></tr>`; });
+  h+=`<tr><td></td><td><b>TOTAL</b></td><td><b>${fmtN(g.total)}</b></td><td><b>${g.possible}</b></td></tr></tbody></table>`;
+  h+=`<h2 style="font-size:12pt;margin-top:12px">Completion</h2><ul style="list-style:none;padding:0;font-size:9.5pt">${checkItems().concat(statLines()).map(l=>`<li>${escAll(l)}</li>`).join("")}</ul>`;
+  h+=`<p style="font-family:'Courier New',monospace"><b>Verification code: ${escAll(rep.code)}</b><br>Timestamp: ${escAll(rep.iso)} &nbsp; Activity: ${ACT.slug}</p>`;
+  h+=`<p style="margin-top:28px">______________________________ Student signature &nbsp;&nbsp; ______________ Date</p>`;
+  h+=`<p style="font-size:8.5pt;font-style:italic">Generated by the LAN121 activity page. Submit this PDF to Canvas. (Save as: ${escAll(pdfFileName())})</p>`;
+  $("#printReport").innerHTML=h;
+  document.body.classList.add("printing-report");
+  const done=()=>{ document.body.classList.remove("printing-report"); window.removeEventListener("afterprint",done); };
+  window.addEventListener("afterprint",done); window.print(); setTimeout(done,1500);
+}
+let jsPdfP=null;
+function loadJsPdf(){
+  if(window.jspdf&&window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  if(jsPdfP) return jsPdfP;
+  jsPdfP=new Promise((res,rej)=>{
+    const s=document.createElement("script"); const tm=setTimeout(()=>rej(new Error("timeout")),12000);
+    s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    s.onload=()=>{ clearTimeout(tm); (window.jspdf&&window.jspdf.jsPDF)?res(window.jspdf.jsPDF):rej(new Error("missing")); };
+    s.onerror=()=>{ clearTimeout(tm); rej(new Error("load")); };
+    document.head.appendChild(s);
+  }).catch(err=>{ jsPdfP=null; throw err; });
+  return jsPdfP;
+}
+$("#pdfBtn").addEventListener("click",()=>{
+  if(!studentValid()){ refreshStudent(); return; }
+  const pb=$("#pdfBtn"), live=$("#saveStatus"); pb.disabled=true;
+  const {g,stamp}=gradeNow(false);   /* always grade fresh so the PDF matches the page */
+  const rep={g,name:cleanName(),id:idEl.value.trim(),section:secEl.value,iso:stamp.toISOString(),local:dtStr(stamp),code:""};
+  const payload=[rep.name,rep.id,rep.section,ACT.slug,fmtN(g.pct),rep.iso,ACT.salt].join("|");
+  live.textContent="Building your PDF…";
+  sha256Hex(payload).then(hex=>{
+    rep.code=hex.slice(0,12).toUpperCase();
+    return loadJsPdf().then(J=>{ buildPdf(J,rep); live.textContent="PDF downloaded: "+pdfFileName()+". Submit it to Canvas."; },
+      ()=>{ live.textContent='The PDF library could not load (offline?). Opening the print dialog: choose "Save as PDF".'; printReportA(rep); });
+  }).catch(()=>{
+    live.textContent="Something went wrong building the PDF. Opening the print dialog instead.";
+    if(!rep.code) rep.code=sha256Fallback(unescape(encodeURIComponent(payload))).slice(0,12).toUpperCase();
+    printReportA(rep);
+  }).then(()=>{ pb.disabled=!studentValid(); });
+});
+
+/* ---------- startup ---------- */
+renderRubric();
+if(RESTORED!==null){
+  const rd=new Date(RESTORED), msg=RESTORED&&!isNaN(rd)?"Restored work saved on "+dtStr(rd)+".":"Restored your earlier work on this activity.";
+  $("#saveStatus").textContent=msg;
+  $("#stuMsg").textContent=msg+" For privacy, your student ID is never saved, so please re-enter it.";
+}
+refreshStudent();
+
+})();
 </script>
 </body>
 </html>
