@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LAN121 Command-Line Troubleshooting Lab</title>
-<script>try{var _s=JSON.parse(localStorage.getItem('lan121-cmd-lab-v1')||'{}');if(_s.theme)document.documentElement.setAttribute('data-theme',_s.theme);}catch(e){}</script>
+<script>try{var t0=localStorage.getItem('lan121-theme');if(!t0){var o0=JSON.parse(localStorage.getItem('lan121:activity08:state')||localStorage.getItem('lan121-cmd-lab-v1')||'{}');t0=o0.theme;}if(t0==='dark'||t0==='light')document.documentElement.setAttribute('data-theme',t0);}catch(e){}</script>
 <style>
 :root{
   --bg:#eaf0f7;--surface:#fff;--surface2:#f3f6fb;--ink:#13213b;--muted:#53637d;--line:#cbd6e5;
-  --navy:#0047AB;--navy-soft:#e1eafa;--green:#00a86b;--green-soft:#dcf4ea;--red:#c42f2f;--red-soft:#fbe4e4;
-  --amber:#9a6200;--amber-soft:#fbefd6;--on-accent:#fff;
+  --navy:#0047AB;--navy-soft:#e1eafa;--green:#00754a;--green-soft:#dcf4ea;--red:#c42f2f;--red-soft:#fbe4e4;
+  --amber:#8a5700;--amber-soft:#fbefd6;--on-accent:#fff;
   --term:#0d1726;--term-bar:#1a2638;--term-ink:#d3dff2;--term-dim:#7d90b0;--term-cmd:#ffffff;--term-ok:#4fe0a6;--term-err:#ff8a8a;--term-note:#ffd479;
   --f-head:Bahnschrift,"DIN Alternate","Barlow","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
   --f-body:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -25,7 +25,7 @@
   --navy:#6b9dff;--navy-soft:#1a2d50;--green:#33d19a;--green-soft:#103a2f;--red:#ff7070;--red-soft:#3e1b22;
   --amber:#f2b64e;--amber-soft:#3a2d12;--on-accent:#06122a;--term:#060d18;--term-bar:#111d2e}
 *,*::before,*::after{box-sizing:inherit}
-html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 120px)}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--hdr-h,58px) + var(--tabs-h,0px) + 12px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:var(--f-head);line-height:1.15;margin:0 0 .5em;font-weight:600}
 h1{font-size:clamp(1.9rem,4vw,2.8rem);font-weight:700}
@@ -40,7 +40,7 @@ code{font-size:.86em;background:var(--surface2);padding:1px 5px;border-radius:4p
 .topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
 .topbar .wrap{display:flex;align-items:center;gap:16px;min-height:58px}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:700;font-size:1.05rem}
-.brand .mark{width:30px;height:30px;border-radius:7px;background:var(--navy);display:grid;place-items:center;color:#fff;font:700 .95rem var(--f-mono)}
+.brand .mark{width:30px;height:30px;border-radius:7px;background:var(--navy);display:grid;place-items:center;color:var(--on-accent);font:700 .95rem var(--f-mono)}
 .brand small{display:block;font-family:var(--f-body);font-weight:400;font-size:.78rem;color:var(--muted)}
 .spacer{flex:1}
 .ring{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
@@ -66,7 +66,7 @@ code{font-size:.86em;background:var(--surface2);padding:1px 5px;border-radius:4p
 .key.done{border-color:var(--green);border-bottom-color:var(--green);background:var(--green-soft)}
 .key.done .num{color:var(--green)}
 
-.tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdr-h,58px));z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
 .tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
 .tab{white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 16px;cursor:pointer;font-size:.92rem;color:var(--ink)}
 .tab[aria-selected="true"]{background:var(--navy);color:var(--on-accent);border-color:var(--navy)}
@@ -105,7 +105,7 @@ td.c{font-family:var(--f-mono);font-size:.84rem;white-space:nowrap}
 
 /* lab */
 .lab{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start;min-width:0}
-.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 125px);display:flex;flex-direction:column;gap:6px}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdr-h,58px) + var(--tabs-h,57px) + 10px);display:flex;flex-direction:column;gap:6px}
 .rail button{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 10px;cursor:pointer}
 .rail button .n{font:700 .8rem var(--f-head);color:var(--muted)}
 .rail button .c{font:600 .85rem var(--f-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -173,6 +173,48 @@ td.c{font-family:var(--f-mono);font-size:.84rem;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%) translateY(140px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:10px;font-weight:600;z-index:50;transition:transform .35s;max-width:90vw}
 .toast.show{transform:translateX(-50%) translateY(0)}
 footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:.85rem}
+
+/* ---------- action bar (Save / Grade / PDF) ---------- */
+.topbar .abar-in{min-height:0;flex-wrap:wrap;gap:8px;padding-top:7px;padding-bottom:8px;border-top:1px solid var(--line)}
+.btn.pdf{background:var(--amber)}
+.btn.danger{background:var(--red)}
+.ab-status{font-family:var(--f-mono);font-size:.76rem;color:var(--muted);flex:1 1 220px;min-width:0}
+.ab-gate{font-size:.82rem;color:var(--red);width:100%}
+.ab-gate:empty{display:none}
+.clear-confirm{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.88rem;font-weight:600;color:var(--red)}
+.clear-confirm[hidden]{display:none}
+
+/* ---------- student information ---------- */
+.stu h2{font-size:1.3rem;margin-bottom:10px}
+.stu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.sfield label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+.sfield .req{color:var(--red)}
+.sfield input,.sfield select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface2);color:var(--ink)}
+.sfield [aria-invalid="true"]{border-color:var(--red)}
+.sfield .fhint{font-size:.82rem;color:var(--muted);margin-top:3px}
+.sfield .ferr{font-size:.86rem;color:var(--red);font-weight:600;margin-top:3px}
+.sfield .ferr:empty{display:none}
+.stu-msg{font-size:.9rem;margin:12px 0 0;padding:8px 12px;border-radius:8px;background:var(--navy-soft);max-width:none}
+.stu-msg:empty{display:none}
+
+/* ---------- grade ---------- */
+#gHead:focus{outline:none}
+#gHead:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+.gbox{display:flex;align-items:center;gap:22px;flex-wrap:wrap;border-radius:10px;padding:12px 16px;border:2px solid;margin:8px 0 12px}
+.gbox.pass{background:var(--green-soft);border-color:var(--green)}
+.gbox.fail{background:var(--red-soft);border-color:var(--red)}
+.gbox .gpct{font:700 2.8rem/1 var(--f-head)}
+.gbox.pass .gpct,.gbox.pass .gverdict{color:var(--green)}
+.gbox.fail .gpct,.gbox.fail .gverdict{color:var(--red)}
+.gverdict{font-family:var(--f-mono);font-weight:600;font-size:.8rem;letter-spacing:.04em}
+.rtbl td.num,.rtbl th.num{text-align:right;font-family:var(--f-mono);white-space:nowrap}
+.rtbl tr.cat td{font-weight:700;background:var(--surface2)}
+.rtbl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.rtbl .how{display:block;font-size:.82rem;color:var(--muted);font-weight:400}
+.raise{padding-left:20px;margin:6px 0 0}
+.raise li{margin:4px 0;max-width:85ch}
+.gcard h3{font-size:1.1rem;margin:16px 0 6px}
+#printReport{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:980px){
   .keys{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -190,8 +232,25 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   .rung{grid-template-columns:1fr}
   .screen{height:340px;font-size:12.5px}
   .ring span,.brand small{display:none}
+  .tabs{position:static}
+  html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--hdr-h,58px) + 12px)}
+  .topbar .wrap{gap:10px}
+  .brand{font-size:.95rem;min-width:0}
+  .topbar .abar-in .btn{padding:6px 10px;font-size:.85rem}
+  #themeBtn{white-space:nowrap}
+}
+@media (max-width:480px){
+  .ab-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .topbar .abar-in{gap:6px}
 }
 @media print{
+  body.printing-report>*:not(#printReport){display:none!important}
+  body.printing-report #printReport{display:block!important;color:#000;background:#fff;font:11pt/1.45 Arial,Helvetica,sans-serif}
+  body.printing-report #printReport table{border-collapse:collapse;width:100%}
+  body.printing-report #printReport td,body.printing-report #printReport th{border:1px solid #999;padding:4px 7px;text-align:left;color:#000;background:#fff}
+  body.printing-report #printReport .band{background:#1F4E79!important;color:#fff!important;padding:10px 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing-report #printReport .box{display:inline-block;color:#fff!important;padding:8px 14px;font-weight:700;font-size:16pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .stu,#gradeCard{display:none!important}
   .topbar,.hero,.tabs,footer,.toast,.section:not(#summary),.noprint{display:none!important}
   #summary{display:block!important}
   body{background:#fff;color:#000}
@@ -204,6 +263,19 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="spacer"></div>
   <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="ringArc" cx="18" cy="18" r="15" fill="none" stroke="var(--green)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 94.25" transform="rotate(-90 18 18)"/></svg><span id="ringTxt">0 of 10 commands</span></div>
   <button class="btn ghost sm" id="themeBtn" type="button">Dark mode</button>
+</div>
+<div class="wrap abar-in noprint" role="group" aria-label="Save, grade, and download your work">
+  <button type="button" class="btn go sm" id="saveWorkBtn">Save my work</button>
+  <button type="button" class="btn sm" id="gradeBtn" disabled aria-describedby="gateNote">Grade it</button>
+  <button type="button" class="btn pdf sm" id="pdfBtn" disabled aria-describedby="gateNote">Download PDF</button>
+  <button type="button" class="btn ghost sm" id="clearWorkBtn">Clear my work</button>
+  <span class="clear-confirm" id="clearConfirm" hidden>
+    <span id="clearQ">Erase all work for this lab, including scores and answers?</span>
+    <button type="button" class="btn sm danger" id="clearYes" aria-describedby="clearQ">Yes, clear it</button>
+    <button type="button" class="btn ghost sm" id="clearNo">Cancel</button>
+  </span>
+  <span class="ab-status"><span id="saveStatus" role="status" aria-live="polite">Your work saves automatically as you go.</span> <span id="autoStatus"></span></span>
+  <span class="ab-gate" id="gateNote" aria-live="polite"></span>
 </div></header>
 
 <section class="hero"><div class="wrap">
@@ -212,10 +284,38 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="keys" id="keys"></div>
 </div></section>
 
+<div class="wrap noprint"><section class="panel stu" id="student" aria-labelledby="stuHead">
+  <h2 id="stuHead">Student information</h2>
+  <div class="stu-grid">
+    <div class="sfield">
+      <label for="stuName">Full name <span class="req" aria-hidden="true">*</span></label>
+      <input type="text" id="stuName" autocomplete="name" maxlength="80" required aria-required="true" aria-describedby="stuNameHint stuNameErr" placeholder="First Last">
+      <div class="fhint" id="stuNameHint">As it appears in Canvas.</div>
+      <div class="ferr" id="stuNameErr"></div>
+    </div>
+    <div class="sfield">
+      <label for="stuId">Student ID number <span class="req" aria-hidden="true">*</span></label>
+      <input type="text" id="stuId" inputmode="numeric" autocomplete="off" maxlength="15" required aria-required="true" aria-describedby="stuIdHint stuIdErr" placeholder="Digits only">
+      <div class="fhint" id="stuIdHint">Digits only. Never saved on this computer, so re-enter it after a reload.</div>
+      <div class="ferr" id="stuIdErr"></div>
+    </div>
+    <div class="sfield">
+      <label for="stuSection">Class section <span class="req" aria-hidden="true">*</span></label>
+      <select id="stuSection" required aria-required="true" aria-describedby="stuSectionErr">
+        <option value="">Select section</option>
+        <option value="100">100</option><option value="101">101</option><option value="300">300</option>
+        <option value="301">301</option><option value="350">350</option><option value="351">351</option>
+      </select>
+      <div class="ferr" id="stuSectionErr"></div>
+    </div>
+  </div>
+  <p class="stu-msg" id="stuMsg" role="status" aria-live="polite"></p>
+</section></div>
+
 <nav class="tabs" aria-label="Lab sections"><div class="wrap" role="tablist">
-  <button class="tab" role="tab" data-tab="study">Study: command overviews</button>
-  <button class="tab" role="tab" data-tab="lab">Hands-on terminal lab</button>
-  <button class="tab" role="tab" data-tab="summary">Progress summary</button>
+  <button class="tab" role="tab" data-tab="study" aria-controls="study">Study: command overviews</button>
+  <button class="tab" role="tab" data-tab="lab" aria-controls="lab">Hands-on terminal lab</button>
+  <button class="tab" role="tab" data-tab="summary" aria-controls="summary">Progress summary</button>
 </div></nav>
 
 <main><div class="wrap">
@@ -274,20 +374,37 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 </section>
 
 <section class="section" id="summary" role="tabpanel">
-  <div class="sec-head"><div><div class="eyebrow">Progress summary</div><h2>Your command record</h2></div><div class="row noprint"><button class="btn" type="button" id="printBtn">Print or save as PDF</button><button class="btn ghost" type="button" id="resetBtn">Reset all progress</button></div></div>
+  <div class="sec-head"><div><div class="eyebrow">Progress summary</div><h2>Your command record</h2></div></div>
+  <div class="panel gcard" id="gradeCard">
+    <h3 id="gHead" tabindex="-1" style="margin-top:0">Your grade</h3>
+    <p class="muted" id="gEmpty" style="margin:0">Press <b>Grade it</b> in the bar at the top to see your score. <b>Download PDF</b> creates the record you submit to Canvas. Passing is 77%.</p>
+    <div id="gOut" hidden>
+      <div class="gbox" id="gBox">
+        <div class="gpct" id="gPct">0%</div>
+        <div><div class="gverdict" id="gVerdict"></div><div id="gPts"></div><div class="muted" id="gWho"></div></div>
+      </div>
+      <div class="tscroll"><table class="rtbl"><thead><tr><th scope="col">Task</th><th scope="col" class="num">Earned</th><th scope="col" class="num">Possible</th></tr></thead><tbody id="gRows"></tbody></table></div>
+      <h3>How to raise your score</h3>
+      <ul class="raise" id="gRaise"></ul>
+    </div>
+    <h3>How this lab is graded</h3>
+    <div class="tscroll"><table class="rtbl"><thead><tr><th scope="col">Category / task</th><th scope="col">How points are earned</th><th scope="col" class="num">Points</th></tr></thead><tbody id="rubricRows"></tbody></table></div>
+  </div>
   <div class="panel"><div class="sumhead">
     <div><div class="big" id="sumScore">0%</div><div class="muted">Average score of completed commands</div></div>
     <div style="flex:1;min-width:220px"><div class="row" style="justify-content:space-between;font-size:.9rem;margin-bottom:6px"><span id="sumCount"></span><span class="muted" id="sumStudy"></span></div><div class="bar"><i id="sumBar"></i></div></div>
-    <div class="field" style="min-width:220px"><label for="stuName">Student name</label><input id="stuName" autocomplete="name" placeholder="Type your name"></div>
   </div></div>
   <div class="panel tscroll"><table id="sumTbl"></table></div>
-  <p class="muted" style="font-size:.85rem">Scoring: each command starts at 100. Each hint costs 10 points and each wrong answer costs 5, with a floor of 50. Progress is saved in this browser only.</p>
+  <p class="muted" style="font-size:.85rem">Scoring: each command starts at 100. Each hint costs 10 points and each wrong answer costs 5, with a floor of 50. Your work saves in this browser only; your student ID is never saved.</p>
 </section>
 
 </div></main>
 <footer><div class="wrap">All hosts, addresses, and outputs are simulated training data. Run nmap and tcpdump only on networks you own or are authorized to test.</div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printReport"></div>
 <script>
+(function(){
+"use strict";
 /* ===== COMMAND OVERVIEWS (study) ===== */
 const CMDS=[
  {id:'ping',nm:'ping',layer:'L3',pp:'Is the host reachable, and how fast?',
@@ -344,8 +461,7 @@ const CMDS=[
 
 /* ===== quick helpers for building outputs ===== */
 function pad(s,n){s=String(s);return s.length>=n?s:s+' '.repeat(n-s.length)}
-</script>
-<script>
+
 /* ===================== TERMINAL SIMULATOR ===================== */
 /* Each host has a set of regex-matched commands returning styled output lines.
    Lines: ['class','text'] where class in '', 'note','err','sys'. */
@@ -612,17 +728,14 @@ function hostHelp(h){
   if(h==='lin')return 'ping [-c], traceroute, ip addr / ifconfig, ip route, arp -n / ip neigh, nslookup, dig [+short|-x], netstat / ss, tcpdump -i eth0 ..., nmap ...';
   return 'show cdp neighbors [detail], show lldp neighbors [detail], show ip interface brief, show mac address-table';
 }
-</script>
-<script>
-(function(){
-"use strict";
-const KEY='lan121-cmd-lab-v1';
+const KEY='lan121:activity08:state', OLD_KEY='lan121-cmd-lab-v1', SCHEMA=1;
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
-const blank=()=>({theme:null,viewed:{},done:{},scores:{},hints:{},wrong:{},start:{},end:{},answered:{},name:'',curMission:0});
-let S=Object.assign(blank(),load()||{});['viewed','done','scores','hints','wrong','start','end','answered'].forEach(k=>{if(!S[k])S[k]={}});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const blank=()=>({v:SCHEMA,savedAt:null,theme:null,viewed:{},done:{},scores:{},hints:{},wrong:{},qwrong:{},start:{},end:{},answered:{},ranCmd:{},hosts:[],name:'',section:'',curMission:0});
+let S=blank(), RESTORED=null, saveDirty=false, migrated=false;
+function save(manual){S.v=SCHEMA;S.savedAt=new Date().toISOString();let ok=true;
+  try{localStorage.setItem(KEY,JSON.stringify(S));if(migrated){localStorage.removeItem(OLD_KEY);migrated=false}}catch(e){ok=false}
+  saveDirty=!ok;onSaved(ok,manual);return ok}
 
 /* ---------- MISSIONS ----------
  Each mission trains one command id. defaultHost is pre-selected.
@@ -702,7 +815,7 @@ const M=[
   need:'Show the switch\'s CDP or LLDP neighbors.',
   hints:['Neighbor discovery names the device, the local port, and the remote port.','On Cisco: show cdp neighbors (or the open standard, show lldp neighbors).','Type: show cdp neighbors — then find AP-Floor1-A.'],
   qs:[
-   {q:'On which local interface is AP-Floor1-A connected?',ph:'e.g. Gig 0/x',check:v=>/g(ig)?\s*0\/12/i.test(v.replace(/\s+/g,' ')),good:'Correct. The access point is on Gig 0/12.',bad:'Find the AP-Floor1-A row and read its Local Intrfce.'},
+   {q:'On which local interface is AP-Floor1-A connected?',ph:'e.g. Gig 0/x',check:v=>/^(g[a-z]*\s*)?0\/12$/i.test(v.trim()),good:'Correct. The access point is on Gig 0/12.',bad:'Find the AP-Floor1-A row and read its Local Intrfce.'},
    {q:'Which neighbor is the router/core switch (capability R)?',ph:'device name',check:v=>/core.?sw/i.test(v),good:'Right. CORE-SW carries the R (router) capability and uplinks on Gig 0/1.',bad:'Look for R in the Capability column.'}
   ]}
 ];
@@ -710,20 +823,48 @@ const SCORE_FLOOR=50;
 const CMAP={};CMDS.forEach(c=>CMAP[c.id]=c);
 function cmdFor(i){return CMAP[M[i].id]}
 
+/* ---------- restore saved work (new key, then the pre-upgrade key), keeping only well-formed values ---------- */
+function cleanStore(d){
+  const s=blank();if(!d||typeof d!=='object'||(d.v!==undefined&&d.v!==SCHEMA))return s;
+  const ids=M.map(m=>m.id),isId=k=>ids.indexOf(k)>=0;
+  const n=(x,lo,hi)=>{x=Math.floor(+x);return isFinite(x)?Math.max(lo,Math.min(hi,x)):lo};
+  const bools=o=>{const r={};if(o&&typeof o==='object')Object.keys(o).forEach(k=>{if(isId(k)&&o[k]===true)r[k]=true});return r};
+  s.viewed=bools(d.viewed);s.done=bools(d.done);s.ranCmd=bools(d.ranCmd);
+  ids.forEach((id,i)=>{
+    if(d.hints&&d.hints[id]!=null)s.hints[id]=n(d.hints[id],0,3);
+    if(d.wrong&&d.wrong[id]!=null)s.wrong[id]=n(d.wrong[id],0,9999);
+    ['start','end'].forEach(k=>{const t=d[k]&&+d[k][id];if(t>0&&isFinite(t))s[k][id]=t});
+    const a=d.answered&&d.answered[id];if(a&&typeof a==='object'){const o={};M[i].qs.forEach((q,qi)=>{if(a[qi]===true)o[qi]=true});s.answered[id]=o}
+    const qw=d.qwrong&&d.qwrong[id];
+    if(qw&&typeof qw==='object'){const o={};M[i].qs.forEach((q,qi)=>{if(qw[qi])o[qi]=n(qw[qi],0,9999)});s.qwrong[id]=o}
+    else if(d.qwrong===undefined&&s.wrong[id]>0){const o={};M[i].qs.forEach((q,qi)=>o[qi]=1);s.qwrong[id]=o}  /* pre-upgrade work: wrong tries weren't tracked per question */
+    if(s.done[id]){if(M[i].qs.every((q,qi)=>s.answered[id]&&s.answered[id][qi]))s.scores[id]=Math.max(SCORE_FLOOR,100-10*(s.hints[id]||0)-5*(s.wrong[id]||0));else delete s.done[id]}
+    if(s.answered[id]&&Object.keys(s.answered[id]).length)s.ranCmd[id]=true;
+  });
+  s.hosts=(Array.isArray(d.hosts)?d.hosts:[]).filter((h,i,arr)=>['win','lin','sw'].indexOf(h)>=0&&arr.indexOf(h)===i);
+  s.curMission=n(d.curMission,0,M.length-1);
+  if(typeof d.name==='string')s.name=d.name.slice(0,80);
+  if(typeof d.section==='string')s.section=d.section;
+  if(d.theme==='dark'||d.theme==='light')s.theme=d.theme;
+  s.savedAt=typeof d.savedAt==='string'?d.savedAt:null;
+  return s;
+}
+try{let raw=localStorage.getItem(KEY);if(!raw){raw=localStorage.getItem(OLD_KEY);migrated=!!raw}if(raw){S=cleanStore(JSON.parse(raw));RESTORED=S.savedAt||''}}catch(e){S=blank()}
+
 /* ---------- theme ---------- */
 function curTheme(){const t=document.documentElement.getAttribute('data-theme');return t||((window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light')}
 function paintTheme(){$('#themeBtn').textContent=curTheme()==='dark'?'Light mode':'Dark mode'}
-$('#themeBtn').onclick=()=>{const n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);S.theme=n;save();paintTheme()};paintTheme();
+$('#themeBtn').onclick=()=>{const n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);S.theme=n;try{localStorage.setItem('lan121-theme',n)}catch(e){}save();paintTheme()};paintTheme();
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3000)}
 
 /* ---------- tabs ---------- */
 function openTab(id){$$('.section').forEach(s=>s.classList.toggle('active',s.id===id));$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id?'true':'false'));if(id==='summary')renderSummary();if(id==='lab')loadMission(S.curMission||0)}
-$$('.tab').forEach(b=>b.onclick=()=>{openTab(b.dataset.tab);window.scrollTo({top:Math.max(0,$('main').offsetTop-120),behavior:RM?'auto':'smooth'})});
+$$('.tab').forEach(b=>b.onclick=()=>{openTab(b.dataset.tab);window.scrollTo({top:Math.max(0,$('main').offsetTop-stickyH()),behavior:RM?'auto':'smooth'})});
 $$('[data-goto]').forEach(b=>b.onclick=()=>{openTab(b.dataset.goto);$('.tabs').scrollIntoView({behavior:RM?'auto':'smooth'})});
 
 /* ---------- hero keys ---------- */
 function renderKeys(){
-  $('#keys').innerHTML=CMDS.map((c,i)=>{const st=S.done[c.id]?'done':S.start[c.id]?'prog':'';return '<button class="key '+st+'" data-k="'+c.id+'" type="button"><span class="num">'+(i+1)+'</span><b>'+c.nm.split(' ')[0]+'</b><small>'+c.pp+'</small></button>'}).join('');
+  $('#keys').innerHTML=M.map((m,i)=>{const c=CMAP[m.id];const st=S.done[c.id]?'done':S.start[c.id]?'prog':'';return '<button class="key '+st+'" data-k="'+c.id+'" type="button" aria-label="Mission '+(i+1)+': '+c.nm+(S.done[c.id]?', mastered':S.start[c.id]?', started':'')+'"><span class="num">'+(i+1)+'</span><b>'+c.nm.split(' ')[0]+'</b><small>'+c.pp+'</small></button>'}).join('');
   $$('.key').forEach(k=>k.onclick=()=>{const mi=M.findIndex(m=>m.id===k.dataset.k);S.curMission=mi<0?0:mi;save();openTab('lab');$('.tabs').scrollIntoView({behavior:RM?'auto':'smooth'})});
 }
 
@@ -742,7 +883,7 @@ updateViewed();
 /* ---------- LAB ENGINE ---------- */
 let curHost='win',histIdx=-1,hist=[];
 function renderRail(){
-  $('#rail').innerHTML=M.map((m,i)=>'<button type="button" data-m="'+i+'" class="'+(S.done[m.id]?'done':'')+'" aria-current="'+(i===(S.curMission||0))+'"><span class="n">'+(i+1)+'</span><span class="c">'+CMDS[i].nm.split(' ')[0]+'</span><span class="s">'+(S.done[m.id]?'done':S.scores[m.id]!=null?'':'')+'</span></button>').join('');
+  $('#rail').innerHTML=M.map((m,i)=>'<button type="button" data-m="'+i+'" class="'+(S.done[m.id]?'done':'')+'" aria-current="'+(i===(S.curMission||0))+'"><span class="n">'+(i+1)+'</span><span class="c">'+cmdFor(i).nm.split(' ')[0]+'</span><span class="s">'+(S.done[m.id]?'done':S.scores[m.id]!=null?'':'')+'</span></button>').join('');
   $$('#rail button').forEach(b=>b.onclick=()=>loadMission(+b.dataset.m));
 }
 function setHost(h){
@@ -778,17 +919,17 @@ function loadMission(i){
   $('#coach').className='coach';$('#coach').innerHTML='Target command for this mission: <code>'+cmdFor(i).nm+'</code>. Run it on the highlighted host, then answer below.';
   $('#nextRow').classList.toggle('show',!!S.done[m.id]);
   updateNextTxt();
-  window.scrollTo({top:Math.max(0,$('main').offsetTop-120),behavior:RM?'auto':'smooth'});
+  window.scrollTo({top:Math.max(0,$('main').offsetTop-stickyH()),behavior:RM?'auto':'smooth'});
 }
 function updateNextTxt(){const i=cur;const nd=M.findIndex((m,k)=>k>i&&!S.done[m.id]);$('#nextTxt').textContent=S.done[M[i].id]?(allDone()?'All ten commands mastered.':'Command mastered. Keep going.'):''}
 function allDone(){return M.every(m=>S.done[m.id])}
 
 function renderQuestions(){
   const m=M[cur];const ans=S.answered[m.id]||{};
-  if(!S.ran||!S.ran[m.id]){/*noop*/}
+  const ran=ranMission(m.id);
   $('#qs').innerHTML=m.qs.map((q,qi)=>{
     const ok=ans[qi]===true;
-    return '<div class="qrow'+(ok?' ok':'')+'" data-q="'+qi+'" style="margin-bottom:10px"><label>'+(m.qs.length>1?(qi+1)+'. ':'')+q.q+'</label><div class="ir"><input '+(ok?'disabled value="✓ correct"':'placeholder="'+q.ph+'"')+' data-qi="'+qi+'"><button class="btn sm '+(ok?'ghost':'go')+'" type="button" data-check="'+qi+'"'+(ok?' disabled':'')+'>'+(ok?'Done':'Check')+'</button></div><div class="fb"></div></div>'}).join('');
+    return '<div class="qrow'+(ok?' ok':'')+'" data-q="'+qi+'" style="margin-bottom:10px"><label for="qin'+qi+'">'+(m.qs.length>1?(qi+1)+'. ':'')+q.q+'</label><div class="ir"><input id="qin'+qi+'" aria-describedby="qfb'+qi+'" '+(ok?'disabled value="✓ correct"':ran?'placeholder="'+q.ph+'"':'disabled placeholder="Run the command first"')+' data-qi="'+qi+'"><button class="btn sm '+(ok?'ghost':'go')+'" type="button" data-check="'+qi+'"'+(ok||!ran?' disabled':'')+'>'+(ok?'Done':'Check')+'</button></div><div class="fb" id="qfb'+qi+'" aria-live="polite"></div></div>'}).join('');
   if(!ranMission(m.id)){$('#qs').insertAdjacentHTML('afterbegin','<p class="locked">Run <code>'+cmdFor(cur).nm.split(' ')[0]+'</code> first — the output above holds the answers.</p>')}
   $$('#qs [data-check]').forEach(b=>b.onclick=()=>checkAnswer(+b.dataset.check));
   $$('#qs input:not([disabled])').forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter')checkAnswer(+inp.dataset.qi)}));
@@ -806,7 +947,7 @@ function checkAnswer(qi){
     if(!S.answered[m.id])S.answered[m.id]={};S.answered[m.id][qi]=true;save();
     fb.className='fb good';fb.textContent=q.good;renderQuestions();checkSolved();
   }else{
-    S.wrong[m.id]=(S.wrong[m.id]||0)+1;save();
+    S.wrong[m.id]=(S.wrong[m.id]||0)+1;if(!S.qwrong[m.id])S.qwrong[m.id]={};S.qwrong[m.id][qi]=(S.qwrong[m.id][qi]||0)+1;save();
     fb.className='fb bad';fb.textContent=q.bad+' (−5)';
   }
 }
@@ -853,9 +994,10 @@ function handle(raw){
   if(!line){printLines([],'');return}
   if(lc==='clear'||lc==='cls'){$('#screen').innerHTML='';return}
   if(lc==='help'||lc==='?'){printLines([['sys','Commands available on '+hostName(curHost)+':'],['',hostHelp(curHost)],['sys','Lab helpers: help, hint, clear. Switch hosts with the tabs above the screen.']],raw);return}
-  if(lc==='hint'){printLines([['note','Hint shown in the Hints panel (−10 points).']],raw);giveHint();return}
+  if(lc==='hint'){if(S.done[M[cur].id]){printLines([['sys','This mission is already mastered, so no hint is needed.']],raw);return}if((S.hints[M[cur].id]||0)>=3){printLines([['sys','All three hints are already shown in the Hints panel.']],raw);return}printLines([['note','Hint shown in the Hints panel (−10 points).']],raw);giveHint();return}
   const r=run(curHost,line);
   printLines(r.out,raw);
+  if(r.cmd&&!r.err&&S.hosts.indexOf(curHost)<0){S.hosts.push(curHost);save()}
   if(r.cmd){
     const m=M[cur];
     if(r.cmd===m.id){markRan(m.id);renderQuestions();
@@ -875,7 +1017,7 @@ function updateProgressRing(){const n=M.filter(m=>S.done[m.id]).length;$('#ringA
 function fmtDur(ms){if(!ms||ms<0)return '';const m=Math.round(ms/60000);return m<1?'<1 min':m+' min'}
 function renderSummary(){
   let n=0,sum=0;
-  const rows=CMDS.map((c,i)=>{const id=c.id;const d=!!S.done[id],st=!!S.start[id];if(d){n++;sum+=S.scores[id]}
+  const rows=M.map((m,i)=>{const c=CMAP[m.id];const id=c.id;const d=!!S.done[id],st=!!S.start[id];if(d){n++;sum+=S.scores[id]}
    return '<tr><td>'+(i+1)+'. <span class="mono">'+c.nm+'</span></td><td><span class="pill '+(d?'d">Mastered':st?'p">Started':'n">Not started')+'</span></td><td class="mono">'+(d?S.scores[id]+'%':'—')+'</td><td class="mono">'+(S.hints[id]||0)+'</td><td class="mono">'+(S.wrong[id]||0)+'</td><td>'+(d&&S.start[id]?fmtDur(S.end[id]-S.start[id]):'')+'</td></tr>'});
   $('#sumTbl').innerHTML='<tr><th>Command</th><th>Status</th><th>Score</th><th>Hints</th><th>Wrong tries</th><th>Time</th></tr>'+rows.join('');
   $('#sumScore').textContent=(n?Math.round(sum/n):0)+'%';
@@ -883,12 +1025,328 @@ function renderSummary(){
   $('#sumBar').style.width=(100*n/10)+'%';
   const vn=CMDS.filter(c=>S.viewed[c.id]).length;$('#sumStudy').textContent=vn+' of 10 overviews opened';
 }
-$('#stuName').value=S.name||'';$('#stuName').oninput=e=>{S.name=e.target.value;save()};
-$('#printBtn').onclick=()=>{renderSummary();window.print()};
-$('#resetBtn').onclick=()=>{if(!confirm('Reset all progress, scores, and answers?'))return;const th=S.theme;S=blank();S.theme=th;save();location.reload()};
 
 /* init */
 renderKeys();renderRail();updateProgressRing();openTab('study');
+
+/* =====================================================================
+   RUBRIC CONFIGURATION — edit points here. Total must equal 100.
+   Practice and simulator use >= 50, Quizzes = 20, Other = remainder.
+   "full" is the count that earns full credit; less earns proportional credit.
+   ===================================================================== */
+const ACT={slug:"activity08",title:"Command-Line Troubleshooting Lab",passing:77,salt:"LAN121|MVCC|verify|v1"};
+const RUBRIC=[
+ {id:"practice",label:"Practice and simulator use",items:[
+  {id:"ran",    label:"Run each mission's target command in the terminal",points:20,full:10,  unit:"missions",       how:"1 per mission: run the command the mission trains on the right host"},
+  {id:"mastery",label:"Mission mastery scores",                          points:40,full:1000,unit:"mastery points", how:"Each mastered mission is worth its page score: 100 minus 10 per hint and 5 per wrong answer (minimum 50). Unfinished missions earn 0."}
+ ]},
+ {id:"quiz",label:"Quizzes / knowledge checks",items:[
+  {id:"first",  label:"Read the output: questions right on the first try",points:20,full:16,unit:"questions",how:"A question counts only if your first answer to it was correct. Hints point to the command, not the answer, so they don't affect this item."}
+ ]},
+ {id:"other",label:"Other tasks",items:[
+  {id:"viewed", label:"Open the command overviews (Study tab)",            points:14,full:10,unit:"overviews",      how:"Open all 10 command cards on the Study tab"},
+  {id:"hosts",  label:"Use all three lab hosts",                          points:6, full:3, unit:"hosts",          how:"Run a working command on PC-A, lin-01, and SW1"}
+ ]}
+];
+const SECTIONS=["100","101","300","301","350","351"];
+const HOSTS={win:"PC-A",lin:"lin-01",sw:"SW1"};
+
+/* ---------- hooks used by the lab (function declarations are hoisted) ---------- */
+function tStr(d){ return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}); }
+function dtStr(d){ return d.toLocaleDateString()+" "+tStr(d); }
+function onSaved(ok,manual){
+  const live=document.getElementById("saveStatus"), auto=document.getElementById("autoStatus");
+  if(!live||!auto) return;
+  if(!ok){ live.textContent="Could not save: this browser is blocking storage. Download your PDF before closing."; auto.textContent=""; return; }
+  if(manual){ live.textContent="Last saved "+tStr(new Date())+"."; auto.textContent=""; toast("Work saved at "+tStr(new Date())); }
+  else auto.textContent="Auto-saved "+tStr(new Date())+".";
+}
+function stickyH(){
+  const tb=document.querySelector(".topbar"), tabs=document.querySelector(".tabs");
+  return (tb?tb.offsetHeight:0)+(tabs&&getComputedStyle(tabs).position==="sticky"?tabs.offsetHeight:0)+8;
+}
+function firstTry(i){ const id=M[i].id, a=S.answered[id]||{}, w=S.qwrong[id]||{}; return M[i].qs.filter((q,qi)=>a[qi]===true&&!(w[qi]>0)).length; }
+function openQs(i){ const id=M[i].id, a=S.answered[id]||{}, w=S.qwrong[id]||{}; return M[i].qs.filter((q,qi)=>a[qi]!==true&&!(w[qi]>0)).length; }
+
+/* ---------- header heights keep the sticky tabs and mission rail in place ---------- */
+(function(){
+  const tb=document.querySelector(".topbar"), tabs=document.querySelector(".tabs");
+  const sync=()=>{ document.documentElement.style.setProperty("--hdr-h",tb.offsetHeight+"px"); document.documentElement.style.setProperty("--tabs-h",tabs.offsetHeight+"px"); };
+  sync(); window.addEventListener("resize",sync);
+  if(window.ResizeObserver){ const ro=new ResizeObserver(sync); ro.observe(tb); ro.observe(tabs); }
+})();
+
+/* ---------- student information ---------- */
+const nameEl=$("#stuName"), idEl=$("#stuId"), secEl=$("#stuSection");
+const touched={name:false,id:false,sec:false};
+const cleanName=()=>nameEl.value.trim().replace(/\s+/g," ");
+const nameOk=()=>cleanName().length>=2;
+const idOk=()=>/^\d+$/.test(idEl.value.trim());
+const secOk=()=>SECTIONS.includes(secEl.value);
+const studentValid=()=>nameOk()&&idOk()&&secOk();
+function setErr(inp,errId,ok,msg,show){ const bad=!ok&&show; $("#"+errId).textContent=bad?msg:""; inp.setAttribute("aria-invalid",bad?"true":"false"); }
+function refreshStudent(){
+  setErr(nameEl,"stuNameErr",nameOk(),"Enter your full name (at least 2 characters).",touched.name);
+  setErr(idEl,"stuIdErr",idOk(),idEl.value.trim()===""?"Enter your student ID number.":"Student ID must contain digits only (no spaces, letters, or dashes).",touched.id);
+  setErr(secEl,"stuSectionErr",secOk(),"Select your class section.",touched.sec);
+  const valid=studentValid();
+  $("#gradeBtn").disabled=!valid; $("#pdfBtn").disabled=!valid;
+  const miss=[]; if(!nameOk())miss.push("full name"); if(!idOk())miss.push("student ID (digits only)"); if(!secOk())miss.push("section");
+  $("#gateNote").textContent=valid?"":"Complete Student information to unlock Grade it and Download PDF. Needed: "+miss.join(", ")+".";
+}
+nameEl.value=S.name; if(SECTIONS.includes(S.section)) secEl.value=S.section;
+if(nameEl.value) touched.name=true; if(secEl.value) touched.sec=true;
+nameEl.addEventListener("input",()=>{ S.name=nameEl.value; save(); refreshStudent(); });
+nameEl.addEventListener("blur",()=>{ touched.name=true; refreshStudent(); });
+idEl.addEventListener("input",()=>{ if(idEl.value.trim()!=="") touched.id=true; refreshStudent(); });
+idEl.addEventListener("blur",()=>{ touched.id=true; refreshStudent(); });
+secEl.addEventListener("change",()=>{ touched.sec=true; S.section=secEl.value; save(); refreshStudent(); });
+secEl.addEventListener("blur",()=>{ touched.sec=true; refreshStudent(); });
+
+/* ---------- save / clear ---------- */
+$("#saveWorkBtn").addEventListener("click",()=>save(true));
+$("#clearWorkBtn").addEventListener("click",()=>{ $("#clearConfirm").hidden=false; $("#clearWorkBtn").hidden=true; $("#clearNo").focus(); });
+$("#clearNo").addEventListener("click",()=>{ $("#clearConfirm").hidden=true; $("#clearWorkBtn").hidden=false; $("#clearWorkBtn").focus(); });
+$("#clearYes").addEventListener("click",()=>{ try{ localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); }catch(e){} saveDirty=false; location.reload(); });
+window.addEventListener("beforeunload",e=>{ if(!saveDirty) return; e.preventDefault(); e.returnValue=""; return ""; });
+
+/* ---------- grading: reads current state only ---------- */
+function gCount(id){
+  switch(id){
+    case "ran": return M.filter(m=>ranMission(m.id)).length;
+    case "mastery": return M.reduce((s,m)=>s+(S.done[m.id]?(S.scores[m.id]||0):0),0);
+    case "first": return M.reduce((s,m,i)=>s+firstTry(i),0);
+    case "viewed": return CMDS.filter(c=>S.viewed[c.id]).length;
+    case "hosts": return S.hosts.length;
+  }
+  return 0;
+}
+const mName=i=>(i+1)+" ("+cmdFor(i).nm.split(" ")[0]+")";
+const rnd1=x=>Math.round(x*10)/10, fmtN=x=>String(Math.round(x*10)/10);
+function computeGrade(){
+  let total=0,possible=0;
+  const rows=RUBRIC.map(cat=>{
+    let e=0,p=0;
+    const items=cat.items.map(it=>{ const c=Math.max(0,Math.min(gCount(it.id),it.full)); const earned=rnd1(it.points*c/it.full); e+=earned; p+=it.points; return {item:it,count:c,earned}; });
+    total+=e; possible+=p; return {cat,items,earned:rnd1(e),possible:p};
+  });
+  total=rnd1(Math.min(total,possible));
+  const pct=possible?Math.min(100,rnd1(total/possible*100)):0;
+  return {rows,total,possible,pct,pass:pct>=ACT.passing};
+}
+function raiseTips(g){
+  const tips=[];
+  g.rows.forEach(cr=>cr.items.forEach(x=>{
+    const it=x.item; if(x.earned>=it.points) return;
+    let t=`${it.label} (${fmtN(x.earned)}/${it.points}): `;
+    switch(it.id){
+      case "ran": t+="run the target command in mission"+(M.filter(m=>!ranMission(m.id)).length>1?"s ":" ")+M.map((m,i)=>i).filter(i=>!ranMission(M[i].id)).map(mName).join(", ")+"."; break;
+      case "mastery": {
+        const left=M.map((m,i)=>i).filter(i=>!S.done[M[i].id]);
+        t+=left.length?"master mission"+(left.length>1?"s ":" ")+left.map(mName).join(", ")+". Avoid hints and check each answer against the output before pressing Check.":"every mission is mastered; the points missing are from hints and wrong answers, which are final.";
+        break; }
+      case "first": {
+        const open=M.reduce((s,m,i)=>s+openQs(i),0);
+        t+=open?`${open} question${open>1?"s are":" is"} still unanswered and can still earn first-try credit. Read the output carefully before you press Check.`:"first answers are final, so this item can't go up now. Use the feedback to review the missed outputs.";
+        break; }
+      case "viewed": t+="open these overviews on the Study tab: "+CMDS.filter(c=>!S.viewed[c.id]).map(c=>c.nm).join(", ")+"."; break;
+      case "hosts": t+="run a working command on "+Object.keys(HOSTS).filter(h=>S.hosts.indexOf(h)<0).map(h=>HOSTS[h]).join(" and ")+" (switch hosts with the tabs above the terminal)."; break;
+    }
+    tips.push(t);
+  }));
+  return tips;
+}
+function gTd(text,cls){ const c=document.createElement("td"); c.textContent=text; if(cls) c.className=cls; return c; }
+function renderRubric(){
+  const body=$("#rubricRows");
+  RUBRIC.forEach(cat=>{
+    const tr=document.createElement("tr"); tr.className="cat"; tr.append(gTd(cat.label),gTd(""),gTd(cat.items.reduce((s,i)=>s+i.points,0)+"%","num")); body.appendChild(tr);
+    cat.items.forEach(it=>{ const r=document.createElement("tr"); r.append(gTd(it.label),gTd(it.how),gTd(String(it.points),"num")); body.appendChild(r); });
+  });
+}
+function renderGrade(g,stamp){
+  $("#gEmpty").hidden=true; $("#gOut").hidden=false;
+  $("#gBox").className="gbox "+(g.pass?"pass":"fail");
+  $("#gPct").textContent=fmtN(g.pct)+"%";
+  $("#gVerdict").textContent=g.pass?"PASSING (77% OR HIGHER)":"BELOW 77%: NOT YET PASSING";
+  $("#gPts").textContent=`${fmtN(g.total)} / ${g.possible} points`;
+  $("#gWho").textContent=`${cleanName()} · Section ${secEl.value} · graded ${dtStr(stamp)}`;
+  const body=$("#gRows"); body.innerHTML="";
+  g.rows.forEach(cr=>{
+    const tr=document.createElement("tr"); tr.className="cat"; tr.append(gTd(cr.cat.label),gTd(fmtN(cr.earned),"num"),gTd(String(cr.possible),"num")); body.appendChild(tr);
+    cr.items.forEach(x=>{ const r=document.createElement("tr"); const c=gTd(x.item.label); const h=document.createElement("span"); h.className="how"; h.textContent=`${fmtN(x.count)} of ${x.item.full} ${x.item.unit}`; c.appendChild(h); r.append(c,gTd(fmtN(x.earned),"num"),gTd(String(x.item.points),"num")); body.appendChild(r); });
+  });
+  const tot=document.createElement("tr"); tot.className="tot"; tot.append(gTd("TOTAL"),gTd(fmtN(g.total),"num"),gTd(String(g.possible),"num")); body.appendChild(tot);
+  const ul=$("#gRaise"); ul.innerHTML=""; const tips=raiseTips(g);
+  if(!tips.length) tips.push("Everything is complete: full marks. Download your PDF and submit it to Canvas.");
+  tips.forEach(t=>{ const li=document.createElement("li"); li.textContent=t; ul.appendChild(li); });
+}
+function gradeNow(focus){
+  const stamp=new Date(), g=computeGrade(); renderGrade(g,stamp);
+  if(focus){ openTab("summary"); $("#gradeCard").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"}); $("#gHead").focus({preventScroll:true}); }
+  return {g,stamp};
+}
+$("#gradeBtn").addEventListener("click",()=>{ if(!studentValid()){ refreshStudent(); return; } gradeNow(true); });
+
+/* ---------- PDF ---------- */
+function sha256Fallback(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a))}
+  var maxWord=Math.pow(2,32),result="",words=[],bitLen=ascii.length*8,hash=[],k=[],pc=0,isComp={},i,j;
+  for(var cand=2;pc<64;cand++){if(!isComp[cand]){for(i=0;i<313;i+=cand)isComp[i]=cand;hash[pc]=(Math.pow(cand,.5)*maxWord)|0;k[pc++]=(Math.pow(cand,1/3)*maxWord)|0}}
+  ascii+="\x80";while(ascii.length%64-56)ascii+="\x00";
+  for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);words[i>>2]|=j<<((3-i)%4)*8}
+  words[words.length]=((bitLen/maxWord)|0);words[words.length]=bitLen;
+  for(j=0;j<words.length;){
+    var w=words.slice(j,j+=16),old=hash;hash=hash.slice(0,8);
+    for(i=0;i<64;i++){
+      var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+      var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;
+    }
+    for(i=0;i<8;i++)hash[i]=(hash[i]+old[i])|0;
+  }
+  for(i=0;i<8;i++)for(j=3;j+1;j--){var bt=(hash[i]>>(j*8))&255;result+=((bt<16)?0:"")+bt.toString(16)}
+  return result;
+}
+function sha256Hex(str){
+  const utf8=unescape(encodeURIComponent(str));
+  try{ if(window.crypto&&crypto.subtle&&window.TextEncoder) return crypto.subtle.digest("SHA-256",new TextEncoder().encode(str)).then(buf=>Array.from(new Uint8Array(buf)).map(b=>("0"+b.toString(16)).slice(-2)).join("")).catch(()=>sha256Fallback(utf8)); }catch(e){}
+  return Promise.resolve(sha256Fallback(utf8));
+}
+const fold=s=>{ try{ return String(s).normalize("NFD").replace(/[̀-ͯ]/g,""); }catch(e){ return String(s); } };
+const filePart=s=>fold(s).replace(/\s+/g,"-").replace(/[^A-Za-z0-9-]/g,"").replace(/-+/g,"-").replace(/^-|-$/g,"");
+function pdfFileName(){
+  const full=cleanName(); let first="", last="";
+  if(full.includes(",")){ const p=full.split(","); last=p[0].trim(); first=p.slice(1).join(" ").trim(); }
+  else { const t=full.split(" "); last=t.length>1?t.pop():t[0]; first=t.join(" "); }
+  const parts=["LAN121-"+secEl.value]; if(filePart(last)) parts.push(filePart(last)); if(filePart(first)) parts.push(filePart(first)); parts.push(ACT.slug);
+  return parts.join("_")+".pdf";
+}
+const pdfSafe=s=>String(s).replace(/[—–]/g,"-").replace(/·/g,"-").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7E\xA0-\xFF]/g,"");
+function checkItems(){
+  return M.map((m,i)=>{
+    const id=m.id, d=!!S.done[id];
+    return `${d?"[x]":"[ ]"} ${i+1}. ${cmdFor(i).nm}: ${d?"mastered, "+S.scores[id]+"%":ranMission(id)?"started":S.start[id]?"opened":"not started"}; first try ${firstTry(i)}/${m.qs.length}; hints ${S.hints[id]||0}, wrong ${S.wrong[id]||0}`;
+  });
+}
+function statLines(){
+  const n=M.filter(m=>S.done[m.id]).length, avg=n?Math.round(M.reduce((s,m)=>s+(S.done[m.id]?S.scores[m.id]:0),0)/n):0;
+  return [
+    `Missions mastered: ${n}/10 (page average ${avg}%). Commands run: ${gCount("ran")}/10. First-try answers: ${gCount("first")}/16.`,
+    `Overviews opened: ${gCount("viewed")}/10. Hosts used: ${S.hosts.length?S.hosts.map(h=>HOSTS[h]).join(", "):"none"}.`
+  ];
+}
+function buildPdf(jsPDF,rep){
+  const doc=new jsPDF({unit:"pt",format:"letter",orientation:"portrait"});
+  const W=doc.internal.pageSize.getWidth(), Hh=doc.internal.pageSize.getHeight(), M=48, g=rep.g; let y;
+  const need=h=>{ if(y+h>Hh-70){ doc.addPage(); y=56; } };
+  doc.setFillColor(31,78,121); doc.rect(0,0,W,84,"F"); doc.setTextColor(255,255,255);
+  doc.setFont("helvetica","bold"); doc.setFontSize(19); doc.text("LAN121 Network Essentials",M,36);
+  doc.setFont("helvetica","normal"); doc.setFontSize(12); doc.text(pdfSafe(ACT.title),M,58);
+  doc.setFontSize(9); doc.text("Graded activity record",M,74);
+  const labels=["Name:","Student ID:","Section:","Date/time:"], vals=[rep.name,rep.id,rep.section,rep.local];
+  doc.setTextColor(30,30,30); doc.setFontSize(11);
+  labels.forEach((l,i)=>{ doc.setFont("helvetica","bold"); doc.text(l,M,114+i*18); doc.setFont("helvetica","normal"); doc.text(pdfSafe(vals[i]).slice(0,60),M+74,114+i*18); });
+  const bx=W-M-176, by=98;
+  if(g.pass) doc.setFillColor(21,122,75); else doc.setFillColor(168,38,47);
+  doc.roundedRect(bx,by,176,76,8,8,"F"); doc.setTextColor(255,255,255);
+  doc.setFont("helvetica","bold"); doc.setFontSize(28); doc.text(fmtN(g.pct)+"%",bx+88,by+34,{align:"center"});
+  doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.text(`${fmtN(g.total)} / ${g.possible} points`,bx+88,by+52,{align:"center"});
+  doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.text(g.pass?"PASSING (77% or higher)":"BELOW 77% - NOT PASSING",bx+88,by+67,{align:"center"});
+  y=196; const cCat=M, cTask=M+128, cEarn=W-M-66, cPoss=W-M;
+  doc.setFillColor(227,238,248); doc.rect(M,y-13,W-2*M,19,"F"); doc.setTextColor(30,30,30); doc.setFont("helvetica","bold"); doc.setFontSize(10);
+  doc.text("Category",cCat+4,y); doc.text("Task",cTask,y); doc.text("Earned",cEarn,y,{align:"right"}); doc.text("Possible",cPoss-4,y,{align:"right"}); y+=18;
+  g.rows.forEach(cr=>{
+    cr.items.forEach((x,idx)=>{
+      const lines=doc.splitTextToSize(pdfSafe(`${x.item.label} (${fmtN(x.count)}/${x.item.full} ${x.item.unit})`),cEarn-cTask-40);
+      const catLines=idx===0?doc.splitTextToSize(pdfSafe(cr.cat.label),cTask-cCat-10):[];
+      const h=Math.max(lines.length,catLines.length)*11.5+2.5; need(h);
+      doc.setFont("helvetica","bold"); doc.setFontSize(9.5); if(catLines.length) doc.text(catLines,cCat+4,y);
+      doc.setFont("helvetica","normal"); doc.text(lines,cTask,y);
+      doc.text(fmtN(x.earned),cEarn,y,{align:"right"}); doc.text(String(x.item.points),cPoss-4,y,{align:"right"});
+      y+=h; doc.setDrawColor(225); doc.line(M,y-9,W-M,y-9);
+    });
+    need(16); doc.setFont("helvetica","bolditalic"); doc.setFontSize(9.5);
+    doc.text("Subtotal - "+pdfSafe(cr.cat.label),cTask,y); doc.text(fmtN(cr.earned),cEarn,y,{align:"right"}); doc.text(String(cr.possible),cPoss-4,y,{align:"right"});
+    y+=7; doc.setDrawColor(170); doc.line(M,y,W-M,y); y+=13;
+  });
+  need(18); doc.setFont("helvetica","bold"); doc.setFontSize(11);
+  doc.text("TOTAL",cTask,y); doc.text(fmtN(g.total),cEarn,y,{align:"right"}); doc.text(String(g.possible),cPoss-4,y,{align:"right"}); y+=20;
+  need(30); doc.text("Completion: missions",M,y); y+=13; doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
+  checkItems().forEach(l=>{ need(10.5); doc.text(doc.splitTextToSize(pdfSafe(l),W-2*M-8)[0],M+4,y); y+=10.5; });
+  y+=4;
+  statLines().forEach(l=>{ const ls=doc.splitTextToSize(pdfSafe(l),W-2*M-6); need(ls.length*10.5); doc.text(ls,M+4,y); y+=ls.length*10.5+2; });
+  y+=14; if(y+30>Hh-54){ doc.addPage(); y=60; }
+  const half2=(W-2*M)/2;
+  doc.setFillColor(244,247,249); doc.rect(M,y-12,half2-10,40,"F"); doc.setTextColor(30,30,30);
+  doc.setFont("courier","bold"); doc.setFontSize(10); doc.text("Verification code: "+rep.code,M+6,y+2);
+  doc.setFont("courier","normal"); doc.setFontSize(7.5); doc.text("Timestamp: "+rep.iso,M+6,y+14); doc.text("Activity: "+ACT.slug,M+6,y+23);
+  doc.setDrawColor(120); doc.line(M+half2+6,y+12,W-M-80,y+12); doc.line(W-M-70,y+12,W-M,y+12);
+  doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.text("Student signature",M+half2+6,y+24); doc.text("Date",W-M-70,y+24);
+  const pages=doc.internal.getNumberOfPages();
+  for(let p=1;p<=pages;p++){ doc.setPage(p); doc.setDrawColor(200); doc.line(M,Hh-48,W-M,Hh-48); doc.setFont("helvetica","italic"); doc.setFontSize(8.5); doc.setTextColor(110,110,110);
+    doc.text("Generated by the LAN121 activity page. Submit this PDF to Canvas.",M,Hh-34); doc.text("Moraine Valley Community College - Page "+p+" of "+pages,W-M,Hh-34,{align:"right"}); }
+  doc.save(pdfFileName());
+}
+const escAll=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function printReportA(rep){
+  const g=rep.g;
+  let h=`<div class="band"><div style="font-size:16pt;font-weight:bold">LAN121 Network Essentials</div><div>${escAll(ACT.title)}: graded activity record</div></div>`;
+  h+=`<table style="margin:12px 0"><tr><th>Name</th><td>${escAll(rep.name)}</td><th>Student ID</th><td>${escAll(rep.id)}</td></tr><tr><th>Section</th><td>${escAll(rep.section)}</td><th>Date/time</th><td>${escAll(rep.local)}</td></tr></table>`;
+  h+=`<div class="box" style="background:${g.pass?"#157A4B":"#A8262F"}">${fmtN(g.pct)}% (${fmtN(g.total)} / ${g.possible} points): ${g.pass?"PASSING":"BELOW 77%"}</div>`;
+  h+=`<table style="margin-top:12px"><thead><tr><th>Category</th><th>Task</th><th>Earned</th><th>Possible</th></tr></thead><tbody>`;
+  g.rows.forEach(cr=>{ cr.items.forEach((x,i)=>{ h+=`<tr><td>${i===0?escAll(cr.cat.label):""}</td><td>${escAll(x.item.label)} (${fmtN(x.count)}/${x.item.full})</td><td>${fmtN(x.earned)}</td><td>${x.item.points}</td></tr>`; }); h+=`<tr><td></td><td><i>Subtotal</i></td><td><b>${fmtN(cr.earned)}</b></td><td><b>${cr.possible}</b></td></tr>`; });
+  h+=`<tr><td></td><td><b>TOTAL</b></td><td><b>${fmtN(g.total)}</b></td><td><b>${g.possible}</b></td></tr></tbody></table>`;
+  h+=`<h2 style="font-size:12pt;margin-top:12px">Completion</h2><ul style="list-style:none;padding:0;font-size:9.5pt">${checkItems().concat(statLines()).map(l=>`<li>${escAll(l)}</li>`).join("")}</ul>`;
+  h+=`<p style="font-family:'Courier New',monospace"><b>Verification code: ${escAll(rep.code)}</b><br>Timestamp: ${escAll(rep.iso)} &nbsp; Activity: ${ACT.slug}</p>`;
+  h+=`<p style="margin-top:28px">______________________________ Student signature &nbsp;&nbsp; ______________ Date</p>`;
+  h+=`<p style="font-size:8.5pt;font-style:italic">Generated by the LAN121 activity page. Submit this PDF to Canvas. (Save as: ${escAll(pdfFileName())})</p>`;
+  $("#printReport").innerHTML=h;
+  document.body.classList.add("printing-report");
+  const done=()=>{ document.body.classList.remove("printing-report"); window.removeEventListener("afterprint",done); };
+  window.addEventListener("afterprint",done); window.print(); setTimeout(done,1500);
+}
+let jsPdfP=null;
+function loadJsPdf(){
+  if(window.jspdf&&window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  if(jsPdfP) return jsPdfP;
+  jsPdfP=new Promise((res,rej)=>{
+    const s=document.createElement("script"); const tm=setTimeout(()=>rej(new Error("timeout")),12000);
+    s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    s.onload=()=>{ clearTimeout(tm); (window.jspdf&&window.jspdf.jsPDF)?res(window.jspdf.jsPDF):rej(new Error("missing")); };
+    s.onerror=()=>{ clearTimeout(tm); rej(new Error("load")); };
+    document.head.appendChild(s);
+  }).catch(err=>{ jsPdfP=null; throw err; });
+  return jsPdfP;
+}
+$("#pdfBtn").addEventListener("click",()=>{
+  if(!studentValid()){ refreshStudent(); return; }
+  const pb=$("#pdfBtn"), live=$("#saveStatus"); pb.disabled=true;
+  const {g,stamp}=gradeNow(false);   /* always grade fresh so the PDF matches the page */
+  const rep={g,name:cleanName(),id:idEl.value.trim(),section:secEl.value,iso:stamp.toISOString(),local:dtStr(stamp),code:""};
+  const payload=[rep.name,rep.id,rep.section,ACT.slug,fmtN(g.pct),rep.iso,ACT.salt].join("|");
+  live.textContent="Building your PDF…";
+  sha256Hex(payload).then(hex=>{
+    rep.code=hex.slice(0,12).toUpperCase();
+    return loadJsPdf().then(J=>{ buildPdf(J,rep); live.textContent="PDF downloaded: "+pdfFileName()+". Submit it to Canvas."; },
+      ()=>{ live.textContent='The PDF library could not load (offline?). Opening the print dialog: choose "Save as PDF".'; printReportA(rep); });
+  }).catch(()=>{
+    live.textContent="Something went wrong building the PDF. Opening the print dialog instead.";
+    if(!rep.code) rep.code=sha256Fallback(unescape(encodeURIComponent(payload))).slice(0,12).toUpperCase();
+    printReportA(rep);
+  }).then(()=>{ pb.disabled=!studentValid(); });
+});
+
+/* ---------- startup ---------- */
+renderRubric();
+if(RESTORED!==null){
+  const rd=new Date(RESTORED), msg=RESTORED&&!isNaN(rd)?"Restored work saved on "+dtStr(rd)+".":"Restored your earlier work on this lab.";
+  $("#saveStatus").textContent=msg;
+  $("#stuMsg").textContent=msg+" For privacy, your student ID is never saved, so please re-enter it.";
+}
+refreshStudent();
+
 })();
 </script>
 </body>
