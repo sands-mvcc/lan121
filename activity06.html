@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VPN Lab: Build and Test a Site-to-Site and a Point-to-Point VPN</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  try { var t0 = localStorage.getItem('lan121-theme') || localStorage.getItem('vpnlab-theme'); if (t0) document.documentElement.setAttribute('data-theme', t0); } catch (e) {}
+</script>
 <style>
 :root{
   --paper:#F2F5FA;--surface:#FFFFFF;--surface2:#E8EEF7;--ink:#13203A;--muted:#52627C;--line:#D2DBE8;
-  --navy:#0047AB;--on-navy:#FFFFFF;--green:#00a86b;--green-soft:#DDF5EB;--amber:#A86F00;--amber-soft:#FFF1D1;
+  --navy:#0047AB;--on-navy:#FFFFFF;--green:#00a86b;--green-ink:#00754B;--on-accent:#FFFFFF;--green-soft:#DDF5EB;--amber:#8A5A00;--amber-soft:#FFF1D1;
   --red:#C8102E;--red-soft:#FBE3E7;--navy-soft:#E1EBFA;
   --term:#0B1A2E;--term-ink:#D3E0F2;--term-dim:#7489AA;--term-ok:#43DE9C;--term-warn:#FFC857;--term-err:#FF7A7A;--term-cmd:#A9C9FF;--term-tip:#8FE3FF;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
@@ -19,11 +19,11 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --paper:#0D1524;--surface:#152038;--surface2:#1B2944;--ink:#E3EAF5;--muted:#98A9C4;--line:#2A3A5A;
-  --navy:#6FA8FF;--on-navy:#0A1324;--green:#2BD08E;--green-soft:#123A2C;--amber:#F2B53A;--amber-soft:#3A2D10;
+  --navy:#6FA8FF;--on-navy:#0A1324;--green:#2BD08E;--green-ink:#2BD08E;--on-accent:#0A1324;--green-soft:#123A2C;--amber:#F2B53A;--amber-soft:#3A2D10;
   --red:#FF6F82;--red-soft:#3C1820;--navy-soft:#1A2E52;--term:#060E1B;}}
 :root[data-theme="dark"]{
   --paper:#0D1524;--surface:#152038;--surface2:#1B2944;--ink:#E3EAF5;--muted:#98A9C4;--line:#2A3A5A;
-  --navy:#6FA8FF;--on-navy:#0A1324;--green:#2BD08E;--green-soft:#123A2C;--amber:#F2B53A;--amber-soft:#3A2D10;
+  --navy:#6FA8FF;--on-navy:#0A1324;--green:#2BD08E;--green-ink:#2BD08E;--on-accent:#0A1324;--green-soft:#123A2C;--amber:#F2B53A;--amber-soft:#3A2D10;
   --red:#FF6F82;--red-soft:#3C1820;--navy-soft:#1A2E52;--term:#060E1B;}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -44,14 +44,14 @@ header.top{padding:28px 0 18px;border-bottom:1px solid var(--line);background:va
 .btn{font:inherit;font-weight:600;font-size:.92rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
 .btn:hover{border-color:var(--navy)}
 .btn.primary{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
-.btn.go{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.go{background:var(--green-ink);color:var(--on-accent);border-color:var(--green-ink)}
 .btn.small{padding:4px 10px;font-size:.82rem;font-weight:500}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
 .tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
 .tab{font:inherit;font-weight:600;font-size:.95rem;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:14px 14px 11px;cursor:pointer;white-space:nowrap}
 .tab[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--navy)}
-.tab .tick{display:inline-block;margin-left:6px;color:var(--green);font-weight:700}
+.tab .tick{display:inline-block;margin-left:6px;color:var(--green-ink);font-weight:700}
 main{padding:28px 0 60px}
 .panel[hidden]{display:none}
 h2{font-size:1.6rem;line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
@@ -81,7 +81,7 @@ h3{font-size:1.15rem;margin:0 0 8px}
 .half .tun-shell{stroke:color-mix(in srgb,var(--amber) 30%,transparent)}
 @keyframes flow{to{stroke-dashoffset:-28}}
 .tun-state{font-family:var(--sans);font-weight:600;font-size:13px;text-anchor:middle;fill:var(--muted)}
-.up .tun-state{fill:var(--green)}
+.up .tun-state{fill:var(--green-ink)}
 .half .tun-state{fill:var(--amber)}
 .pkt{fill:var(--green);stroke:var(--surface);stroke-width:2;opacity:0}
 /* terminal */
@@ -110,7 +110,7 @@ h3{font-size:1.15rem;margin:0 0 8px}
 .checklist li{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
 .checklist li:first-child{border-top:0}
 .cb{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:transparent;transition:all .3s;margin-top:1px}
-.done .cb{background:var(--green);border-color:var(--green);color:#fff}
+.done .cb{background:var(--green-ink);border-color:var(--green-ink);color:var(--on-accent)}
 .task-t{font-weight:500}
 .done .task-t{color:var(--muted)}
 .hint-btn{font:500 .8rem var(--sans);background:none;border:0;color:var(--navy);padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -124,7 +124,7 @@ h3{font-size:1.15rem;margin:0 0 8px}
 .spec td code,.mono{font-family:var(--mono);font-size:.86rem}
 .tablewrap{overflow-x:auto}
 .st{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
-.st.ok{background:var(--green-soft);color:var(--green)}
+.st.ok{background:var(--green-soft);color:var(--green-ink)}
 .st.bad{background:var(--red-soft);color:var(--red)}
 .st.na{background:var(--surface2);color:var(--muted)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -143,7 +143,7 @@ h3{font-size:1.15rem;margin:0 0 8px}
 .blk.data{background:var(--surface2)}
 .enc{display:flex;position:relative;background:repeating-linear-gradient(135deg,transparent 0 8px,color-mix(in srgb,var(--green) 18%,transparent) 8px 10px);outline:2px solid var(--green);outline-offset:-2px}
 .enc .blk{background:transparent}
-.enc::after{content:"Encrypted";position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:.75rem;font-weight:600;color:var(--green)}
+.enc::after{content:"Encrypted";position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:.75rem;font-weight:600;color:var(--green-ink)}
 .auth{display:flex;position:relative;border-top:4px solid var(--amber);padding-top:0}
 .auth::before{content:"Integrity protected by the ESP ICV";position:absolute;left:0;top:-22px;font-size:.75rem;font-weight:600;color:var(--amber);white-space:nowrap}
 .pkt-wrap{padding-top:22px}
@@ -171,7 +171,7 @@ ol.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:30
 /* glossary */
 .flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:10px}
 .flip{perspective:900px;background:none;border:0;padding:0;height:150px;cursor:pointer;font:inherit;color:inherit;text-align:left}
-.flip-in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flip-in{display:block;position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
 .flip.flipped .flip-in{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
 .face.front{background:var(--surface);font-weight:700;font-size:1.1rem;color:var(--navy);align-items:center;text-align:center}
@@ -223,9 +223,63 @@ ol.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:30
 @media (max-width:800px){.hero-strip{grid-template-columns:1fr}}
 .hero-strip .card h3{color:var(--navy)}
 .hero-strip .card p{margin:0;font-size:.93rem;color:var(--muted)}
+
+/* ---------- action bar (Save / Grade / PDF) ---------- */
+.abar{border-top:1px solid var(--line);background:var(--surface)}
+.abar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:7px;padding-bottom:7px}
+.btn.pdf{background:var(--amber);color:var(--on-accent);border-color:var(--amber)}
+.btn.danger{background:var(--red);color:var(--on-accent);border-color:var(--red)}
+.ab-status{font-family:var(--mono);font-size:.76rem;color:var(--muted);flex:1 1 220px;min-width:0}
+.ab-gate{font-family:var(--mono);font-size:.76rem;color:var(--red);width:100%}
+.ab-gate:empty{display:none}
+.clear-confirm{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.88rem;font-weight:600;color:var(--red)}
+.clear-confirm[hidden]{display:none}
+@media (max-width:560px){.abar .btn{padding:6px 10px;font-size:.82rem}.tab{padding:11px 10px 9px}}
+
+/* ---------- student information ---------- */
+.stu{padding:18px 0 4px}
+.stu h2{font-size:1.2rem}
+.stu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.stu .field{margin:0}
+.stu .field select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.stu .req{color:var(--red)}
+.stu [aria-invalid="true"]{border-color:var(--red)}
+.stu .fhint{font-size:.82rem;color:var(--muted)}
+.stu .ferr{font-size:.86rem;color:var(--red);font-weight:600}
+.stu .ferr:empty{display:none}
+.stu-msg{font-size:.9rem;margin:12px 0 0;padding:8px 12px;border-radius:8px;background:var(--navy-soft)}
+.stu-msg:empty{display:none}
+
+/* ---------- grade ---------- */
+#gHead:focus{outline:none}
+#gHead:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.gbox{display:flex;align-items:center;gap:22px;flex-wrap:wrap;border-radius:10px;padding:14px 18px;border:2px solid;margin:10px 0 14px}
+.gbox.pass{background:var(--green-soft);border-color:var(--green-ink)}
+.gbox.fail{background:var(--red-soft);border-color:var(--red)}
+.gbox .gpct{font-size:2.6rem;font-weight:700;line-height:1}
+.gbox.pass .gpct,.gbox.pass .gverdict{color:var(--green-ink)}
+.gbox.fail .gpct,.gbox.fail .gverdict{color:var(--red)}
+.gverdict{font-family:var(--mono);font-weight:700;font-size:.8rem;letter-spacing:.04em}
+.rtbl td.num,.rtbl th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.rtbl tr.cat td{font-weight:700;background:var(--surface2)}
+.rtbl tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.rtbl .how{display:block;font-size:.82rem;color:var(--muted)}
+.raise{padding-left:20px;margin:6px 0 0}
+.raise li{margin:4px 0;max-width:85ch}
+.locknote{display:block;font-weight:400;font-size:.86rem;color:var(--red);margin-top:2px}
+.wc{font-size:.8rem;color:var(--muted)}
+.wc.ok{color:var(--green-ink)}
+#printReport{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
-  header.top .top-tools,nav.tabs,.panel:not(#report),.no-print{display:none!important}
+  body.printing-report>*:not(#printReport){display:none!important}
+  body.printing-report #printReport{display:block!important;color:#000;background:#fff;font:11pt/1.45 Arial,Helvetica,sans-serif}
+  body.printing-report #printReport table{border-collapse:collapse;width:100%}
+  body.printing-report #printReport td,body.printing-report #printReport th{border:1px solid #999;padding:4px 7px;text-align:left;color:#000;background:#fff}
+  body.printing-report #printReport .band{background:#1F4E79!important;color:#fff!important;padding:10px 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing-report #printReport .box{display:inline-block;color:#fff!important;padding:8px 14px;font-weight:700;font-size:16pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing-report #printReport .refl{white-space:pre-wrap;border:1px solid #999;padding:6px;font-size:10pt}
+  header.top .top-tools,nav.tabs,.stu,.panel:not(#report),.no-print{display:none!important}
   #report{display:block!important}
   body{background:#fff;color:#000}
   .card{border-color:#999}
@@ -249,6 +303,36 @@ ol.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:30
   </div>
 </header>
 
+<section class="wrap stu" id="student" aria-labelledby="stuHead">
+  <div class="card">
+    <h2 id="stuHead">Student information</h2>
+    <div class="stu-grid">
+      <div class="field">
+        <label for="stuName">Full name <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="stuName" autocomplete="name" maxlength="80" required aria-required="true" aria-describedby="stuNameHint stuNameErr" placeholder="First Last">
+        <span class="fhint" id="stuNameHint">As it appears in Canvas.</span>
+        <span class="ferr" id="stuNameErr"></span>
+      </div>
+      <div class="field">
+        <label for="stuId">Student ID number <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="stuId" inputmode="numeric" autocomplete="off" maxlength="15" required aria-required="true" aria-describedby="stuIdHint stuIdErr" placeholder="Digits only">
+        <span class="fhint" id="stuIdHint">Digits only. Never saved on this computer, so re-enter it after a reload.</span>
+        <span class="ferr" id="stuIdErr"></span>
+      </div>
+      <div class="field">
+        <label for="stuSection">Class section <span class="req" aria-hidden="true">*</span></label>
+        <select id="stuSection" required aria-required="true" aria-describedby="stuSectionErr">
+          <option value="">Select section</option>
+          <option value="100">100</option><option value="101">101</option><option value="300">300</option>
+          <option value="301">301</option><option value="350">350</option><option value="351">351</option>
+        </select>
+        <span class="ferr" id="stuSectionErr"></span>
+      </div>
+    </div>
+    <p class="stu-msg" id="stuMsg" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
 <nav class="tabs" aria-label="Lab sections">
   <div class="wrap" role="tablist">
     <button class="tab" role="tab" data-tab="brief" aria-selected="true">Briefing</button>
@@ -256,6 +340,21 @@ ol.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:30
     <button class="tab" role="tab" data-tab="partB" aria-selected="false">Part B: Point-to-point<span class="tick" id="tickB"></span></button>
     <button class="tab" role="tab" data-tab="quiz" aria-selected="false">Knowledge check<span class="tick" id="tickQ"></span></button>
     <button class="tab" role="tab" data-tab="report" aria-selected="false">Lab report</button>
+  </div>
+  <div class="abar">
+    <div class="wrap" role="group" aria-label="Save, grade, and download your work">
+      <button type="button" class="btn go" id="saveWorkBtn">Save my work</button>
+      <button type="button" class="btn primary" id="gradeBtn" disabled aria-describedby="gateNote">Grade it</button>
+      <button type="button" class="btn pdf" id="pdfBtn" disabled aria-describedby="gateNote">Download PDF</button>
+      <button type="button" class="btn small" id="clearWorkBtn">Clear my work</button>
+      <span class="clear-confirm" id="clearConfirm" hidden>
+        <span id="clearQ">Erase all saved work for this lab?</span>
+        <button type="button" class="btn small danger" id="clearYes" aria-describedby="clearQ">Yes, clear it</button>
+        <button type="button" class="btn small" id="clearNo">Cancel</button>
+      </span>
+      <span class="ab-status" id="saveStatus" role="status" aria-live="polite">Not saved yet</span>
+      <span class="ab-gate" id="gateNote" aria-live="polite"></span>
+    </div>
   </div>
 </nav>
 
@@ -702,8 +801,8 @@ Test-NetConnection 10.2.2.10 -Port 443</pre>
 <!-- ================= QUIZ ================= -->
 <section class="panel" id="quiz" role="tabpanel" hidden>
   <h2>Knowledge check</h2>
-  <p class="lede">Ten questions. Answer all, then check your answers to see explanations. Your score goes into the lab report.</p>
-  <form id="quizForm" onsubmit="return false"></form>
+  <p class="lede">Ten questions. Answer all, then check your answers to see explanations. Your best attempt counts toward your grade. A question you miss shows its answer, so it can't earn credit on a later try.</p>
+  <form id="quizForm"></form>
   <p><button class="btn primary" type="button" id="quizCheck">Check answers</button> <button class="btn" type="button" id="quizReset">Try again</button></p>
   <div id="quizScore" class="banner good" hidden></div>
 </section>
@@ -711,23 +810,34 @@ Test-NetConnection 10.2.2.10 -Port 443</pre>
 <!-- ================= REPORT ================= -->
 <section class="panel" id="report" role="tabpanel" hidden>
   <h2>Lab report</h2>
-  <p class="lede no-print">Fill in your details and reflections, then print or save as PDF to submit. Your typing is saved in this browser.</p>
+  <p class="lede no-print">Answer the four reflection questions, then press <strong>Grade it</strong> and <strong>Download PDF</strong> in the bar at the top and submit the PDF to Canvas. Your reflections are included in the PDF for your instructor to read.</p>
+  <div class="card" style="margin-bottom:18px">
+    <h3 id="gHead" tabindex="-1">Your grade</h3>
+    <p class="pkt-cap" id="gEmpty" style="margin:0">Press Grade it to see your grade. Passing is 77%.</p>
+    <div id="gOut" hidden>
+      <div class="gbox" id="gBox">
+        <div class="gpct" id="gPct">0%</div>
+        <div><div class="gverdict" id="gVerdict"></div><div id="gPts"></div><div class="pkt-cap" style="margin:0" id="gWho"></div></div>
+      </div>
+      <div class="tablewrap"><table class="spec rtbl"><thead><tr><th scope="col">Task</th><th scope="col" class="num">Earned</th><th scope="col" class="num">Possible</th></tr></thead><tbody id="gRows"></tbody></table></div>
+      <h3 style="margin-top:16px">How to raise your score</h3>
+      <ul class="raise" id="gRaise"></ul>
+    </div>
+    <h3 style="margin-top:16px">How this lab is graded</h3>
+    <div class="tablewrap"><table class="spec rtbl"><thead><tr><th scope="col">Category / task</th><th scope="col">How points are earned</th><th scope="col" class="num">Points</th></tr></thead><tbody id="rubricRows"></tbody></table></div>
+  </div>
   <div class="grid2">
     <div class="card">
-      <div class="field"><label for="rName">Student name</label><input id="rName" data-save></div>
-      <div class="field"><label for="rCourse">Course and section</label><input id="rCourse" data-save></div>
-      <div class="field"><label for="rDate">Date</label><input id="rDate" data-save></div>
-      <h3 style="margin-top:14px">Completion record</h3>
+      <h3>Completion record</h3>
       <ul class="summary-list" id="summary"></ul>
     </div>
     <div class="card">
-      <div class="field"><label for="r1">1. Using the packet view, explain what an eavesdropper on the internet can and can't see in tunnel mode versus transport mode.</label><textarea id="r1" data-save></textarea></div>
-      <div class="field"><label for="r2">2. Describe a problem you hit (or the injected fault). Which command revealed it, and how did you fix it?</label><textarea id="r2" data-save></textarea></div>
-      <div class="field"><label for="r3">3. Why must the crypto ACLs on R1 and R2 be mirror images of each other?</label><textarea id="r3" data-save></textarea></div>
-      <div class="field"><label for="r4">4. A 10-person accounting firm and a 5,000-employee hospital both need VPNs. Recommend a protocol and authentication method for each, and justify your choice.</label><textarea id="r4" data-save></textarea></div>
+      <div class="field"><label for="r1">1. Using the packet view, explain what an eavesdropper on the internet can and can't see in tunnel mode versus transport mode.</label><textarea id="r1" data-save maxlength="3000" aria-describedby="wc-r1"></textarea><small class="wc" id="wc-r1"></small></div>
+      <div class="field"><label for="r2">2. Describe a problem you hit (or the injected fault). Which command revealed it, and how did you fix it?</label><textarea id="r2" data-save maxlength="3000" aria-describedby="wc-r2"></textarea><small class="wc" id="wc-r2"></small></div>
+      <div class="field"><label for="r3">3. Why must the crypto ACLs on R1 and R2 be mirror images of each other?</label><textarea id="r3" data-save maxlength="3000" aria-describedby="wc-r3"></textarea><small class="wc" id="wc-r3"></small></div>
+      <div class="field"><label for="r4">4. A 10-person accounting firm and a 5,000-employee hospital both need VPNs. Recommend a protocol and authentication method for each, and justify your choice.</label><textarea id="r4" data-save maxlength="3000" aria-describedby="wc-r4"></textarea><small class="wc" id="wc-r4"></small></div>
     </div>
   </div>
-  <p class="no-print" style="margin-top:16px"><button class="btn primary" type="button" onclick="window.print()">Print or save as PDF</button></p>
 </section>
 </main>
 
@@ -739,8 +849,10 @@ Test-NetConnection 10.2.2.10 -Port 443</pre>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div id="printReport"></div>
 
 <script>
+(function(){
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -749,10 +861,10 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),1800)}
 
 /* ---------- theme ---------- */
-(function(){const t=store.get('vpnlab-theme');if(t)document.documentElement.dataset.theme=t;setThemeLabel()})();
+(function(){const t=store.get('lan121-theme')||store.get('vpnlab-theme');if(t)document.documentElement.dataset.theme=t;setThemeLabel()})();
 function curTheme(){return document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
 function setThemeLabel(){const b=document.getElementById('themeBtn');if(b)b.textContent=curTheme()==='dark'?'Light mode':'Dark mode'}
-$('#themeBtn').onclick=()=>{const n=curTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;store.set('vpnlab-theme',n);setThemeLabel()};
+$('#themeBtn').onclick=()=>{const n=curTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;store.set('lan121-theme',n);setThemeLabel()};
 
 /* ---------- tabs ---------- */
 function showTab(id){$$('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));$$('.panel').forEach(p=>p.hidden=p.id!==id);if(id==='report')renderSummary();window.scrollTo({top:0})}
@@ -778,7 +890,7 @@ const GLOSS=[
  ['AllowedIPs','WireGuard cryptokey routing','Addresses routed into the tunnel toward a peer, and the only inner source addresses accepted from that peer.'],
  ['DH group 14','Diffie-Hellman 2048-bit','Key-exchange group that lets two peers derive a shared secret over an untrusted network. Group 14 is a common minimum.'],
  ['Interesting traffic','Crypto ACL match','Traffic that matches the crypto ACL. Only interesting traffic triggers and travels through a policy-based tunnel.']];
-$('#flips').innerHTML=GLOSS.map(g=>`<button class="flip" type="button" aria-label="${esc(g[0])}: select to reveal definition"><div class="flip-in"><div class="face front">${esc(g[0])}<small>${esc(g[1])}</small></div><div class="face back">${esc(g[2])}</div></div></button>`).join('');
+$('#flips').innerHTML=GLOSS.map(g=>`<button class="flip" type="button" aria-label="${esc(g[0])}: select to reveal definition"><span class="flip-in"><span class="face front">${esc(g[0])}<small>${esc(g[1])}</small></span><span class="face back">${esc(g[2])}</span></span></button>`).join('');
 $$('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('flipped'));
 
 /* ---------- encapsulation viewer ---------- */
@@ -818,7 +930,7 @@ function wireTerm(P){
   $('#out'+P.id).addEventListener('click',e=>{const k=e.target.closest('.ln.key');if(k){copyText(k.textContent.trim());k.classList.add('copied');setTimeout(()=>k.classList.remove('copied'),1400)}else if(!getSelection().toString())inp.focus()});
   $$(`.dev-btn[data-part="${P.id}"]`).forEach(b=>b.onclick=()=>{P.cur=b.dataset.dev;renderTerm(P);P.update();inp.focus()});
   $(`[data-clear="${P.id}"]`).onclick=()=>{P.dev[P.cur].buf=[];renderTerm(P);inp.focus()};
-  $(`[data-reset="${P.id}"]`).onclick=()=>{if(confirm('Reset all devices in Part '+P.id+'? Your configuration will be erased.')){P.reset();renderTerm(P);P.update()}};
+  $(`[data-reset="${P.id}"]`).onclick=()=>{if(confirm('Reset all devices in Part '+P.id+'? Your configuration will be erased, and the tasks that depend on it will need to be done again.')){P.reset();renderTerm(P);P.update()}};
 }
 function animatePacket(svgId,pathId,pktId){
   const path=$('#'+pathId),pk=$('#'+pktId);if(!path||!pk)return;
@@ -835,7 +947,7 @@ function taskHTML(groups,state,prefix){
 const openHints=new Set();
 function bindHints(container){container.querySelectorAll('[data-hint]').forEach(b=>{const id=b.dataset.hint,pre=$('#hint-'+id);
   if(openHints.has(id)){pre.hidden=false;b.textContent='Hide hint'}
-  b.onclick=()=>{pre.hidden=!pre.hidden;b.textContent=pre.hidden?'Show hint':'Hide hint';pre.hidden?openHints.delete(id):openHints.add(id)}})}
+  b.onclick=()=>{pre.hidden=!pre.hidden;b.textContent=pre.hidden?'Show hint':'Hide hint';pre.hidden?openHints.delete(id):openHints.add(id);if(!pre.hidden)noteHint(id)}})}
 
 /* ======================================================================
    PART A: Cisco IOS IPsec simulator
@@ -1367,33 +1479,464 @@ const QUIZ=[
  {q:'A remote user\u2019s VPN sends only company-bound traffic through the tunnel while web browsing goes directly to the internet. This is called:',o:['Full tunneling','Split tunneling','Transport mode','Hairpinning'],a:1,e:'Split tunneling saves bandwidth but reduces the organization\u2019s visibility and control of the user\u2019s internet traffic.'},
  {q:'What is the purpose of the Diffie-Hellman group in an IKE policy?',o:['It selects the hash used for integrity','It lets peers derive a shared secret key over an untrusted network','It defines the pre-shared key length','It sets how long the tunnel stays up'],a:1,e:'DH lets both peers compute the same secret without ever sending it. Larger groups (14, 19, 20) resist attack better than 1, 2, or 5.'},
  {q:'In Part B, why does the laptop use PersistentKeepalive = 25?',o:['To encrypt keepalives with a stronger cipher','To keep the home router\u2019s NAT mapping open so the server can reach the laptop','To renew the private key every 25 seconds','To limit the tunnel to 25 Mbps'],a:1,e:'NAT mappings expire when idle. Regular keepalives keep the path open so traffic initiated from the office side can still arrive.'}];
-function renderQuiz(){$('#quizForm').innerHTML=QUIZ.map((q,i)=>`<div class="q"><fieldset><legend>${i+1}. ${esc(q.q)}</legend>${q.o.map((o,j)=>`<label id="q${i}o${j}"><input type="radio" name="q${i}" value="${j}"> <span>${esc(o)}</span></label>`).join('')}<div class="fb" id="fb${i}" hidden></div></fieldset></div>`).join('');$('#quizScore').hidden=true}
+const QS={attempts:0,best:0,last:0,revealed:[],locked:[],graded:false,picks:null};
+function renderQuiz(){$('#quizForm').innerHTML=QUIZ.map((q,i)=>`<div class="q"><fieldset><legend>${i+1}. ${esc(q.q)}${QS.locked.includes(i)?'<span class="locknote">Missed on an earlier attempt: this one can no longer earn credit.</span>':''}</legend>${q.o.map((o,j)=>`<label id="q${i}o${j}"><input type="radio" name="q${i}" value="${j}"> <span>${esc(o)}</span></label>`).join('')}<div class="fb" id="fb${i}" hidden></div></fieldset></div>`).join('');$('#quizScore').hidden=true;$('#quizCheck').disabled=false;QS.graded=false}
 let quizScore=null;
-$('#quizCheck').onclick=()=>{let s=0,unanswered=0;QUIZ.forEach((q,i)=>{const sel=document.querySelector(`input[name="q${i}"]:checked`);const fb=$('#fb'+i);
-  $$(`[id^="q${i}o"]`).forEach(l=>l.classList.remove('correct'));
-  if(!sel){unanswered++;fb.hidden=true;return}const right=+sel.value===q.a;if(right)s++;
-  fb.className='fb '+(right?'right':'wrong');fb.innerHTML=(right?'<strong>Correct.</strong> ':'<strong>Not quite.</strong> ')+esc(q.e);fb.hidden=false;$(`#q${i}o${q.a}`).classList.add('correct')});
-  if(unanswered){$('#quizScore').className='banner warn';$('#quizScore').textContent=`Answer all questions first. ${unanswered} left.`;$('#quizScore').hidden=false;return}
-  quizScore=s;store.set('vpnlab-quiz',String(s));$('#quizScore').className='banner '+(s>=8?'good':'warn');$('#quizScore').innerHTML=`<strong>Score: ${s} of ${QUIZ.length}.</strong> ${s>=8?'Well done.':'Review the briefing and explanations, then try again.'}`;$('#quizScore').hidden=false;updateProgress()};
-$('#quizReset').onclick=()=>{renderQuiz();window.scrollTo({top:0})};
-renderQuiz();{const q=store.get('vpnlab-quiz');if(q!==null)quizScore=+q}
+function quizPicks(){return QUIZ.map((q,i)=>{const s=document.querySelector(`input[name="q${i}"]:checked`);return s?+s.value:-1})}
+function showQuizGraded(picks){let s=0;
+  QUIZ.forEach((q,i)=>{const fb=$('#fb'+i);$$(`[id^="q${i}o"]`).forEach(l=>l.classList.remove('correct'));
+    $$(`input[name="q${i}"]`).forEach((inp,j)=>{inp.checked=j===picks[i];inp.disabled=true});
+    const right=picks[i]===q.a;if(right)s++;
+    fb.className='fb '+(right?'right':'wrong');fb.innerHTML=(right?'<strong>Correct.</strong> ':'<strong>Not quite.</strong> ')+esc(q.e);fb.hidden=false;$(`#q${i}o${q.a}`).classList.add('correct')});
+  quizScore=s;$('#quizScore').className='banner '+(s>=8?'good':'warn');
+  $('#quizScore').innerHTML=`<strong>Score: ${s} of ${QUIZ.length}.</strong> ${s>=8?'Well done.':'Review the briefing and explanations, then try again.'}<br><span class="pkt-cap">Attempt ${QS.attempts} · counted toward your grade this attempt: ${QS.last} of ${QUIZ.length} · best: ${QS.best} of ${QUIZ.length}</span>`;
+  $('#quizScore').hidden=false;$('#quizCheck').disabled=true;updateProgress()}
+$('#quizForm').addEventListener('submit',e=>e.preventDefault());
+$('#quizCheck').onclick=()=>{const picks=quizPicks(),left=picks.filter(p=>p<0).length;
+  if(left){$('#quizScore').className='banner warn';$('#quizScore').textContent=`Answer all questions first. ${left} left.`;$('#quizScore').hidden=false;return}
+  let credited=0;QUIZ.forEach((q,i)=>{if(picks[i]===q.a){if(!QS.locked.includes(i))credited++}else if(!QS.revealed.includes(i))QS.revealed.push(i)});
+  QS.attempts++;QS.last=credited;QS.best=Math.max(QS.best,credited);QS.graded=true;QS.picks=picks;
+  showQuizGraded(picks);saveWork('auto','knowledge check submitted')};
+$('#quizReset').onclick=()=>{QS.locked=QS.revealed.slice();renderQuiz();markDirty();window.scrollTo({top:0})};
+renderQuiz();
 
 /* ======================================================================
    PROGRESS + REPORT
    ====================================================================== */
 const allA=()=>TASKS_A.flatMap(g=>g.items),allB=()=>TASKS_B.flatMap(g=>g.items);
-function updateProgress(){const a=allA(),b=allB();const da=a.filter(t=>t.chk()).length,db=b.filter(t=>t.chk()).length,tot=a.length+b.length;
+function updateProgress(){markDirty();const a=allA(),b=allB();const da=a.filter(t=>t.chk()).length,db=b.filter(t=>t.chk()).length,tot=a.length+b.length;
   $('#meterTxt').textContent=`${da+db} of ${tot} tasks`;$('#meterFill').style.width=((da+db)/tot*100)+'%';
   $('#tickA').textContent=da===a.length?'\u2713':'';$('#tickB').textContent=db===b.length?'\u2713':'';$('#tickQ').textContent=quizScore!==null?'\u2713':''}
 function renderSummary(){const li=(t,d)=>`<li>${d?'\u2705':'\u25CB'} ${esc(t)}</li>`;
   $('#summary').innerHTML='<li><strong>Part A: IPsec site-to-site</strong></li>'+TASKS_A.flatMap(g=>g.items.map(t=>li((g.g.startsWith('R')?g.g.split(' ')[0]+': ':'')+t.t,t.chk()))).join('')+li('Troubleshooting challenge solved',A.flags.chal)+
   '<li style="margin-top:8px"><strong>Part B: WireGuard point-to-point</strong></li>'+TASKS_B.flatMap(g=>g.items.map(t=>li(t.t,t.chk()))).join('')+
-  `<li style="margin-top:8px"><strong>Knowledge check:</strong> ${quizScore===null?'not completed':quizScore+' of '+QUIZ.length}</li>`}
-$$('[data-save]').forEach(el=>{const k='vpnlab-'+el.id,v=store.get(k);if(v!==null)el.value=v;el.addEventListener('input',()=>store.set(k,el.value))});
-if(!$('#rDate').value)$('#rDate').value=new Date().toLocaleDateString();
+  `<li style="margin-top:8px"><strong>Knowledge check:</strong> ${QS.attempts?'best counted '+QS.best+' of '+QUIZ.length+' ('+QS.attempts+' attempt'+(QS.attempts>1?'s':'')+')':'not completed'}</li>`}
+
 
 /* init */
 renderTerm(PA);renderTerm(PB);updateA();updateB();
+
+/* =====================================================================
+   RUBRIC CONFIGURATION — edit points here. Total must equal 100.
+   Practice and simulator use >= 50, Quizzes = 20, Other = remainder.
+   "full" is the count that earns full credit; less earns proportional credit.
+   ===================================================================== */
+var ACT={slug:'activity06',title:'VPN Lab: Site-to-Site and Point-to-Point VPNs',passing:77,salt:'LAN121|MVCC|verify|v1'};
+var RUBRIC=[
+ {id:'practice',label:'Practice and simulator use',items:[
+  {id:'partA',label:'Part A: IPsec site-to-site tasks (14)',points:28,full:14,unit:'task credits',how:'Each task complete on the routers = 1/14 of the points; half credit if you opened its hint before finishing it'},
+  {id:'chal', label:'Part A: Troubleshooting challenge',     points:6, full:1, unit:'solved',      how:'Inject a fault, find it with show/debug/ping, and fix it'},
+  {id:'partB',label:'Part B: WireGuard point-to-point tasks (9)',points:26,full:9,unit:'task credits',how:'Each task complete = 1/9 of the points; half credit if you opened its hint before finishing it'}
+ ]},
+ {id:'quiz',label:'Quizzes / knowledge checks',items:[
+  {id:'quiz', label:'Knowledge check (10 questions)',        points:20,full:10,unit:'questions counted',how:'Best attempt; a question missed on an earlier attempt earns no credit later'}
+ ]},
+ {id:'other',label:'Other tasks',items:[
+  {id:'refl', label:'Lab report reflections (4)',            points:12,full:4, unit:'answered',     how:'Each reflection answered with at least 25 words = 1/4 of the points (your instructor reads them)'},
+  {id:'brief',label:'Read the briefing sections',            points:5, full:8, unit:'sections opened',how:'Open all 8 briefing sections'},
+  {id:'encap',label:'Compare tunnel and transport mode',     points:3, full:1, unit:'viewed',       how:'View transport mode in the "Inside the packet" diagram'}
+ ]}
+];
+var SECTIONS=['100','101','300','301','350','351'];
+var STORE_KEY='lan121:'+ACT.slug+':state', SCHEMA=1, MIN_WORDS=25;
+var dirty=false, HINTED=new Set(), BRIEF=new Set(), ENCAP=new Set(['tunnel']);
+var LINE_CLASSES=['','cmd','ok','err','dbg','tip','sys','key'];
+function markDirty(){ dirty=true; }
+
+/* ---------- hooks used by the simulator ---------- */
+function noteHint(id){
+  var done=id[0]==='a'?stA[id.slice(1)]:stB[id.slice(1)];
+  if(!done&&!HINTED.has(id)){ HINTED.add(id); saveWork('auto','hint opened'); }
+}
+$$('#brief details.acc').forEach(function(d,i){ if(d.open)BRIEF.add(i); d.addEventListener('toggle',function(){ if(d.open&&!BRIEF.has(i)){ BRIEF.add(i); markDirty(); } }); });
+$$('[data-encap]').forEach(function(b){ b.addEventListener('click',function(){ if(!ENCAP.has(b.dataset.encap)){ ENCAP.add(b.dataset.encap); markDirty(); } }); });
+function wordCount(s){ return (String(s).trim().match(/\S+/g)||[]).length; }
+function refreshWc(){ for(var i=1;i<=4;i++){ var n=wordCount($('#r'+i).value), el=$('#wc-r'+i); el.textContent='Words: '+n+(n>=MIN_WORDS?' ✓':' (at least '+MIN_WORDS+' for credit)'); el.className='wc'+(n>=MIN_WORDS?' ok':''); } }
+for(var ri=1;ri<=4;ri++) $('#r'+ri).addEventListener('input',function(){ markDirty(); refreshWc(); });
+
+/* ---------- student information ---------- */
+var nameEl=$('#stuName'), idEl=$('#stuId'), secEl=$('#stuSection');
+var touched={name:false,id:false,sec:false};
+function cleanName(){ return nameEl.value.trim().replace(/\s+/g,' '); }
+function nameOk(){ return cleanName().length>=2; }
+function idOk(){ return /^\d+$/.test(idEl.value.trim()); }
+function secOk(){ return SECTIONS.indexOf(secEl.value)>=0; }
+function studentValid(){ return nameOk()&&idOk()&&secOk(); }
+function setErr(inp,errId,ok,msg,show){ var bad=!ok&&show; $('#'+errId).textContent=bad?msg:''; inp.setAttribute('aria-invalid',bad?'true':'false'); }
+function refreshStudent(){
+  setErr(nameEl,'stuNameErr',nameOk(),'Enter your full name (at least 2 characters).',touched.name);
+  setErr(idEl,'stuIdErr',idOk(),idEl.value.trim()===''?'Enter your student ID number.':'Student ID must contain digits only (no spaces, letters, or dashes).',touched.id);
+  setErr(secEl,'stuSectionErr',secOk(),'Select your class section.',touched.sec);
+  var valid=studentValid();
+  $('#gradeBtn').disabled=!valid; $('#pdfBtn').disabled=!valid;
+  var miss=[]; if(!nameOk())miss.push('full name'); if(!idOk())miss.push('student ID (digits only)'); if(!secOk())miss.push('section');
+  $('#gateNote').textContent=valid?'':'Grade it and Download PDF unlock after Student information is complete. Still needed: '+miss.join(', ')+'.';
+}
+nameEl.addEventListener('input',function(){ markDirty(); refreshStudent(); });
+nameEl.addEventListener('blur',function(){ touched.name=true; refreshStudent(); });
+idEl.addEventListener('input',function(){ if(idEl.value.trim()!=='')touched.id=true; refreshStudent(); });
+idEl.addEventListener('blur',function(){ touched.id=true; refreshStudent(); });
+secEl.addEventListener('change',function(){ touched.sec=true; markDirty(); refreshStudent(); });
+secEl.addEventListener('blur',function(){ touched.sec=true; refreshStudent(); });
+
+/* ---------- save / restore / clear ---------- */
+function tStr(d){ return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}); }
+function dtStr(d){ return d.toLocaleDateString()+' '+tStr(d); }
+function setSaveStatus(t){ $('#saveStatus').textContent=t; }
+function trimDev(d){ var o=Object.assign({},d); o.buf=(d.buf||[]).slice(-200); o.hist=(d.hist||[]).slice(-40); return o; }
+function curTab(){ var t=$$('.tab').find(function(b){ return b.getAttribute('aria-selected')==='true'; }); return t?t.dataset.tab:'brief'; }
+function collectWork(){
+  return {v:SCHEMA,savedAt:new Date().toISOString(),name:nameEl.value,section:secEl.value,tab:curTab(),
+    A:{established:A.established,attempted:A.attempted,pkts:A.pkts,flags:A.flags,chal:A.chal,cur:PA.cur,dev:{R1:trimDev(A.dev.R1),R2:trimDev(A.dev.R2)}},
+    B:{hs:B.hs,hsTime:B.hsTime,rx:B.rx,tx:B.tx,flags:B.flags,cur:PB.cur,dev:{laptop:trimDev(B.dev.laptop),server:trimDev(B.dev.server)}},
+    quiz:{attempts:QS.attempts,best:QS.best,last:QS.last,revealed:QS.revealed,locked:QS.locked,graded:QS.graded,picks:QS.picks,current:quizPicks()},
+    refl:[1,2,3,4].map(function(i){ return $('#r'+i).value; }),
+    hinted:Array.from(HINTED),brief:Array.from(BRIEF),encap:Array.from(ENCAP)};
+}
+function saveWork(mode,why){
+  var ok=false; try{ localStorage.setItem(STORE_KEY,JSON.stringify(collectWork())); ok=true; }catch(e){}
+  if(ok){ dirty=false; setSaveStatus((mode==='auto'?'Saved automatically ('+why+') at ':'Last saved ')+tStr(new Date())); }
+  else setSaveStatus('Could not save: this browser is blocking storage. Download your PDF before closing.');
+  return ok;
+}
+/* copy saved fields onto a freshly built object, keeping only values of the expected type */
+function mergeInto(fresh,saved){
+  if(!saved||typeof saved!=='object') return;
+  Object.keys(fresh).forEach(function(k){
+    if(!(k in saved)) return;
+    var f=fresh[k], v=saved[k];
+    if(f===null){ if(v===null||['object','string','number','boolean'].indexOf(typeof v)>=0) fresh[k]=v; return; }
+    if(Array.isArray(f)!==Array.isArray(v)||typeof f!==typeof v||v===null) return;
+    fresh[k]=v;
+  });
+}
+function cleanBuf(d){
+  d.buf=(Array.isArray(d.buf)?d.buf:[]).filter(function(l){ return l&&typeof l.t==='string'; }).map(function(l){ return {t:l.t.slice(0,2000),c:LINE_CLASSES.indexOf(l.c)>=0?l.c:''}; });
+  d.hist=(Array.isArray(d.hist)?d.hist:[]).filter(function(h){ return typeof h==='string'; }); d.hi=d.hist.length;
+}
+function nInt(x,lo,hi){ x=Math.floor(+x); return isFinite(x)?Math.max(lo,Math.min(hi,x)):lo; }
+function idxList(a,max){ return (Array.isArray(a)?a:[]).map(Number).filter(function(i){ return Number.isInteger(i)&&i>=0&&i<max; }); }
+function restoreWork(){
+  var raw=null,d=null;
+  try{ raw=localStorage.getItem(STORE_KEY); d=raw?JSON.parse(raw):null; }catch(e){ d=null; }
+  if(!d||d.v!==SCHEMA){
+    /* first visit after the upgrade: bring over reflections saved by the old page */
+    var any=false; for(var i=1;i<=4;i++){ var v=store.get('vpnlab-r'+i); if(v){ $('#r'+i).value=v; any=true; } }
+    var nm=store.get('vpnlab-rName'); if(nm){ nameEl.value=nm; touched.name=true; any=true; }
+    if(any) $('#stuMsg').textContent='Your earlier reflections were brought over from the previous version of this page. Check the Lab report tab.';
+    return false;
+  }
+  try{
+    if(typeof d.name==='string') nameEl.value=d.name;
+    if(SECTIONS.indexOf(d.section)>=0) secEl.value=d.section;
+    /* Part A */
+    resetA();
+    var a=d.A||{};
+    A.established=!!a.established; A.attempted=!!a.attempted; A.pkts=nInt(a.pkts,0,1e9);
+    mergeInto(A.flags,a.flags); mergeInto(A.chal,a.chal); A.chal.active=!!A.chal.active;
+    ['R1','R2'].forEach(function(n){ if(a.dev&&a.dev[n]){ mergeInto(A.dev[n],a.dev[n]); if(!A.dev[n].ifs||!A.dev[n].ifs.g0||!A.dev[n].ifs.g1) A.dev[n].ifs=mkRouter('x','0','0','0','0','0','0').ifs; if(!SUF[A.dev[n].mode]) A.dev[n].mode='user'; cleanBuf(A.dev[n]); } });
+    A.dev.R1.name='R1'; A.dev.R2.name='R2';
+    PA.dev=A.dev; PA.cur=a.cur==='R2'?'R2':'R1';
+    if(A.chal.active){ $('#chalBanner').className='banner info'; $('#chalBanner').innerHTML='<strong>A fault was injected on R1 or R2.</strong> Users report the branch can’t reach HQ. Start with a LAN-sourced ping, then use show crypto isakmp sa, show crypto ipsec sa, show run, and debug crypto isakmp to find it.'; $('#chalBanner').hidden=false; }
+    /* Part B */
+    resetB();
+    var b=d.B||{};
+    B.hs=!!b.hs; B.hsTime=nInt(b.hsTime,0,9e15); B.rx=nInt(b.rx,0,1e12); B.tx=nInt(b.tx,0,1e12); mergeInto(B.flags,b.flags);
+    ['laptop','server'].forEach(function(n){ if(b.dev&&b.dev[n]){ var h=B.dev[n]; mergeInto(h,b.dev[n]); h.id=n; if(!h.ufw||!Array.isArray(h.ufw.allow)) h.ufw=mkHost(n,'x','x').ufw; if(!h.files||typeof h.files!=='object') h.files={}; if(h.up&&(!h.active||typeof h.active!=='object')){ h.up=false; h.active=null; } cleanBuf(h); } });
+    B.dev.laptop.user='student'; B.dev.laptop.host='laptop'; B.dev.server.user='admin'; B.dev.server.host='vpn-gw';
+    PB.dev=B.dev; PB.cur=b.cur==='server'?'server':'laptop';
+    /* quiz */
+    var q=d.quiz||{};
+    QS.attempts=nInt(q.attempts,0,9999); QS.best=nInt(q.best,0,QUIZ.length); QS.last=nInt(q.last,0,QUIZ.length);
+    QS.revealed=idxList(q.revealed,QUIZ.length); QS.locked=idxList(q.locked,QUIZ.length);
+    renderQuiz();
+    var okPicks=function(p){ return Array.isArray(p)&&p.length===QUIZ.length&&p.every(function(v,i){ return v===-1||(Number.isInteger(v)&&v>=0&&v<QUIZ[i].o.length); }); };
+    if(q.graded&&okPicks(q.picks)){ QS.graded=true; QS.picks=q.picks; showQuizGraded(q.picks); }
+    else if(okPicks(q.current)) q.current.forEach(function(v,i){ if(v>=0){ var r=document.querySelector('input[name="q'+i+'"][value="'+v+'"]'); if(r) r.checked=true; } });
+    if(QS.attempts&&!QS.graded) quizScore=QS.best;
+    /* report, hints, briefing, packet view */
+    (d.refl||[]).forEach(function(t,i){ if(i<4&&typeof t==='string') $('#r'+(i+1)).value=t.slice(0,3000); });
+    (d.hinted||[]).forEach(function(h){ if(typeof h==='string'&&/^[ab][A-Za-z0-9]+$/.test(h)){ HINTED.add(h); openHints.add(h); } });
+    idxList(d.brief,8).forEach(function(i){ BRIEF.add(i); });
+    (d.encap||[]).forEach(function(m){ if(m==='tunnel'||m==='transport') ENCAP.add(m); });
+    renderTerm(PA); renderTerm(PB); updateA(); updateB();
+    if(['brief','partA','partB','quiz','report'].indexOf(d.tab)>=0) showTab(d.tab);
+  }catch(e){ return false; }
+  if(d.name) touched.name=true; if(d.section) touched.sec=true;
+  var when=new Date(d.savedAt), whenTxt=isNaN(when)?'earlier':dtStr(when);
+  setSaveStatus('Restored work saved on '+whenTxt);
+  $('#stuMsg').textContent='Restored work saved on '+whenTxt+'. Your router and host configurations are back. For privacy, your student ID is never saved, so please re-enter it.';
+  return true;
+}
+$('#saveWorkBtn').addEventListener('click',function(){ saveWork('manual'); });
+$('#clearWorkBtn').addEventListener('click',function(){ $('#clearConfirm').hidden=false; this.hidden=true; $('#clearNo').focus(); });
+$('#clearNo').addEventListener('click',function(){ $('#clearConfirm').hidden=true; $('#clearWorkBtn').hidden=false; $('#clearWorkBtn').focus(); });
+$('#clearYes').addEventListener('click',function(){
+  try{ localStorage.removeItem(STORE_KEY); ['vpnlab-quiz','vpnlab-rName','vpnlab-rCourse','vpnlab-rDate','vpnlab-r1','vpnlab-r2','vpnlab-r3','vpnlab-r4'].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
+  dirty=false; location.reload();
+});
+window.addEventListener('beforeunload',function(e){ if(!dirty) return; e.preventDefault(); e.returnValue=''; return ''; });
+
+/* ---------- grading: reads current state only ---------- */
+function taskCredit(tasks,state,prefix){ var c=0; tasks.forEach(function(t){ if(t.chk()) c+=HINTED.has(prefix+t.id)?0.5:1; }); return c; }
+function gCount(id){
+  switch(id){
+    case 'partA': return taskCredit(allA(),stA,'a');
+    case 'chal': return A.flags.chal?1:0;
+    case 'partB': return taskCredit(allB(),stB,'b');
+    case 'quiz': return QS.best;
+    case 'refl': return [1,2,3,4].filter(function(i){ return wordCount($('#r'+i).value)>=MIN_WORDS; }).length;
+    case 'brief': return BRIEF.size;
+    case 'encap': return ENCAP.has('transport')?1:0;
+  }
+  return 0;
+}
+function rnd1(x){ return Math.round(x*10)/10; }
+function fmtN(x){ return String(Math.round(x*10)/10); }
+function computeGrade(){
+  var total=0,possible=0;
+  var rows=RUBRIC.map(function(cat){
+    var e=0,p=0;
+    var items=cat.items.map(function(it){ var c=Math.max(0,Math.min(gCount(it.id),it.full)); var earned=rnd1(it.points*c/it.full); e+=earned; p+=it.points; return {item:it,count:c,earned:earned}; });
+    total+=e; possible+=p; return {cat:cat,items:items,earned:rnd1(e),possible:p};
+  });
+  total=rnd1(Math.min(total,possible));
+  var pct=possible?Math.min(100,rnd1(total/possible*100)):0;
+  return {rows:rows,total:total,possible:possible,pct:pct,pass:pct>=ACT.passing};
+}
+var BRIEF_NAMES=$$('#brief details.acc > summary').map(function(s){ return s.textContent.trim(); });
+function taskName(groups,t){ var g=groups.find(function(gg){ return gg.items.indexOf(t)>=0; }); return (g&&/^R[12]/.test(g.g)?g.g.split(' ')[0]+': ':'')+t.t; }
+function raiseTips(g){
+  var tips=[];
+  g.rows.forEach(function(cr){ cr.items.forEach(function(x){
+    var it=x.item; if(x.earned>=it.points) return;
+    var t=it.label+' ('+fmtN(x.earned)+'/'+it.points+'): ';
+    switch(it.id){
+      case 'partA': case 'partB': {
+        var groups=it.id==='partA'?TASKS_A:TASKS_B, list=it.id==='partA'?allA():allB(), pre=it.id==='partA'?'a':'b';
+        var open=list.filter(function(tk){ return !tk.chk(); }).map(function(tk){ return taskName(groups,tk); });
+        var half=list.filter(function(tk){ return tk.chk()&&HINTED.has(pre+tk.id); }).length;
+        t+=(open.length?'still to complete: '+open.join('; ')+'.':'')+(half?' '+half+' task'+(half>1?'s':'')+' earned half credit because the hint was opened first.':'');
+        if(it.id==='partA'&&A.chal.active) t+=' A troubleshooting fault is still active, so some tasks show as incomplete until you fix it.';
+        break; }
+      case 'chal': t+=A.chal.active?'a fault is active now. Find it with show and debug commands, fix it, and ping LAN to LAN again.':'once the tunnel is up, press Inject a fault in Part A, then find and fix it.'; break;
+      case 'quiz': { var open2=QUIZ.length-QS.revealed.length; t+=QS.attempts===0?'complete the knowledge check.':QS.best<open2?'press Try again: '+open2+' question'+(open2!==1?'s':'')+' can still earn credit.':'the missed questions were shown after an earlier attempt and can no longer earn credit.'; break; }
+      case 'refl': t+='answer each reflection in the Lab report tab with at least '+MIN_WORDS+' words. Still short: '+[1,2,3,4].filter(function(i){ return wordCount($('#r'+i).value)<MIN_WORDS; }).map(function(i){ return 'question '+i; }).join(', ')+'.'; break;
+      case 'brief': t+='open: '+BRIEF_NAMES.filter(function(_,i){ return !BRIEF.has(i); }).join(', ')+'.'; break;
+      case 'encap': t+='in Part A, press Transport mode in the "Inside the packet" diagram and compare it with tunnel mode.'; break;
+    }
+    tips.push(t);
+  }); });
+  return tips;
+}
+function gTd(text,cls){ var c=document.createElement('td'); c.textContent=text; if(cls) c.className=cls; return c; }
+function renderRubric(){
+  var body=$('#rubricRows');
+  RUBRIC.forEach(function(cat){
+    var tr=document.createElement('tr'); tr.className='cat'; tr.appendChild(gTd(cat.label)); tr.appendChild(gTd('')); tr.appendChild(gTd(cat.items.reduce(function(s,i){ return s+i.points; },0)+'%','num')); body.appendChild(tr);
+    cat.items.forEach(function(it){ var r=document.createElement('tr'); r.appendChild(gTd(it.label)); r.appendChild(gTd(it.how)); r.appendChild(gTd(String(it.points),'num')); body.appendChild(r); });
+  });
+}
+function renderGrade(g,stamp){
+  $('#gEmpty').hidden=true; $('#gOut').hidden=false;
+  $('#gBox').className='gbox '+(g.pass?'pass':'fail');
+  $('#gPct').textContent=fmtN(g.pct)+'%';
+  $('#gVerdict').textContent=g.pass?'PASSING (77% OR HIGHER)':'BELOW 77%: NOT YET PASSING';
+  $('#gPts').textContent=fmtN(g.total)+' / '+g.possible+' points';
+  $('#gWho').textContent=cleanName()+' · Section '+secEl.value+' · graded '+dtStr(stamp);
+  var body=$('#gRows'); body.innerHTML='';
+  g.rows.forEach(function(cr){
+    var tr=document.createElement('tr'); tr.className='cat'; tr.appendChild(gTd(cr.cat.label)); tr.appendChild(gTd(fmtN(cr.earned),'num')); tr.appendChild(gTd(String(cr.possible),'num')); body.appendChild(tr);
+    cr.items.forEach(function(x){ var r=document.createElement('tr'); var c=gTd(x.item.label); var h=document.createElement('span'); h.className='how'; h.textContent=fmtN(x.count)+' of '+x.item.full+' '+x.item.unit; c.appendChild(h); r.appendChild(c); r.appendChild(gTd(fmtN(x.earned),'num')); r.appendChild(gTd(String(x.item.points),'num')); body.appendChild(r); });
+  });
+  var tot=document.createElement('tr'); tot.className='tot'; tot.appendChild(gTd('TOTAL')); tot.appendChild(gTd(fmtN(g.total),'num')); tot.appendChild(gTd(String(g.possible),'num')); body.appendChild(tot);
+  var ul=$('#gRaise'); ul.innerHTML=''; var tips=raiseTips(g);
+  if(!tips.length) tips.push('Everything is complete: full marks. Download your PDF and submit it to Canvas.');
+  tips.forEach(function(t){ var li=document.createElement('li'); li.textContent=t; ul.appendChild(li); });
+}
+function gradeNow(focus){
+  var stamp=new Date(), g=computeGrade();
+  if(focus) showTab('report');
+  renderGrade(g,stamp);
+  if(focus) $('#gHead').focus();
+  return {g:g,stamp:stamp};
+}
+$('#gradeBtn').addEventListener('click',function(){ if(!studentValid()){ refreshStudent(); return; } gradeNow(true); });
+
+/* ---------- PDF ---------- */
+function sha256Fallback(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a))}
+  var maxWord=Math.pow(2,32),result='',words=[],bitLen=ascii.length*8,hash=[],k=[],pc=0,isComp={},i,j;
+  for(var cand=2;pc<64;cand++){if(!isComp[cand]){for(i=0;i<313;i+=cand)isComp[i]=cand;hash[pc]=(Math.pow(cand,.5)*maxWord)|0;k[pc++]=(Math.pow(cand,1/3)*maxWord)|0}}
+  ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';
+  for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);words[i>>2]|=j<<((3-i)%4)*8}
+  words[words.length]=((bitLen/maxWord)|0);words[words.length]=bitLen;
+  for(j=0;j<words.length;){
+    var w=words.slice(j,j+=16),old=hash;hash=hash.slice(0,8);
+    for(i=0;i<64;i++){
+      var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+      var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;
+    }
+    for(i=0;i<8;i++)hash[i]=(hash[i]+old[i])|0;
+  }
+  for(i=0;i<8;i++)for(j=3;j+1;j--){var bt=(hash[i]>>(j*8))&255;result+=((bt<16)?0:'')+bt.toString(16)}
+  return result;
+}
+function sha256Hex(str){
+  var utf8=unescape(encodeURIComponent(str));
+  try{ if(window.crypto&&crypto.subtle&&window.TextEncoder) return crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf),function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }).catch(function(){ return sha256Fallback(utf8); }); }catch(e){}
+  return Promise.resolve(sha256Fallback(utf8));
+}
+function fold(s){ try{ return String(s).normalize('NFD').replace(/[̀-ͯ]/g,''); }catch(e){ return String(s); } }
+function filePart(s){ return fold(s).replace(/\s+/g,'-').replace(/[^A-Za-z0-9-]/g,'').replace(/-+/g,'-').replace(/^-|-$/g,''); }
+function pdfFileName(){
+  var full=cleanName(), first='', last='';
+  if(full.indexOf(',')>=0){ var p=full.split(','); last=p[0].trim(); first=p.slice(1).join(' ').trim(); }
+  else { var t=full.split(' '); last=t.length>1?t.pop():t[0]; first=t.join(' '); }
+  var parts=['LAN121-'+secEl.value]; if(filePart(last)) parts.push(filePart(last)); if(filePart(first)) parts.push(filePart(first)); parts.push(ACT.slug);
+  return parts.join('_')+'.pdf';
+}
+function pdfSafe(s){ return String(s).replace(/[—–]/g,'-').replace(/·/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/[^\x20-\x7E\xA0-\xFF\n]/g,''); }
+function checkItems(){
+  var L=[];
+  allA().forEach(function(t){ L.push((t.chk()?'[x] ':'[ ] ')+'A - '+taskName(TASKS_A,t)+(HINTED.has('a'+t.id)&&t.chk()?' (hint)':'')); });
+  L.push((A.flags.chal?'[x] ':'[ ] ')+'A - Troubleshooting challenge solved');
+  allB().forEach(function(t){ L.push((t.chk()?'[x] ':'[ ] ')+'B - '+t.t+(HINTED.has('b'+t.id)&&t.chk()?' (hint)':'')); });
+  return L;
+}
+function statLines(){
+  return [
+    'Knowledge check: '+QS.attempts+' attempt'+(QS.attempts===1?'':'s')+', best counted '+QS.best+' of '+QUIZ.length+'. Reflections: '+[1,2,3,4].map(function(i){ return 'Q'+i+' '+wordCount($('#r'+i).value)+' words'; }).join(', ')+'.',
+    'Briefing sections opened '+BRIEF.size+'/8; transport mode compared: '+(ENCAP.has('transport')?'yes':'no')+'. IPsec tunnel '+(A.established?'up':'down')+' at grading time; WireGuard handshake '+(B.hs?'complete':'not complete')+'.'
+  ];
+}
+function reflItems(){ return [1,2,3,4].map(function(i){ return {q:$('label[for="r'+i+'"]').textContent.trim(),a:$('#r'+i).value.trim()}; }); }
+function buildPdf(jsPDF,rep){
+  var doc=new jsPDF({unit:'pt',format:'letter',orientation:'portrait'});
+  var W=doc.internal.pageSize.getWidth(), Hh=doc.internal.pageSize.getHeight(), M=48, g=rep.g, y;
+  function need(h){ if(y+h>Hh-70){ doc.addPage(); y=56; } }
+  doc.setFillColor(31,78,121); doc.rect(0,0,W,84,'F'); doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold'); doc.setFontSize(19); doc.text('LAN121 Network Essentials',M,36);
+  doc.setFont('helvetica','normal'); doc.setFontSize(12); doc.text(pdfSafe(ACT.title),M,58);
+  doc.setFontSize(9); doc.text('Graded activity record',M,74);
+  var labels=['Name:','Student ID:','Section:','Date/time:'], vals=[rep.name,rep.id,rep.section,rep.local];
+  doc.setTextColor(30,30,30); doc.setFontSize(11);
+  labels.forEach(function(l,i){ doc.setFont('helvetica','bold'); doc.text(l,M,114+i*18); doc.setFont('helvetica','normal'); doc.text(pdfSafe(vals[i]).slice(0,60),M+74,114+i*18); });
+  var bx=W-M-176, by=98;
+  if(g.pass) doc.setFillColor(21,122,75); else doc.setFillColor(200,16,46);
+  doc.roundedRect(bx,by,176,76,8,8,'F'); doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold'); doc.setFontSize(28); doc.text(fmtN(g.pct)+'%',bx+88,by+34,{align:'center'});
+  doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.text(fmtN(g.total)+' / '+g.possible+' points',bx+88,by+52,{align:'center'});
+  doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text(g.pass?'PASSING (77% or higher)':'BELOW 77% - NOT PASSING',bx+88,by+67,{align:'center'});
+  y=196; var cCat=M, cTask=M+128, cEarn=W-M-66, cPoss=W-M;
+  doc.setFillColor(227,238,248); doc.rect(M,y-13,W-2*M,19,'F'); doc.setTextColor(30,30,30); doc.setFont('helvetica','bold'); doc.setFontSize(10);
+  doc.text('Category',cCat+4,y); doc.text('Task',cTask,y); doc.text('Earned',cEarn,y,{align:'right'}); doc.text('Possible',cPoss-4,y,{align:'right'}); y+=18;
+  g.rows.forEach(function(cr){
+    cr.items.forEach(function(x,idx){
+      var lines=doc.splitTextToSize(pdfSafe(x.item.label+' ('+fmtN(x.count)+'/'+x.item.full+' '+x.item.unit+')'),cEarn-cTask-40);
+      var catLines=idx===0?doc.splitTextToSize(pdfSafe(cr.cat.label),cTask-cCat-10):[];
+      var h=Math.max(lines.length,catLines.length)*11.5+2.5; need(h);
+      doc.setFont('helvetica','bold'); doc.setFontSize(9.5); if(catLines.length) doc.text(catLines,cCat+4,y);
+      doc.setFont('helvetica','normal'); doc.text(lines,cTask,y);
+      doc.text(fmtN(x.earned),cEarn,y,{align:'right'}); doc.text(String(x.item.points),cPoss-4,y,{align:'right'});
+      y+=h; doc.setDrawColor(225); doc.line(M,y-9,W-M,y-9);
+    });
+    need(16); doc.setFont('helvetica','bolditalic'); doc.setFontSize(9.5);
+    doc.text('Subtotal - '+pdfSafe(cr.cat.label),cTask,y); doc.text(fmtN(cr.earned),cEarn,y,{align:'right'}); doc.text(String(cr.possible),cPoss-4,y,{align:'right'});
+    y+=7; doc.setDrawColor(170); doc.line(M,y,W-M,y); y+=13;
+  });
+  need(18); doc.setFont('helvetica','bold'); doc.setFontSize(11);
+  doc.text('TOTAL',cTask,y); doc.text(fmtN(g.total),cEarn,y,{align:'right'}); doc.text(String(g.possible),cPoss-4,y,{align:'right'}); y+=18;
+  need(30); doc.text('Completion and milestones',M,y); y+=13; doc.setFont('helvetica','normal'); doc.setFontSize(8);
+  var ci=checkItems(), half=Math.ceil(ci.length/2), colW=(W-2*M)/2-8;
+  for(var r=0;r<half;r++){ need(9.5); doc.text(doc.splitTextToSize(pdfSafe(ci[r]),colW)[0],M+4,y); if(ci[r+half]) doc.text(doc.splitTextToSize(pdfSafe(ci[r+half]),colW)[0],M+(W-2*M)/2,y); y+=9.5; }
+  y+=3; doc.setFontSize(8.5);
+  statLines().forEach(function(l){ var ls=doc.splitTextToSize(pdfSafe(l),W-2*M-6); need(ls.length*10.5); doc.text(ls,M+4,y); y+=ls.length*10.5+2; });
+  y+=12; if(y+30>Hh-54){ doc.addPage(); y=60; }
+  var half2=(W-2*M)/2;
+  doc.setFillColor(244,247,249); doc.rect(M,y-12,half2-10,40,'F'); doc.setTextColor(30,30,30);
+  doc.setFont('courier','bold'); doc.setFontSize(10); doc.text('Verification code: '+rep.code,M+6,y+2);
+  doc.setFont('courier','normal'); doc.setFontSize(7.5); doc.text('Timestamp: '+rep.iso,M+6,y+14); doc.text('Activity: '+ACT.slug,M+6,y+23);
+  doc.setDrawColor(120); doc.line(M+half2+6,y+12,W-M-80,y+12); doc.line(W-M-70,y+12,W-M,y+12);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.text('Student signature',M+half2+6,y+24); doc.text('Date',W-M-70,y+24);
+  /* page 2: written reflections for the instructor */
+  doc.addPage(); y=56;
+  doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.setTextColor(31,78,121); doc.text('Lab report reflections',M,y); y+=8;
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(90,90,90); doc.text(pdfSafe(rep.name+' - Section '+rep.section+' - '+ACT.slug),M,y+10); y+=26;
+  reflItems().forEach(function(it){
+    doc.setTextColor(30,30,30); doc.setFont('helvetica','bold'); doc.setFontSize(9.5);
+    var ql=doc.splitTextToSize(pdfSafe(it.q),W-2*M); need(ql.length*11+12); doc.text(ql,M,y); y+=ql.length*11+2;
+    doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    var ans=it.a?it.a:'(no answer)'; if(ans.length>1100) ans=ans.slice(0,1100)+'... (truncated; full answer is on the lab page)';
+    doc.splitTextToSize(pdfSafe(ans),W-2*M-10).forEach(function(l){ need(11); doc.text(l,M+8,y); y+=11; });
+    y+=10;
+  });
+  var pages=doc.internal.getNumberOfPages();
+  for(var p=1;p<=pages;p++){ doc.setPage(p); doc.setDrawColor(200); doc.line(M,Hh-48,W-M,Hh-48); doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(110,110,110);
+    doc.text('Generated by the LAN121 activity page. Submit this PDF to Canvas.',M,Hh-34); doc.text('Moraine Valley Community College - Page '+p+' of '+pages,W-M,Hh-34,{align:'right'}); }
+  doc.save(pdfFileName());
+}
+function escAll(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function printReportA(rep){
+  var g=rep.g;
+  var h='<div class="band"><div style="font-size:16pt;font-weight:bold">LAN121 Network Essentials</div><div>'+escAll(ACT.title)+': graded activity record</div></div>';
+  h+='<table style="margin:12px 0"><tr><th>Name</th><td>'+escAll(rep.name)+'</td><th>Student ID</th><td>'+escAll(rep.id)+'</td></tr><tr><th>Section</th><td>'+escAll(rep.section)+'</td><th>Date/time</th><td>'+escAll(rep.local)+'</td></tr></table>';
+  h+='<div class="box" style="background:'+(g.pass?'#157A4B':'#C8102E')+'">'+fmtN(g.pct)+'% ('+fmtN(g.total)+' / '+g.possible+' points): '+(g.pass?'PASSING':'BELOW 77%')+'</div>';
+  h+='<table style="margin-top:12px"><thead><tr><th>Category</th><th>Task</th><th>Earned</th><th>Possible</th></tr></thead><tbody>';
+  g.rows.forEach(function(cr){ cr.items.forEach(function(x,i){ h+='<tr><td>'+(i===0?escAll(cr.cat.label):'')+'</td><td>'+escAll(x.item.label)+' ('+fmtN(x.count)+'/'+x.item.full+')</td><td>'+fmtN(x.earned)+'</td><td>'+x.item.points+'</td></tr>'; }); h+='<tr><td></td><td><i>Subtotal</i></td><td><b>'+fmtN(cr.earned)+'</b></td><td><b>'+cr.possible+'</b></td></tr>'; });
+  h+='<tr><td></td><td><b>TOTAL</b></td><td><b>'+fmtN(g.total)+'</b></td><td><b>'+g.possible+'</b></td></tr></tbody></table>';
+  h+='<h2 style="font-size:12pt;margin-top:12px">Completion and milestones</h2><ul style="list-style:none;padding:0;font-size:9pt">'+checkItems().concat(statLines()).map(function(l){ return '<li>'+escAll(l)+'</li>'; }).join('')+'</ul>';
+  h+='<p style="font-family:\'Courier New\',monospace"><b>Verification code: '+escAll(rep.code)+'</b><br>Timestamp: '+escAll(rep.iso)+' &nbsp; Activity: '+ACT.slug+'</p>';
+  h+='<p style="margin-top:24px">______________________________ Student signature &nbsp;&nbsp; ______________ Date</p>';
+  h+='<h2 style="font-size:12pt;margin-top:18px;page-break-before:always">Lab report reflections</h2>'+reflItems().map(function(it){ return '<p><b>'+escAll(it.q)+'</b></p><div class="refl">'+escAll(it.a||'(no answer)')+'</div>'; }).join('');
+  h+='<p style="font-size:8.5pt;font-style:italic">Generated by the LAN121 activity page. Submit this PDF to Canvas. (Save as: '+escAll(pdfFileName())+')</p>';
+  $('#printReport').innerHTML=h;
+  document.body.classList.add('printing-report');
+  function done(){ document.body.classList.remove('printing-report'); window.removeEventListener('afterprint',done); }
+  window.addEventListener('afterprint',done); window.print(); setTimeout(done,1500);
+}
+var jsPdfP=null;
+function loadJsPdf(){
+  if(window.jspdf&&window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  if(jsPdfP) return jsPdfP;
+  jsPdfP=new Promise(function(res,rej){
+    var s=document.createElement('script'); var tm=setTimeout(function(){ rej(new Error('timeout')); },12000);
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    s.onload=function(){ clearTimeout(tm); (window.jspdf&&window.jspdf.jsPDF)?res(window.jspdf.jsPDF):rej(new Error('missing')); };
+    s.onerror=function(){ clearTimeout(tm); rej(new Error('load')); };
+    document.head.appendChild(s);
+  }).catch(function(err){ jsPdfP=null; throw err; });
+  return jsPdfP;
+}
+$('#pdfBtn').addEventListener('click',function(){
+  if(!studentValid()){ refreshStudent(); return; }
+  var pb=this; pb.disabled=true;
+  var res=gradeNow(false);   /* always grade fresh so the PDF matches the page */
+  var g=res.g, stamp=res.stamp;
+  var rep={g:g,name:cleanName(),id:idEl.value.trim(),section:secEl.value,iso:stamp.toISOString(),local:dtStr(stamp),code:''};
+  var payload=[rep.name,rep.id,rep.section,ACT.slug,fmtN(g.pct),rep.iso,ACT.salt].join('|');
+  setSaveStatus('Building your PDF…');
+  sha256Hex(payload).then(function(hex){
+    rep.code=hex.slice(0,12).toUpperCase();
+    return loadJsPdf().then(function(J){ buildPdf(J,rep); setSaveStatus('PDF downloaded: '+pdfFileName()+'. Submit it to Canvas.'); },
+      function(){ setSaveStatus('The PDF library could not load (offline?). Opening the print dialog: choose "Save as PDF".'); printReportA(rep); });
+  }).catch(function(){
+    setSaveStatus('Something went wrong building the PDF. Opening the print dialog instead.');
+    if(!rep.code) rep.code=sha256Fallback(unescape(encodeURIComponent(payload))).slice(0,12).toUpperCase();
+    printReportA(rep);
+  }).then(function(){ pb.disabled=!studentValid(); });
+});
+
+/* ---------- startup ---------- */
+renderRubric();
+restoreWork();
+refreshWc();
+refreshStudent();
+dirty=false;
+
+})();
 </script>
 </body>
 </html>
