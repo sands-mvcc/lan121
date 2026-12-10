@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* LAN121 Start guard v1 */(function(){try{var p=JSON.parse(sessionStorage.getItem('lan121-start-pending')||'null');if(!p||p.path!==location.pathname)return;sessionStorage.removeItem('lan121-start-pending');p.keys.forEach(function(k){localStorage.removeItem(k);});}catch(e){}})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Packet Capture Lab: Reading the Wire | LAN121</title>
@@ -332,6 +333,7 @@ input.err{border-color:var(--red)!important;background:var(--red-soft)!important
     <label for="trName">Analyst name</label>
     <input type="text" id="trName" autocomplete="name" placeholder="First and last name">
     <button class="btn" id="dlBtn" type="button">Download results (PDF)</button>
+    <button class="btn sec" id="startBtn" type="button" title="Erase all saved work for this lab and start from scratch">Start</button>
     <button class="btn sec" id="saveBtn" type="button">Save progress</button>
     <button class="btn sec" id="printBtn2" type="button">Print results</button>
     <button class="btn sec" id="exportBtn" type="button" title="Download a file you can load on another computer">Save backup file</button>
@@ -1301,6 +1303,34 @@ trName.value=S.stu.name||'';
 renderHdr();renderStats();renderCase();updMeter();renderTracker();renderSaveStatus();
 })();
 </script>
+<script>/* LAN121 Start button v1 */
+(function(){
+  'use strict';
+  var KEYS=["lan121-capture-lab-v1"];
+  var btn=document.getElementById('startBtn'); if(!btn) return;
+  var LABEL='Start', ARMED='Click again to erase all work', armed=false, timer=null, wiping=false;
+  var live=document.createElement('span'); live.setAttribute('aria-live','assertive');
+  live.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+  document.body.appendChild(live);
+  function wipe(){KEYS.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}
+  /* The lab autosaves on pagehide/visibilitychange. These listeners are registered after
+     the lab's, so they fire after it and erase whatever it just wrote. */
+  window.addEventListener('pagehide',function(){if(wiping)wipe();});
+  document.addEventListener('visibilitychange',function(){if(wiping)wipe();});
+  function disarm(){armed=false;clearTimeout(timer);btn.textContent=LABEL;}
+  btn.addEventListener('click',function(){
+    if(!armed){armed=true;btn.textContent=ARMED;
+      live.textContent='This erases all saved work for this lab, including your name. Select again within 4 seconds to confirm.';
+      timer=setTimeout(disarm,4000);return;}
+    clearTimeout(timer);wiping=true;btn.disabled=true;btn.textContent='Starting…';
+    try{sessionStorage.setItem('lan121-start-pending',JSON.stringify({path:location.pathname,keys:KEYS}));}catch(e){}
+    wipe();
+    location.replace(location.href.split('#')[0]);
+  });
+  btn.addEventListener('blur',function(){if(armed)disarm();});
+})();
+</script>
+<style>@media print{#startBtn{display:none!important}}</style>
 <script src="assistant.js" defer></script>
 </body>
 </html>
